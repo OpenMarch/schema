@@ -4,6 +4,10 @@
 
 `exact-paths.om` is a `.om` show with `exactPaths`: three marchers over three sets. Marcher 1 walks a half circle into set 2, then holds for 2 counts and walks a corner into set 3 (one path, with a hold inside it). Marcher 2 walks a cubic curve into set 2, then stands on set 2 for 4 counts, which no path covers, and walks an arc into set 3 over the last 4. Marcher 3 has no exact paths, so a reader draws straight lines. The tests check that it validates and that each path starts and ends on the marcher's sets.
 
+## Props in `.om`
+
+`props.om` is the same three marchers with four props and no exact paths for the marchers. The tarp grows from 8 to 16 steps deep over the last 4 counts into set 2. The platform walks a straight line into set 2 and an arc into set 3 (an exact path), turning a quarter turn on the way. The backdrop is an open line that comes onto the field at count 1, hidden, and is shown from set 2. The marimba is placed equipment that never changes. The tests check that it validates and read each prop back at a few ticks.
+
 ## Example `.ompb` files
 
 Valid OpenMarch playback files for testing a reader, such as the mobile app. Each show comes as a gzipped `.ompb` file, as an app would receive it, and a readable `.json` copy with the same data. The [format spec](https://github.com/OpenMarch/schema/issues/1) describes every field.

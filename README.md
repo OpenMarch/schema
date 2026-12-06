@@ -23,6 +23,7 @@ The main `OpenMarchSchema` contains:
 - **`coordinates`** - Marcher positions in steps from center/front
 - **`measures`** - Optional measure markers with rehearsal marks
 - **`exactPaths`** - Optional (since schema `0.3.0`): the real walk of a marcher during a move, curves included. See [Exact paths](#exact-paths)
+- **`props`** - Optional (since schema `0.4.0`): tarps, platforms, backdrops and placed equipment, with their shape, size and turn over time. See [Props](#props)
 
 ### OpenMarch Tempo (.omt)
 
@@ -421,6 +422,91 @@ for (const entry of show.exactPaths ?? []) {
 Building a player measures the path, so build it once and call `pointAt` for each frame. `createExactPathReader` does this for you.
 
 [`examples/exact-paths.om`](examples/exact-paths.om) has a show with one path of each shape, a hold inside a path, a path that starts after 4 counts standing still, and a marcher with no exact paths.
+
+### Props
+
+`props` (optional, since schema `0.4.0`) holds what stands or lies on the field besides the performers: tarps, platforms, backdrops, and placed equipment such as a marimba. Readers that don't know the field drop it and show the performers as before. Files without it are unchanged and still valid.
+
+Props are kept apart from `performers`, `coordinates` and `exactPaths`, with their own ids, so an older reader never draws a prop as a marcher.
+
+```json
+{
+  "props": {
+    "items": [
+      {
+        "id": "1",
+        "label": "Tarp",
+        "kind": "prop",
+        "surface": "floor",
+        "fillRgba": "rgba(40,90,160,0.6)",
+        "outline": [
+          { "tick": 0, "shape": { "kind": "rectangle" }, "widthSteps": 16, "depthSteps": 8 },
+          { "tick": 4320, "easeTicks": 1920, "shape": { "kind": "rectangle" }, "widthSteps": 16, "depthSteps": 16 }
+        ],
+        "rotation": [{ "tick": 0, "degrees": 0 }],
+        "visible": [{ "tick": 0, "visible": true }]
+      }
+    ],
+    "coordinates": [{ "propId": "1", "pageId": "1", "xSteps": 0, "ySteps": 20 }],
+    "exactPaths": []
+  }
+}
+```
+
+#### Where a prop is
+
+A prop moves as a marcher does. `props.coordinates` gives its **center** on each page, on the same axes as `coordinates`, and it travels in a straight line between pages. `props.exactPaths` is the same format as the show's [`exactPaths`](#exact-paths), with the prop's id as `marcherId`, and gives its real walk where it has one. `createExactPathReader({ pages: show.pages, exactPaths: show.props?.exactPaths })` plays them.
+
+#### What a prop looks like
+
+Three tracks on the prop, each a list of keys in tick order (480 ticks per beat, from the start of the show):
+
+| Track | A key holds | Between keys |
+| ----- | ----------- | ------------ |
+| `outline` (at least one key) | `shape`, `widthSteps`, `depthSteps`, `heightSteps` (default 0) | Sizes change at an even speed over the key's `easeTicks`, ending on its `tick`. The shape switches on the tick. |
+| `rotation` (optional) | `degrees` | The same. Not wrapped: 350 then 370 turns 20 degrees. Left out: never turned. |
+| `visible` (optional) | `visible` | Switches on the tick. Left out, and before the first key: shown. |
+
+`easeTicks` defaults to 0, which changes on the tick. Before its first `outline` key a prop is not on the field.
+
+A `shape` is `rectangle`, `ellipse` (both fill the width and depth), or `points`: straight lines through points in the prop's own frame, each `[x, y]` a share of the width and depth from -0.5 to 0.5, with `closed` (default true) joining the last to the first. An open line is for something like a backdrop drawn as an arc.
+
+To draw a prop: scale the shape by its width (own x, toward the audience's right) and depth (own y, toward the back), turn it by `degrees` anticlockwise seen from above, and move it to the center. With `.om`'s y up the field, the point `(x, y)` goes to `(x cos − y sin, x sin + y cos)`. In a y-down system (OpenMarch on screen, SVG) negate the turn along with y.
+
+`surface` (props only) is `floor` (flat, marched over), `platform` (has height, performers stand on it) or `obstacle` (has height, not stood on). `kind` is `prop` or `equipment`.
+
+#### Rules
+
+Validation refuses a show whose props break a rule, and each problem names its rule.
+
+| Rule | |
+| ---- | --- |
+| PR-1 | Prop ids are unique. |
+| PR-2 | A track's ticks are whole, 0 or more, and strictly increase. A prop has at least one `outline` key. |
+| PR-3 | `easeTicks` is whole, 0 or more, and no longer than the gap to the key before it (0 on a track's first key). |
+| PR-4 | A `points` shape has at least 3 points when closed and 2 when open, each within -0.5 to 0.5. |
+| PR-5 | Every coordinate names a prop in `items`, with at most one per prop per page. |
+| PR-6 | Every exact path's `marcherId` names a prop in `items`. The exact path rules apply too. |
+
+`checkProps(props)` returns the problems as `{ rule, message, path }`.
+
+#### Reading a prop
+
+```typescript
+import { propStateAt, TICKS_PER_BEAT } from '@openmarch/schema';
+
+for (const prop of show.props?.items ?? []) {
+  const state = propStateAt(prop, beat * TICKS_PER_BEAT); // undefined: not on the field yet
+  if (!state?.visible) continue;
+  state.shape; state.widthSteps; state.depthSteps; state.heightSteps; state.rotationDegrees;
+}
+```
+
+[`examples/props.om`](examples/props.om) has a tarp that grows, a platform that turns and follows an exact path, a backdrop drawn as an open line that appears part way through, and a marimba.
+
+#### Not in this version
+
+Artwork on a prop (a tarp's printed image, and rolling it out from one edge) and 3D models. A reader draws the outline in `fillRgba`.
 
 ### Performance Area
 

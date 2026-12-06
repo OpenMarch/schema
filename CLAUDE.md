@@ -45,6 +45,7 @@ The main `OpenMarchSchema` contains:
 - `coordinates` - Marcher positions (xSteps/ySteps from center/front)
 - `measures` - Optional measure markers
 - `exactPaths` - Optional exact paths: a marcher's real walk during a move, placed by start and end tick
+- `props` - Optional props and placed equipment: their own ids, coordinates and exact paths, plus outline, rotation and visible keys by tick (`src/props/`, rules PR-1 to PR-6, reader `propStateAt`)
 
 ## Bun Preferences
 

@@ -12,6 +12,7 @@ export {
 } from "./json-schema";
 export * from "./lib";
 export * from "./playback";
+export * from "./props";
 export {
 	CheckpointSchema,
 	CoordinateSchema,

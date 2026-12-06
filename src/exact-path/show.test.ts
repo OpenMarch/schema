@@ -62,7 +62,7 @@ const issuesOf = (data: unknown) => {
 
 describe("the exactPaths field", () => {
 	it("the schema version is bumped for it", () => {
-		expect(SCHEMA_VERSION).toBe("0.3.0");
+		expect(SCHEMA_VERSION).toBe("0.4.0");
 	});
 
 	it("is optional: a show without it is valid, as before", () => {
