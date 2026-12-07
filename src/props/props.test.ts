@@ -161,6 +161,26 @@ describe("rules", () => {
 			expect(rulesOf(withProps(change))).toContain(rule);
 		});
 
+	it("PR-4 lets a point through that is a rounding error outside the box", () => {
+		expect(
+			rulesOf(
+				withProps((p) => {
+					p.items[2].outline[0].shape.points[0] = [-0.5000000000000001, 0.5];
+				}),
+			),
+		).toEqual([]);
+	});
+
+	it("PR-2: an empty facing track on a prop", () => {
+		expect(
+			rulesOf(
+				withProps((p) => {
+					p.items[0].facing = [];
+				}),
+			),
+		).toContain("PR-2");
+	});
+
 	it("refuses a size of 0", () => {
 		expect(
 			rulesOf(
@@ -189,6 +209,19 @@ describe("reading a prop at a tick (PR-R)", () => {
 		expect(propStateAt(platform as Prop, 6240)?.facingDegrees).toBe(45);
 		expect(propStateAt(platform as Prop, 8160)?.facingDegrees).toBe(90);
 		expect(propStateAt(tarp as Prop, 0)?.facingDegrees).toBe(0);
+	});
+
+	it("switches shape when the ease starts, not when it lands", () => {
+		const prop: Prop = {
+			...(tarp as Prop),
+			outline: [
+				{ ...(tarp as Prop).outline[0], shape: { kind: "rectangle" } },
+				{ ...(tarp as Prop).outline[1], shape: { kind: "ellipse" } },
+			] as Prop["outline"],
+		};
+		expect(propStateAt(prop, 2400)?.shape.kind).toBe("rectangle");
+		expect(propStateAt(prop, 2401)?.shape.kind).toBe("ellipse");
+		expect(propStateAt(prop, 4320)?.shape.kind).toBe("ellipse");
 	});
 
 	it("is off the field before its first outline key", () => {

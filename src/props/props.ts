@@ -77,6 +77,9 @@ export interface PropState {
 	facingDegrees: number;
 }
 
+/** Room for the rounding of a writer that divides by the box size (PR-4) */
+const POINT_SLACK = 1e-9;
+
 function checkShape(
 	shape: PropShape,
 	path: (string | number)[],
@@ -91,7 +94,7 @@ function checkShape(
 			path: [...path, "points"],
 		});
 	shape.points.forEach((point, i) => {
-		if (point.some((n) => !(Math.abs(n) <= 0.5)))
+		if (point.some((n) => !(Math.abs(n) <= 0.5 + POINT_SLACK)))
 			problems.push({
 				rule: "PR-4",
 				message: `point [${point.join(", ")}] is outside -0.5 to 0.5`,
@@ -108,7 +111,7 @@ function checkShape(
  * - PR-3: `easeTicks` is whole, 0 or more, and no longer than the gap to the
  *   key before it (0 on a track's first key).
  * - PR-4: a `points` shape has at least 3 points when closed and 2 when open,
- *   each within -0.5 to 0.5.
+ *   each within -0.5 to 0.5 (a rounding error over is let through).
  * - PR-5: every coordinate names a prop in `items`, with at most one per prop
  *   per page.
  * - PR-6: every exact path's `marcherId` names a prop in `items`.
@@ -132,6 +135,12 @@ export function checkProps(props: PropsData): PropProblem[] {
 		prop.outline.forEach((key, k) => {
 			checkShape(key.shape, ["items", i, "outline", k, "shape"], problems);
 		});
+		if (prop.facing?.length === 0)
+			problems.push({
+				rule: "PR-2",
+				message: "a facing track needs at least one key: leave it out instead",
+				path: ["items", i, "facing"],
+			});
 		if (prop.facing)
 			checkTrack(prop.facing, ["items", i, "facing"], found, TRACK_RULES);
 		if (prop.visible)
@@ -171,16 +180,20 @@ export function checkProps(props: PropsData): PropProblem[] {
  * prop isn't on the field yet.
  *
  * Sizes and the turn change at an even speed over a key's `easeTicks`, landing
- * on its tick. The shape switches on the key's tick. The facing is not wrapped:
+ * on its tick. The shape switches when a key's ease starts (on its tick when it has none). The facing is not wrapped:
  * 350 to 370 turns 20 degrees. Pass validated data.
  */
 export function propStateAt(prop: Prop, tick: number): PropState | undefined {
 	const index = keyAt(prop.outline, tick);
 	if (index < 0) return undefined;
 	const shown = prop.visible?.[keyAt(prop.visible, tick)];
+	// the next key's shape takes over as soon as its ease starts
+	const next = prop.outline[index + 1];
+	const easing = next && tick > next.tick - next.easeTicks;
+	const key = easing ? next : (prop.outline[index] as PropOutlineKey);
 	return {
 		visible: shown?.visible ?? true,
-		shape: (prop.outline[index] as PropOutlineKey).shape,
+		shape: key.shape,
 		widthSteps: eased(prop.outline, tick, (k) => k.widthSteps),
 		depthSteps: eased(prop.outline, tick, (k) => k.depthSteps),
 		heightSteps: eased(prop.outline, tick, (k) => k.heightSteps),

@@ -504,7 +504,7 @@ Three tracks on the prop, each a list of keys in tick order (480 ticks per beat,
 
 | Track | A key holds | Between keys |
 | ----- | ----------- | ------------ |
-| `outline` (at least one key) | `shape`, `widthSteps`, `depthSteps`, `heightSteps` (default 0) | Sizes change at an even speed over the key's `easeTicks`, ending on its `tick`. The shape switches on the tick. |
+| `outline` (at least one key) | `shape`, `widthSteps`, `depthSteps`, `heightSteps` (default 0) | Sizes change at an even speed over the key's `easeTicks`, ending on its `tick`. The shape switches when the ease starts (on the tick when there is none). |
 | `facing` (optional) | `degrees` | The same keys as a performer's [facing](#facing): it turns the whole outline about its center. Left out: front (0). |
 | `visible` (optional) | `visible` | Switches on the tick. Left out, and before the first key: shown. |
 
@@ -525,7 +525,7 @@ Validation refuses a show whose props break a rule, and each problem names its r
 | PR-1 | Prop ids are unique. |
 | PR-2 | A track's ticks are whole, 0 or more, and strictly increase. A prop has at least one `outline` key. |
 | PR-3 | `easeTicks` is whole, 0 or more, and no longer than the gap to the key before it (0 on a track's first key). |
-| PR-4 | A `points` shape has at least 3 points when closed and 2 when open, each within -0.5 to 0.5. |
+| PR-4 | A `points` shape has at least 3 points when closed and 2 when open, each within -0.5 to 0.5 (a rounding error of up to 1e-9 over is allowed). |
 | PR-5 | Every coordinate names a prop in `items`, with at most one per prop per page. |
 | PR-6 | Every exact path's `marcherId` names a prop in `items`. The exact path rules apply too. |
 
@@ -544,6 +544,13 @@ for (const prop of show.props?.items ?? []) {
 ```
 
 [`examples/props.om`](examples/props.om) has a tarp that grows, a platform that turns and follows an exact path, a backdrop drawn as an open line that appears part way through, and a marimba.
+
+#### Writing from OpenMarch
+
+- `easeTicks` is the turning or resizing time itself. OpenMarch stores a transition that counts the cue's own count too, so it is (transition − 1) × 480.
+- A track's first key has no ease. A first change that eases in needs a key before it holding the value it eases from.
+- OpenMarch's own points have y down the screen: negate each y, as for the field.
+- Sizes are steps: meters ÷ 0.0254 ÷ `inchesPerStep`.
 
 #### Not in this version
 
