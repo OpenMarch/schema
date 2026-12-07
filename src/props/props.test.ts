@@ -58,8 +58,22 @@ describe("the props field", () => {
 	});
 
 	it("fills in the defaults", () => {
-		const tarp = OpenMarchSchema.parse(example).props?.items[0];
-		expect(tarp?.outline[0]).toMatchObject({ easeTicks: 0, heightSteps: 0 });
+		const [tarp, platform] = OpenMarchSchema.parse(example).props
+			?.items as Prop[];
+		expect(tarp?.size[0]?.easeTicks).toBe(0);
+		expect(tarp?.rings[0]?.closed).toBe(true);
+		expect(tarp?.underPerformers).toBe(true);
+		expect(platform?.underPerformers).toBe(false);
+	});
+
+	it("drops keys it doesn't know on a prop, so later versions can add them", () => {
+		const show = OpenMarchSchema.parse(
+			withProps((p) => {
+				p.items[0].heightSteps = 2;
+				p.items[0].rings[0].curve = "later";
+			}),
+		);
+		expect(show.props?.items[0]).not.toHaveProperty("heightSteps");
 	});
 });
 
@@ -74,57 +88,68 @@ describe("rules", () => {
 		],
 		[
 			"PR-2",
-			"no outline keys",
+			"no size keys",
 			(p) => {
-				p.items[0].outline = [];
+				p.items[0].size = [];
+			},
+		],
+		[
+			"PR-2",
+			"an empty facing track",
+			(p) => {
+				p.items[0].facing = [];
 			},
 		],
 		[
 			"PR-2",
 			"ticks that don't increase",
 			(p) => {
-				p.items[0].outline[1].tick = 0;
+				p.items[0].size[1].tick = 0;
 			},
 		],
 		[
 			"PR-2",
 			"a part tick",
 			(p) => {
-				p.items[0].outline[0].tick = 0.5;
+				p.items[0].size[0].tick = 0.5;
 			},
 		],
 		[
 			"PR-3",
 			"an ease on the first key",
 			(p) => {
-				p.items[0].outline[0].easeTicks = 480;
+				p.items[0].size[0].easeTicks = 480;
 			},
 		],
 		[
 			"PR-3",
 			"an ease longer than the gap",
 			(p) => {
-				p.items[0].outline[1].easeTicks = 4321;
+				p.items[0].size[1].easeTicks = 4321;
+			},
+		],
+		[
+			"PR-4",
+			"no rings",
+			(p) => {
+				p.items[0].rings = [];
 			},
 		],
 		[
 			"PR-4",
 			"a point outside the box",
 			(p) => {
-				p.items[2].outline[0].shape.points[0] = [0.6, 0];
+				p.items[2].rings[0].points[0] = [0.6, 0];
 			},
 		],
 		[
 			"PR-4",
-			"a closed shape of two points",
+			"a closed ring of two points",
 			(p) => {
-				p.items[2].outline[0].shape = {
-					kind: "points",
-					points: [
-						[0, 0],
-						[0.5, 0.5],
-					],
-				};
+				p.items[0].rings[0].points = [
+					[0, 0],
+					[0.5, 0.5],
+				];
 			},
 		],
 		[
@@ -165,27 +190,30 @@ describe("rules", () => {
 		expect(
 			rulesOf(
 				withProps((p) => {
-					p.items[2].outline[0].shape.points[0] = [-0.5000000000000001, 0.5];
+					p.items[2].rings[0].points[0] = [-0.5000000000000001, 0.5];
 				}),
 			),
 		).toEqual([]);
 	});
 
-	it("PR-2: an empty facing track on a prop", () => {
+	it("an open ring may have two points", () => {
 		expect(
 			rulesOf(
 				withProps((p) => {
-					p.items[0].facing = [];
+					p.items[2].rings[0].points = [
+						[-0.5, 0],
+						[0.5, 0],
+					];
 				}),
 			),
-		).toContain("PR-2");
+		).toEqual([]);
 	});
 
 	it("refuses a size of 0", () => {
 		expect(
 			rulesOf(
 				withProps((p) => {
-					p.items[0].outline[0].widthSteps = 0;
+					p.items[0].size[0].widthSteps = 0;
 				}),
 			),
 		).not.toEqual([]);
@@ -194,45 +222,33 @@ describe("rules", () => {
 
 describe("reading a prop at a tick (PR-R)", () => {
 	const show = OpenMarchSchema.parse(example);
-	const [tarp, platform, backdrop] = show.props?.items as Prop[];
+	const [tarp, platform, backdrop, marimba] = (show.props?.items ??
+		[]) as unknown as [Prop, Prop, Prop, Prop];
 
 	it("grows at an even speed over easeTicks, landing on the key's tick", () => {
-		expect(propStateAt(tarp as Prop, 0)?.depthSteps).toBe(8);
-		expect(propStateAt(tarp as Prop, 2400)?.depthSteps).toBe(8);
-		expect(propStateAt(tarp as Prop, 3360)?.depthSteps).toBe(12);
-		expect(propStateAt(tarp as Prop, 4320)?.depthSteps).toBe(16);
-		expect(propStateAt(tarp as Prop, 99999)?.depthSteps).toBe(16);
+		expect(propStateAt(tarp, 0).depthSteps).toBe(8);
+		expect(propStateAt(tarp, 2400).depthSteps).toBe(8);
+		expect(propStateAt(tarp, 3360).depthSteps).toBe(12);
+		expect(propStateAt(tarp, 4320).depthSteps).toBe(16);
+		expect(propStateAt(tarp, 99999).depthSteps).toBe(16);
 	});
 
-	it("turns the same way", () => {
-		expect(propStateAt(platform as Prop, 4320)?.facingDegrees).toBe(0);
-		expect(propStateAt(platform as Prop, 6240)?.facingDegrees).toBe(45);
-		expect(propStateAt(platform as Prop, 8160)?.facingDegrees).toBe(90);
-		expect(propStateAt(tarp as Prop, 0)?.facingDegrees).toBe(0);
-	});
-
-	it("switches shape when the ease starts, not when it lands", () => {
-		const prop: Prop = {
-			...(tarp as Prop),
-			outline: [
-				{ ...(tarp as Prop).outline[0], shape: { kind: "rectangle" } },
-				{ ...(tarp as Prop).outline[1], shape: { kind: "ellipse" } },
-			] as Prop["outline"],
-		};
-		expect(propStateAt(prop, 2400)?.shape.kind).toBe("rectangle");
-		expect(propStateAt(prop, 2401)?.shape.kind).toBe("ellipse");
-		expect(propStateAt(prop, 4320)?.shape.kind).toBe("ellipse");
-	});
-
-	it("is off the field before its first outline key", () => {
-		expect(propStateAt(backdrop as Prop, 479)).toBeUndefined();
-		expect(propStateAt(backdrop as Prop, 480)).toBeDefined();
+	it("turns the same way, and faces front without a facing track", () => {
+		expect(propStateAt(platform, 4320).facingDegrees).toBe(0);
+		expect(propStateAt(platform, 6240).facingDegrees).toBe(45);
+		expect(propStateAt(platform, 8160).facingDegrees).toBe(90);
+		expect(propStateAt(tarp, 0).facingDegrees).toBe(0);
 	});
 
 	it("is shown unless a visible key hides it", () => {
-		expect(propStateAt(backdrop as Prop, 480)?.visible).toBe(false);
-		expect(propStateAt(backdrop as Prop, 4320)?.visible).toBe(true);
-		expect(propStateAt(tarp as Prop, 0)?.visible).toBe(true);
+		expect(propStateAt(backdrop, 0).visible).toBe(false);
+		expect(propStateAt(backdrop, 4319).visible).toBe(false);
+		expect(propStateAt(backdrop, 4320).visible).toBe(true);
+		expect(propStateAt(tarp, 0).visible).toBe(true);
+	});
+
+	it("a footprint may have several rings", () => {
+		expect(marimba.rings).toHaveLength(2);
 	});
 
 	it("moves with the show's exact path reader", () => {

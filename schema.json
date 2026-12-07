@@ -601,27 +601,59 @@
 						"properties": {
 							"id": {
 								"type": "string",
-								"description": "Unique among props (PR-1). Props have their own ids, apart from performers'"
+								"description": "Unique among props (PR-1). Props have their own ids, apart from performers': a prop and a performer may share one"
 							},
 							"label": {
 								"type": "string",
 								"description": "Shown on the prop, such as \"P1\""
 							},
-							"kind": {
-								"type": "string",
-								"enum": ["prop", "equipment"],
-								"description": "`equipment` is an instrument or stand that is placed on the field, such as a marimba"
-							},
-							"surface": {
-								"description": "Props only. floor: flat, marched over. platform: has height, performers stand on it. obstacle: has height, not stood on",
-								"type": "string",
-								"enum": ["floor", "platform", "obstacle"]
-							},
 							"fillRgba": {
 								"type": "string",
 								"pattern": "^rgba\\(\\d{1,3},\\d{1,3},\\d{1,3},(?:0(?:\\.\\d+)?|1(?:\\.0+)?)\\)$"
 							},
-							"outline": {
+							"underPerformers": {
+								"default": false,
+								"description": "True draws the prop under the performers, as for a tarp they march over. False draws it over them",
+								"type": "boolean"
+							},
+							"rings": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"points": {
+											"type": "array",
+											"items": {
+												"type": "array",
+												"prefixItems": [
+													{
+														"type": "number"
+													},
+													{
+														"type": "number"
+													}
+												],
+												"minItems": 2,
+												"maxItems": 2,
+												"items": false,
+												"description": "[x, y] in the prop's own frame: a share of its width (x, toward the audience's right) and depth (y, toward the back), each -0.5 to 0.5 (PR-4)"
+											},
+											"minItems": 2,
+											"description": "Straight lines through these points, in order (PR-4)"
+										},
+										"closed": {
+											"default": true,
+											"description": "True joins the last point to the first and can be filled. False is an open line, such as a backdrop drawn as an arc",
+											"type": "boolean"
+										}
+									},
+									"required": ["points", "closed"],
+									"additionalProperties": false
+								},
+								"minItems": 1,
+								"description": "The prop's footprint seen from above: one or more rings of points in its own frame. It keeps this shape for the whole show; `size` stretches it (PR-4)"
+							},
+							"size": {
 								"type": "array",
 								"items": {
 									"type": "object",
@@ -629,75 +661,13 @@
 										"tick": {
 											"type": "integer",
 											"minimum": 0,
-											"description": "When this outline is fully in place: whole ticks from the start of the show, 480 per beat (PR-2)"
+											"description": "When this size is fully in place: whole ticks from the start of the show, 480 per beat (PR-2)"
 										},
 										"easeTicks": {
 											"default": 0,
 											"type": "integer",
 											"minimum": 0,
 											"description": "How long the change takes, in ticks: it runs at an even speed and ends on `tick`. 0 changes on the tick. No longer than the gap to the key before (PR-3)"
-										},
-										"shape": {
-											"oneOf": [
-												{
-													"type": "object",
-													"properties": {
-														"kind": {
-															"type": "string",
-															"const": "rectangle"
-														}
-													},
-													"required": ["kind"],
-													"additionalProperties": false
-												},
-												{
-													"type": "object",
-													"properties": {
-														"kind": {
-															"type": "string",
-															"const": "ellipse"
-														}
-													},
-													"required": ["kind"],
-													"additionalProperties": false
-												},
-												{
-													"type": "object",
-													"properties": {
-														"kind": {
-															"type": "string",
-															"const": "points"
-														},
-														"points": {
-															"type": "array",
-															"items": {
-																"type": "array",
-																"prefixItems": [
-																	{
-																		"type": "number"
-																	},
-																	{
-																		"type": "number"
-																	}
-																],
-																"minItems": 2,
-																"maxItems": 2,
-																"items": false,
-																"description": "[x, y] in the prop's own frame: a share of its width (x, toward the audience's right) and depth (y, toward the back), each -0.5 to 0.5 (PR-4)"
-															},
-															"minItems": 2,
-															"description": "Straight lines through these points, in order (PR-4)"
-														},
-														"closed": {
-															"default": true,
-															"description": "True joins the last point to the first. False is an open line, such as a backdrop drawn as an arc",
-															"type": "boolean"
-														}
-													},
-													"required": ["kind", "points", "closed"],
-													"additionalProperties": false
-												}
-											]
 										},
 										"widthSteps": {
 											"type": "number",
@@ -708,29 +678,16 @@
 											"type": "number",
 											"exclusiveMinimum": 0,
 											"description": "Size front to back, along the prop's own y, in steps"
-										},
-										"heightSteps": {
-											"default": 0,
-											"description": "How tall the prop is, in steps. 0 for a flat floor prop",
-											"type": "number",
-											"minimum": 0
 										}
 									},
-									"required": [
-										"tick",
-										"easeTicks",
-										"shape",
-										"widthSteps",
-										"depthSteps",
-										"heightSteps"
-									],
+									"required": ["tick", "easeTicks", "widthSteps", "depthSteps"],
 									"additionalProperties": false
 								},
 								"minItems": 1,
-								"description": "The prop's shape and size over time. Before the first key the prop is not on the field"
+								"description": "The prop's width and depth over time. Before the first key: the first key's size"
 							},
 							"facing": {
-								"description": "Where the prop's front points over time, as a performer's facing: it turns the whole outline about its center. Left out: front (0)",
+								"description": "Where the prop's front points over time, as a performer's facing: it turns the whole footprint about its center. Left out: front (0)",
 								"type": "array",
 								"items": {
 									"type": "object",
@@ -775,7 +732,7 @@
 								}
 							}
 						},
-						"required": ["id", "label", "kind", "outline"],
+						"required": ["id", "label", "underPerformers", "rings", "size"],
 						"additionalProperties": false
 					}
 				},

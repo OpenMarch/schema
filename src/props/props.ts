@@ -1,6 +1,6 @@
 // Props in `.om` files: the types, the rules a shape can't express (PR-1 to
-// PR-6) and how to read a prop's outline at a tick (PR-R). Positions are not
-// here: a prop moves as a marcher does, through `props.coordinates` and
+// PR-6) and how to read a prop at a tick (PR-R). Positions are not here: a
+// prop moves as a marcher does, through `props.coordinates` and
 // `props.exactPaths`.
 
 import type { ExactPathEntry } from "../exact-path";
@@ -20,19 +20,19 @@ export interface PropProblem {
 /** A point in the prop's own frame: a share of its width (x) and depth (y), -0.5 to 0.5 */
 export type PropPoint = readonly [number, number];
 
-export type PropShape =
-	| { kind: "rectangle" }
-	| { kind: "ellipse" }
-	| { kind: "points"; points: readonly PropPoint[]; closed: boolean };
+/** Straight lines through points: one piece of a prop's footprint */
+export interface PropRing {
+	points: readonly PropPoint[];
+	/** True joins the last point to the first */
+	closed: boolean;
+}
 
-/** The prop's shape and size from `tick` on, reached over `easeTicks` */
-export interface PropOutlineKey {
+/** The prop's size from `tick` on, reached over `easeTicks` */
+export interface PropSizeKey {
 	tick: number;
 	easeTicks: number;
-	shape: PropShape;
 	widthSteps: number;
 	depthSteps: number;
-	heightSteps: number;
 }
 
 /** Whether the prop is drawn from `tick` on */
@@ -44,10 +44,10 @@ export interface PropVisibleKey {
 export interface Prop {
 	id: string;
 	label: string;
-	kind: "prop" | "equipment";
-	surface?: "floor" | "platform" | "obstacle" | undefined;
 	fillRgba?: string | undefined;
-	outline: readonly PropOutlineKey[];
+	underPerformers: boolean;
+	rings: readonly PropRing[];
+	size: readonly PropSizeKey[];
 	facing?: readonly FacingKey[] | undefined;
 	visible?: readonly PropVisibleKey[] | undefined;
 }
@@ -65,14 +65,12 @@ export interface PropsData {
 	exactPaths?: readonly ExactPathEntry[] | undefined;
 }
 
-/** A prop's outline at one moment (PR-R) */
+/** A prop at one moment (PR-R) */
 export interface PropState {
-	/** False while a `visible` key hides the prop: keep its place, draw nothing */
+	/** False while a `visible` key hides the prop: draw nothing */
 	visible: boolean;
-	shape: PropShape;
 	widthSteps: number;
 	depthSteps: number;
-	heightSteps: number;
 	/** Where its front points: 0 front, 90 side 2, anticlockwise seen from above */
 	facingDegrees: number;
 }
@@ -80,20 +78,21 @@ export interface PropState {
 /** Room for the rounding of a writer that divides by the box size (PR-4) */
 const POINT_SLACK = 1e-9;
 
-function checkShape(
-	shape: PropShape,
+const TRACK_RULES = { ticks: "PR-2", ease: "PR-3" } as const;
+
+function checkRing(
+	ring: PropRing,
 	path: (string | number)[],
 	problems: PropProblem[],
 ) {
-	if (shape.kind !== "points") return;
-	const least = shape.closed ? 3 : 2;
-	if (shape.points.length < least)
+	const least = ring.closed ? 3 : 2;
+	if (ring.points.length < least)
 		problems.push({
 			rule: "PR-4",
-			message: `${shape.closed ? "a closed" : "an open"} shape needs at least ${least} points`,
+			message: `${ring.closed ? "a closed" : "an open"} ring needs at least ${least} points`,
 			path: [...path, "points"],
 		});
-	shape.points.forEach((point, i) => {
+	ring.points.forEach((point, i) => {
 		if (point.some((n) => !(Math.abs(n) <= 0.5 + POINT_SLACK)))
 			problems.push({
 				rule: "PR-4",
@@ -107,44 +106,59 @@ function checkShape(
  * The problems in a `props` object that its shape alone doesn't catch:
  *
  * - PR-1: prop ids are unique.
- * - PR-2: a track's ticks are whole, 0 or more, and strictly increase.
+ * - PR-2: a track has at least one key (`size` is required; `facing` and
+ *   `visible` are left out when empty), and its ticks are whole, 0 or more,
+ *   and strictly increase.
  * - PR-3: `easeTicks` is whole, 0 or more, and no longer than the gap to the
  *   key before it (0 on a track's first key).
- * - PR-4: a `points` shape has at least 3 points when closed and 2 when open,
- *   each within -0.5 to 0.5 (a rounding error over is let through).
+ * - PR-4: a prop has at least one ring; a ring has at least 3 points when
+ *   closed and 2 when open, each within -0.5 to 0.5 (a rounding error over
+ *   is let through).
  * - PR-5: every coordinate names a prop in `items`, with at most one per prop
  *   per page.
  * - PR-6: every exact path's `marcherId` names a prop in `items`.
  */
-const TRACK_RULES = { ticks: "PR-2", ease: "PR-3" } as const;
-
 export function checkProps(props: PropsData): PropProblem[] {
 	const problems: PropProblem[] = [];
 	// the track checks name their rule as a string; both are PropRules here
 	const found = problems as TrackProblem[];
 	const ids = new Set<string>();
 	props.items.forEach((prop, i) => {
+		const at = ["items", i];
 		if (ids.has(prop.id))
 			problems.push({
 				rule: "PR-1",
 				message: `prop id ${prop.id} is used more than once`,
-				path: ["items", i, "id"],
+				path: [...at, "id"],
 			});
 		ids.add(prop.id);
-		checkTrack(prop.outline, ["items", i, "outline"], found, TRACK_RULES);
-		prop.outline.forEach((key, k) => {
-			checkShape(key.shape, ["items", i, "outline", k, "shape"], problems);
-		});
-		if (prop.facing?.length === 0)
+		if (prop.rings.length === 0)
 			problems.push({
-				rule: "PR-2",
-				message: "a facing track needs at least one key: leave it out instead",
-				path: ["items", i, "facing"],
+				rule: "PR-4",
+				message: "a prop needs at least one ring",
+				path: [...at, "rings"],
 			});
-		if (prop.facing)
-			checkTrack(prop.facing, ["items", i, "facing"], found, TRACK_RULES);
-		if (prop.visible)
-			checkTrack(prop.visible, ["items", i, "visible"], found, TRACK_RULES);
+		prop.rings.forEach((ring, r) => {
+			checkRing(ring, [...at, "rings", r], problems);
+		});
+		const tracks = {
+			size: prop.size,
+			facing: prop.facing,
+			visible: prop.visible,
+		};
+		for (const [name, keys] of Object.entries(tracks)) {
+			if (!keys) continue;
+			if (keys.length === 0)
+				problems.push({
+					rule: "PR-2",
+					message:
+						name === "size"
+							? "a prop needs at least one size key"
+							: `an empty ${name} track: leave it out instead`,
+					path: [...at, name],
+				});
+			checkTrack(keys, [...at, name], found, TRACK_RULES);
+		}
 	});
 	const placed = new Set<string>();
 	props.coordinates.forEach((coordinate, i) => {
@@ -175,28 +189,21 @@ export function checkProps(props: PropsData): PropProblem[] {
 }
 
 /**
- * A prop's outline at `tick` (PR-R; ticks from the start of the show, 480 per
- * beat, fractional allowed), or `undefined` before its first outline key: the
- * prop isn't on the field yet.
+ * A prop at `tick` (PR-R; ticks from the start of the show, 480 per beat,
+ * fractional allowed): whether it is drawn, its size and its facing.
  *
- * Sizes and the turn change at an even speed over a key's `easeTicks`, landing
- * on its tick. The shape switches when a key's ease starts (on its tick when it has none). The facing is not wrapped:
- * 350 to 370 turns 20 degrees. Pass validated data.
+ * The size and the facing change at an even speed over a key's `easeTicks`,
+ * landing on its tick; before a track's first key they are the first key's.
+ * The facing is not wrapped: 350 to 370 turns 20 degrees. `visible` switches
+ * on its key's tick; without the track, and before its first key, the prop is
+ * shown. Pass validated data.
  */
-export function propStateAt(prop: Prop, tick: number): PropState | undefined {
-	const index = keyAt(prop.outline, tick);
-	if (index < 0) return undefined;
+export function propStateAt(prop: Prop, tick: number): PropState {
 	const shown = prop.visible?.[keyAt(prop.visible, tick)];
-	// the next key's shape takes over as soon as its ease starts
-	const next = prop.outline[index + 1];
-	const easing = next && tick > next.tick - next.easeTicks;
-	const key = easing ? next : (prop.outline[index] as PropOutlineKey);
 	return {
 		visible: shown?.visible ?? true,
-		shape: key.shape,
-		widthSteps: eased(prop.outline, tick, (k) => k.widthSteps),
-		depthSteps: eased(prop.outline, tick, (k) => k.depthSteps),
-		heightSteps: eased(prop.outline, tick, (k) => k.heightSteps),
+		widthSteps: eased(prop.size, tick, (k) => k.widthSteps),
+		depthSteps: eased(prop.size, tick, (k) => k.depthSteps),
 		facingDegrees: prop.facing?.length
 			? eased(prop.facing, tick, (k) => k.degrees)
 			: 0,

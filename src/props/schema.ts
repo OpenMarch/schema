@@ -11,12 +11,6 @@ import { checkProps, type Prop, type PropRule, type PropsData } from "./props";
 const finite = z.number({ error: "must be a finite number" });
 const tick = (description: string) =>
 	z.number().meta({ type: "integer", minimum: 0, description });
-const easeTicks = z.number().default(0).meta({
-	type: "integer",
-	minimum: 0,
-	description:
-		"How long the change takes, in ticks: it runs at an even speed and ends on `tick`. 0 changes on the tick. No longer than the gap to the key before (PR-3)",
-});
 
 const PropPointSchema = z.tuple([finite, finite]).meta({
 	minItems: 2,
@@ -26,36 +20,32 @@ const PropPointSchema = z.tuple([finite, finite]).meta({
 		"[x, y] in the prop's own frame: a share of its width (x, toward the audience's right) and depth (y, toward the back), each -0.5 to 0.5 (PR-4)",
 });
 
-export const PropShapeSchema = z.discriminatedUnion("kind", [
-	z.object({ kind: z.literal("rectangle") }),
-	z.object({ kind: z.literal("ellipse") }),
-	z.object({
-		kind: z.literal("points"),
-		points: z.array(PropPointSchema).meta({
-			minItems: 2,
-			description: "Straight lines through these points, in order (PR-4)",
-		}),
-		closed: z.boolean().default(true).meta({
-			description:
-				"True joins the last point to the first. False is an open line, such as a backdrop drawn as an arc",
-		}),
+export const PropRingSchema = z.object({
+	points: z.array(PropPointSchema).meta({
+		minItems: 2,
+		description: "Straight lines through these points, in order (PR-4)",
 	}),
-]);
+	closed: z.boolean().default(true).meta({
+		description:
+			"True joins the last point to the first and can be filled. False is an open line, such as a backdrop drawn as an arc",
+	}),
+});
 
-export const PropOutlineKeySchema = z.object({
+export const PropSizeKeySchema = z.object({
 	tick: tick(
-		"When this outline is fully in place: whole ticks from the start of the show, 480 per beat (PR-2)",
+		"When this size is fully in place: whole ticks from the start of the show, 480 per beat (PR-2)",
 	),
-	easeTicks,
-	shape: PropShapeSchema,
+	easeTicks: z.number().default(0).meta({
+		type: "integer",
+		minimum: 0,
+		description:
+			"How long the change takes, in ticks: it runs at an even speed and ends on `tick`. 0 changes on the tick. No longer than the gap to the key before (PR-3)",
+	}),
 	widthSteps: finite.positive().meta({
 		description: "Size across, along the prop's own x, in steps",
 	}),
 	depthSteps: finite.positive().meta({
 		description: "Size front to back, along the prop's own y, in steps",
-	}),
-	heightSteps: finite.nonnegative().default(0).meta({
-		description: "How tall the prop is, in steps. 0 for a flat floor prop",
 	}),
 });
 
@@ -67,26 +57,27 @@ export const PropVisibleKeySchema = z.object({
 export const PropSchema = z.object({
 	id: z.string().meta({
 		description:
-			"Unique among props (PR-1). Props have their own ids, apart from performers'",
+			"Unique among props (PR-1). Props have their own ids, apart from performers': a prop and a performer may share one",
 	}),
 	label: z.string().meta({ description: 'Shown on the prop, such as "P1"' }),
-	kind: z.enum(["prop", "equipment"]).meta({
-		description:
-			"`equipment` is an instrument or stand that is placed on the field, such as a marimba",
-	}),
-	surface: z.enum(["floor", "platform", "obstacle"]).optional().meta({
-		description:
-			"Props only. floor: flat, marched over. platform: has height, performers stand on it. obstacle: has height, not stood on",
-	}),
 	fillRgba: RgbaSchema.optional(),
-	outline: z.array(PropOutlineKeySchema).meta({
+	underPerformers: z.boolean().default(false).meta({
+		description:
+			"True draws the prop under the performers, as for a tarp they march over. False draws it over them",
+	}),
+	rings: z.array(PropRingSchema).meta({
 		minItems: 1,
 		description:
-			"The prop's shape and size over time. Before the first key the prop is not on the field",
+			"The prop's footprint seen from above: one or more rings of points in its own frame. It keeps this shape for the whole show; `size` stretches it (PR-4)",
+	}),
+	size: z.array(PropSizeKeySchema).meta({
+		minItems: 1,
+		description:
+			"The prop's width and depth over time. Before the first key: the first key's size",
 	}),
 	facing: z.array(FacingKeySchema).optional().meta({
 		description:
-			"Where the prop's front points over time, as a performer's facing: it turns the whole outline about its center. Left out: front (0)",
+			"Where the prop's front points over time, as a performer's facing: it turns the whole footprint about its center. Left out: front (0)",
 	}),
 	visible: z.array(PropVisibleKeySchema).optional().meta({
 		description:
@@ -104,11 +95,12 @@ export const PropCoordinateSchema = z.object({
 });
 
 /**
- * Props and placed equipment (since schema 0.4.0). A prop moves as a marcher
- * does: `coordinates` gives its center on each page, it travels in a straight
- * line between pages, and `exactPaths` (with the prop's id as `marcherId`)
- * gives its real walk where it has one. Its outline, turn and visibility are
- * keyed by tick on the prop itself. Rules PR-1 to PR-6 apply; see the README.
+ * Props and placed equipment (since schema 0.4.0): each one's footprint on
+ * the field. A prop moves as a marcher does: `coordinates` gives its center
+ * on each page, it travels in a straight line between pages, and `exactPaths`
+ * (with the prop's id as `marcherId`) gives its real walk where it has one.
+ * Its size, facing and visibility are keyed by tick on the prop. Rules PR-1
+ * to PR-6 apply; see the README.
  */
 export const PropsSchema = z
 	.object({
@@ -123,14 +115,6 @@ export const PropsSchema = z
 		}),
 	})
 	.superRefine((props, ctx) => {
-		// a missing track or list is Zod's own shape error; check the rest
-		if (props.items.some((p) => p.outline.length === 0))
-			ctx.addIssue({
-				code: "custom",
-				message: "PR-2: a prop needs at least one outline key",
-				path: ["items"],
-				params: { rule: "PR-2" satisfies PropRule },
-			});
 		for (const problem of checkProps(props))
 			ctx.addIssue({
 				code: "custom",

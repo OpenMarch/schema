@@ -1,14 +1,14 @@
 // Public API for props in `.om` files: the format, its rules (PR-1 to PR-6)
-// and how to read a prop's outline at a tick (PR-R).
+// and how to read a prop at a tick (PR-R).
 export {
 	checkProps,
 	type Prop,
 	type PropCoordinate,
-	type PropOutlineKey,
 	type PropPoint,
 	type PropProblem,
+	type PropRing,
 	type PropRule,
-	type PropShape,
+	type PropSizeKey,
 	type PropState,
 	type PropsData,
 	type PropVisibleKey,
@@ -16,9 +16,9 @@ export {
 } from "./props";
 export {
 	PropCoordinateSchema,
-	PropOutlineKeySchema,
+	PropRingSchema,
 	PropSchema,
-	PropShapeSchema,
+	PropSizeKeySchema,
 	PropsSchema,
 	PropVisibleKeySchema,
 } from "./schema";

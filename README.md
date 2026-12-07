@@ -23,7 +23,7 @@ The main `OpenMarchSchema` contains:
 - **`coordinates`** - Marcher positions in steps from center/front
 - **`measures`** - Optional measure markers with rehearsal marks
 - **`exactPaths`** - Optional (since schema `0.3.0`): the real walk of a marcher during a move, curves included. See [Exact paths](#exact-paths)
-- **`props`** - Optional (since schema `0.4.0`): tarps, platforms, backdrops and placed equipment, with their shape, size and facing over time. See [Props](#props)
+- **`props`** - Optional (since schema `0.4.0`): tarps, platforms, backdrops and placed equipment, as a footprint of points, with their size and facing over time. See [Props](#props)
 - **`facing`** - Optional (since schema `0.4.0`): where each performer faces over time, by count, not by page. See [Facing](#facing)
 
 ### OpenMarch Tempo (.omt)
@@ -466,9 +466,9 @@ const degrees = entry ? facingAt(entry.keys, beat * TICKS_PER_BEAT) : 0;
 
 ### Props
 
-`props` (optional, since schema `0.4.0`) holds what stands or lies on the field besides the performers: tarps, platforms, backdrops, and placed equipment such as a marimba. Readers that don't know the field drop it and show the performers as before. Files without it are unchanged and still valid.
+`props` (optional, since schema `0.4.0`) holds the footprint of what stands or lies on the field besides the performers: tarps, platforms, backdrops, and placed equipment such as a marimba. Readers that don't know the field drop it and show the performers as before. Files without it are unchanged and still valid.
 
-Props are kept apart from `performers`, `coordinates` and `exactPaths`, with their own ids, so an older reader never draws a prop as a marcher.
+Props are kept apart from `performers`, `coordinates` and `exactPaths`, with their own ids (a prop and a performer may share one), so an older reader never draws a prop as a marcher.
 
 ```json
 {
@@ -477,12 +477,12 @@ Props are kept apart from `performers`, `coordinates` and `exactPaths`, with the
       {
         "id": "1",
         "label": "Tarp",
-        "kind": "prop",
-        "surface": "floor",
         "fillRgba": "rgba(40,90,160,0.6)",
-        "outline": [
-          { "tick": 0, "shape": { "kind": "rectangle" }, "widthSteps": 16, "depthSteps": 8 },
-          { "tick": 4320, "easeTicks": 1920, "shape": { "kind": "rectangle" }, "widthSteps": 16, "depthSteps": 16 }
+        "underPerformers": true,
+        "rings": [{ "points": [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]] }],
+        "size": [
+          { "tick": 0, "widthSteps": 16, "depthSteps": 8 },
+          { "tick": 4320, "easeTicks": 1920, "widthSteps": 16, "depthSteps": 16 }
         ],
         "facing": [{ "tick": 0, "degrees": 0 }],
         "visible": [{ "tick": 0, "visible": true }]
@@ -494,27 +494,31 @@ Props are kept apart from `performers`, `coordinates` and `exactPaths`, with the
 }
 ```
 
+#### The footprint
+
+`rings` is the prop seen from above: one or more rings, each straight lines through points, in order. There are no other shape kinds: a rectangle is four points, a circle is a ring of points around it, and a 3D model is the outline of its shadow, which may take several rings. A prop keeps its rings for the whole show.
+
+Each point is `[x, y]` in the prop's own frame, as a share of its width (x, toward the audience's right) and depth (y, toward the back), from -0.5 to 0.5. `closed` (default true) joins a ring's last point to its first, and a reader may fill it. An open ring is a line, such as a backdrop drawn as an arc: stroke it only. Where closed rings overlap or cross, fill by the non-zero rule.
+
+`underPerformers` (default false) says to draw the prop under the performers, as for a tarp they march over.
+
 #### Where a prop is
 
-A prop moves as a marcher does. `props.coordinates` gives its **center** on each page, on the same axes as `coordinates`, and it travels in a straight line between pages. `props.exactPaths` is the same format as the show's [`exactPaths`](#exact-paths), with the prop's id as `marcherId`, and gives its real walk where it has one. `createExactPathReader({ pages: show.pages, exactPaths: show.props?.exactPaths })` plays them.
+A prop moves as a marcher does. `props.coordinates` gives its **center** on each page, on the same axes as `coordinates`, and it travels in a straight line between pages. A writer gives every prop a coordinate on every page; a reader leaves a prop out on a page where it has none. `props.exactPaths` is the same format as the show's [`exactPaths`](#exact-paths), with the prop's id as `marcherId`, and gives its real walk where it has one. `createExactPathReader({ pages: show.pages, exactPaths: show.props?.exactPaths })` plays them.
 
-#### What a prop looks like
+#### How a prop changes
 
 Three tracks on the prop, each a list of keys in tick order (480 ticks per beat, from the start of the show):
 
 | Track | A key holds | Between keys |
 | ----- | ----------- | ------------ |
-| `outline` (at least one key) | `shape`, `widthSteps`, `depthSteps`, `heightSteps` (default 0) | Sizes change at an even speed over the key's `easeTicks`, ending on its `tick`. The shape switches when the ease starts (on the tick when there is none). |
-| `facing` (optional) | `degrees` | The same keys as a performer's [facing](#facing): it turns the whole outline about its center. Left out: front (0). |
+| `size` (at least one key) | `widthSteps`, `depthSteps` | They change at an even speed over the key's `easeTicks`, ending on its `tick`. Before the first key: the first key's size. |
+| `facing` (optional) | `degrees` | The same keys as a performer's [facing](#facing): it turns the whole footprint about its center. Left out: front (0). |
 | `visible` (optional) | `visible` | Switches on the tick. Left out, and before the first key: shown. |
 
-`easeTicks` defaults to 0, which changes on the tick. Before its first `outline` key a prop is not on the field.
+`easeTicks` defaults to 0, which changes on the tick. `visible` is the only way a prop is absent: one that comes on part way through starts with a key that hides it.
 
-A `shape` is `rectangle`, `ellipse` (both fill the width and depth), or `points`: straight lines through points in the prop's own frame, each `[x, y]` a share of the width and depth from -0.5 to 0.5, with `closed` (default true) joining the last to the first. An open line is for something like a backdrop drawn as an arc.
-
-To draw a prop: scale the shape by its width (own x, toward the audience's right) and depth (own y, toward the back), turn it by its facing `degrees` anticlockwise seen from above, and move it to the center. With `.om`'s y up the field, the point `(x, y)` goes to `(x cos − y sin, x sin + y cos)`. In a y-down system (OpenMarch on screen, SVG) negate the turn along with y.
-
-`surface` (props only) is `floor` (flat, marched over), `platform` (has height, performers stand on it) or `obstacle` (has height, not stood on). `kind` is `prop` or `equipment`.
+To draw a prop: scale its rings by the width and depth, turn them by the facing `degrees` anticlockwise seen from above, and move them to the center. With `.om`'s y up the field, the point `(x, y)` goes to `(x cos − y sin, x sin + y cos)`. In a y-down system (OpenMarch on screen, SVG) negate the turn along with y. The rings never change, so a reader can build them once and move them with a matrix.
 
 #### Rules
 
@@ -523,9 +527,9 @@ Validation refuses a show whose props break a rule, and each problem names its r
 | Rule | |
 | ---- | --- |
 | PR-1 | Prop ids are unique. |
-| PR-2 | A track's ticks are whole, 0 or more, and strictly increase. A prop has at least one `outline` key. |
+| PR-2 | A track has at least one key (`size` is required; leave `facing` and `visible` out when empty). Its ticks are whole, 0 or more, and strictly increase. |
 | PR-3 | `easeTicks` is whole, 0 or more, and no longer than the gap to the key before it (0 on a track's first key). |
-| PR-4 | A `points` shape has at least 3 points when closed and 2 when open, each within -0.5 to 0.5 (a rounding error of up to 1e-9 over is allowed). |
+| PR-4 | A prop has at least one ring. A ring has at least 3 points when closed and 2 when open, each within -0.5 to 0.5 (a rounding error of up to 1e-9 over is allowed). |
 | PR-5 | Every coordinate names a prop in `items`, with at most one per prop per page. |
 | PR-6 | Every exact path's `marcherId` names a prop in `items`. The exact path rules apply too. |
 
@@ -537,16 +541,21 @@ Validation refuses a show whose props break a rule, and each problem names its r
 import { propStateAt, TICKS_PER_BEAT } from '@openmarch/schema';
 
 for (const prop of show.props?.items ?? []) {
-  const state = propStateAt(prop, beat * TICKS_PER_BEAT); // undefined: not on the field yet
-  if (!state?.visible) continue;
-  state.shape; state.widthSteps; state.depthSteps; state.heightSteps; state.facingDegrees;
+  const state = propStateAt(prop, beat * TICKS_PER_BEAT);
+  if (!state.visible) continue;
+  prop.rings; state.widthSteps; state.depthSteps; state.facingDegrees;
 }
 ```
 
-[`examples/props.om`](examples/props.om) has a tarp that grows, a platform that turns and follows an exact path, a backdrop drawn as an open line that appears part way through, and a marimba.
+[`examples/props.om`](examples/props.om) has a tarp that grows, a round platform that turns and follows an exact path, a backdrop drawn as an open line that is hidden until set 2, and a marimba of two rings.
+
+#### Changing the format later
+
+A reader drops keys it doesn't know on a prop or a ring, so a later version can add optional ones (a height, artwork, true curves beside the points) and today's readers still draw the footprint. `rings` stays points: a richer outline goes in a new key, with `rings` still holding the straight-line version.
 
 #### Writing from OpenMarch
 
+- Every Outline type is written as points, as OpenMarch draws it: a circle as its ring of points, an arc as an open ring. A prop drawn as a 3D model is written as its outline from above.
 - `easeTicks` is the turning or resizing time itself. OpenMarch stores a transition that counts the cue's own count too, so it is (transition − 1) × 480.
 - A track's first key has no ease. A first change that eases in needs a key before it holding the value it eases from.
 - OpenMarch's own points have y down the screen: negate each y, as for the field.
@@ -554,7 +563,7 @@ for (const prop of show.props?.items ?? []) {
 
 #### Not in this version
 
-Artwork on a prop (a tarp's printed image, and rolling it out from one edge) and 3D models. A reader draws the outline in `fillRgba`.
+Height, artwork on a prop (a tarp's printed image, and rolling it out from one edge) and 3D models. A reader draws the footprint in `fillRgba`.
 
 ### Performance Area
 
