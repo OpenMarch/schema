@@ -647,8 +647,7 @@
 											"type": "boolean"
 										}
 									},
-									"required": ["points", "closed"],
-									"additionalProperties": false
+									"required": ["points"]
 								},
 								"minItems": 1,
 								"description": "The prop's footprint seen from above: one or more rings of points in its own frame. It keeps this shape for the whole show; `size` stretches it (PR-4)"
@@ -680,8 +679,7 @@
 											"description": "Size front to back, along the prop's own y, in steps"
 										}
 									},
-									"required": ["tick", "easeTicks", "widthSteps", "depthSteps"],
-									"additionalProperties": false
+									"required": ["tick", "widthSteps", "depthSteps"]
 								},
 								"minItems": 1,
 								"description": "The prop's width and depth over time. Before the first key: the first key's size"
@@ -708,8 +706,7 @@
 											"description": "Where the front points: 0 front, 90 side 2 (the audience's right), 180 back, 270 or -90 side 1, anticlockwise seen from above. Not wrapped: 350 then 370 turns 20 degrees"
 										}
 									},
-									"required": ["tick", "easeTicks", "degrees"],
-									"additionalProperties": false
+									"required": ["tick", "degrees"]
 								}
 							},
 							"visible": {
@@ -727,13 +724,11 @@
 											"type": "boolean"
 										}
 									},
-									"required": ["tick", "visible"],
-									"additionalProperties": false
+									"required": ["tick", "visible"]
 								}
 							}
 						},
-						"required": ["id", "label", "underPerformers", "rings", "size"],
-						"additionalProperties": false
+						"required": ["id", "label", "rings", "size"]
 					}
 				},
 				"coordinates": {
@@ -755,8 +750,7 @@
 								"type": "number"
 							}
 						},
-						"required": ["propId", "pageId", "xSteps", "ySteps"],
-						"additionalProperties": false
+						"required": ["propId", "pageId", "xSteps", "ySteps"]
 					},
 					"description": "Each prop's center on each page, as `coordinates` is for performers (PR-5)"
 				},
@@ -965,8 +959,7 @@
 					}
 				}
 			},
-			"required": ["items", "coordinates"],
-			"additionalProperties": false
+			"required": ["items", "coordinates"]
 		},
 		"facing": {
 			"type": "array",
@@ -998,14 +991,12 @@
 									"description": "Where the front points: 0 front, 90 side 2 (the audience's right), 180 back, 270 or -90 side 1, anticlockwise seen from above. Not wrapped: 350 then 370 turns 20 degrees"
 								}
 							},
-							"required": ["tick", "easeTicks", "degrees"],
-							"additionalProperties": false
+							"required": ["tick", "degrees"]
 						},
 						"minItems": 1
 					}
 				},
-				"required": ["marcherId", "keys"],
-				"additionalProperties": false
+				"required": ["marcherId", "keys"]
 			}
 		}
 	},

@@ -95,6 +95,42 @@ describe("validating files with the committed JSON Schemas", () => {
 		expect(show({ ...example, coordinates })).toBe(false);
 	});
 
+	const props = JSON.parse(
+		readFileSync(new URL("../examples/props.om", import.meta.url), "utf8"),
+	);
+
+	test("a show with props and facing is valid, with its defaults left out", () => {
+		expect(props.props.items[0].size[0].easeTicks).toBeUndefined();
+		expect(props.props.items[1].underPerformers).toBeUndefined();
+		expect(props.props.items[0].rings[0].closed).toBeUndefined();
+		expect(props.facing[0].keys[0].easeTicks).toBeUndefined();
+		expect(ok(show, props)).toBe(true);
+		// and as this package writes it back, with the defaults filled in
+		const written = JSON.parse(toOpenMarchJson(OpenMarchSchema.parse(props)));
+		expect(ok(show, written)).toBe(true);
+	});
+
+	test("keys a later version adds to a prop, a ring or a key are allowed", () => {
+		const later = structuredClone(props);
+		later.props.items[0].heightSteps = 2;
+		later.props.items[0].rings[0].curve = "later";
+		later.props.items[0].size[0].liftSteps = 1;
+		later.facing[0].keys[0].tilt = 5;
+		expect(ok(show, later)).toBe(true);
+	});
+
+	test("props still need what has no default, and exact paths stay strict", () => {
+		const noSize = structuredClone(props);
+		delete noSize.props.items[0].size;
+		expect(show(noSize)).toBe(false);
+		const noDegrees = structuredClone(props);
+		delete noDegrees.facing[0].keys[0].degrees;
+		expect(show(noDegrees)).toBe(false);
+		const path = structuredClone(props);
+		path.props.exactPaths[0].path.typo = true;
+		expect(show(path)).toBe(false);
+	});
+
 	test("a tempo file with an old performanceArea, and one without, are valid", () => {
 		const t = tempoOf(example);
 		expect(ok(tempo, t)).toBe(true);
