@@ -7,7 +7,6 @@ export {
 	type PropOutlineKey,
 	type PropPoint,
 	type PropProblem,
-	type PropRotationKey,
 	type PropRule,
 	type PropShape,
 	type PropState,
@@ -18,7 +17,6 @@ export {
 export {
 	PropCoordinateSchema,
 	PropOutlineKeySchema,
-	PropRotationKeySchema,
 	PropSchema,
 	PropShapeSchema,
 	PropsSchema,

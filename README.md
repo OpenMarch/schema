@@ -23,7 +23,8 @@ The main `OpenMarchSchema` contains:
 - **`coordinates`** - Marcher positions in steps from center/front
 - **`measures`** - Optional measure markers with rehearsal marks
 - **`exactPaths`** - Optional (since schema `0.3.0`): the real walk of a marcher during a move, curves included. See [Exact paths](#exact-paths)
-- **`props`** - Optional (since schema `0.4.0`): tarps, platforms, backdrops and placed equipment, with their shape, size and turn over time. See [Props](#props)
+- **`props`** - Optional (since schema `0.4.0`): tarps, platforms, backdrops and placed equipment, with their shape, size and facing over time. See [Props](#props)
+- **`facing`** - Optional (since schema `0.4.0`): where each performer faces over time, by count, not by page. See [Facing](#facing)
 
 ### OpenMarch Tempo (.omt)
 
@@ -423,6 +424,46 @@ Building a player measures the path, so build it once and call `pointAt` for eac
 
 [`examples/exact-paths.om`](examples/exact-paths.om) has a show with one path of each shape, a hold inside a path, a path that starts after 4 counts standing still, and a marcher with no exact paths.
 
+### Facing
+
+`facing` (optional, since schema `0.4.0`) says where each performer faces through the show. It is keyed by tick (480 per beat, from the start of the show), not by page, so a turn can start and land on any count. Readers that don't know the field drop it.
+
+```json
+{
+  "facing": [
+    {
+      "marcherId": "1",
+      "keys": [
+        { "tick": 0, "degrees": 0 },
+        { "tick": 2400, "easeTicks": 960, "degrees": 180 }
+      ]
+    }
+  ]
+}
+```
+
+That performer faces the front, turns to the back over the 2 counts before count 5, and is facing back on count 5.
+
+- **A key is its result:** the facing that is fully in place on `tick`. `easeTicks` is how long the turn into it takes: it runs at an even speed and ends on the tick. 0 (the default) snaps on the tick.
+- **Degrees:** 0 front, 90 side 2 (the audience's right), 180 back, 270 or -90 side 1, anticlockwise seen from above. They are not wrapped: 350 then 370 turns 20 degrees, and 0 then 360 is a full spin. The writer picks which way round by the numbers it writes.
+- **Before the first key** a performer faces as the first key says. A performer with no entry faces the front, so a section that starts facing a side gets a key at tick 0.
+- A prop's facing uses the same keys, on the prop (`props.items[].facing`).
+
+`rotation_degrees` on a coordinate is the older, per-page field. A reader that knows `facing` uses it instead for a performer who has an entry.
+
+| Rule | |
+| ---- | --- |
+| FC-1 | At most one entry per marcher, with at least one key. |
+| FC-2 | Ticks are whole, 0 or more, and strictly increase. |
+| FC-3 | `easeTicks` is whole, 0 or more, and no longer than the gap to the key before it (0 on the first key). |
+
+```typescript
+import { facingAt, TICKS_PER_BEAT } from '@openmarch/schema';
+
+const entry = show.facing?.find((f) => f.marcherId === '1');
+const degrees = entry ? facingAt(entry.keys, beat * TICKS_PER_BEAT) : 0;
+```
+
 ### Props
 
 `props` (optional, since schema `0.4.0`) holds what stands or lies on the field besides the performers: tarps, platforms, backdrops, and placed equipment such as a marimba. Readers that don't know the field drop it and show the performers as before. Files without it are unchanged and still valid.
@@ -443,7 +484,7 @@ Props are kept apart from `performers`, `coordinates` and `exactPaths`, with the
           { "tick": 0, "shape": { "kind": "rectangle" }, "widthSteps": 16, "depthSteps": 8 },
           { "tick": 4320, "easeTicks": 1920, "shape": { "kind": "rectangle" }, "widthSteps": 16, "depthSteps": 16 }
         ],
-        "rotation": [{ "tick": 0, "degrees": 0 }],
+        "facing": [{ "tick": 0, "degrees": 0 }],
         "visible": [{ "tick": 0, "visible": true }]
       }
     ],
@@ -464,14 +505,14 @@ Three tracks on the prop, each a list of keys in tick order (480 ticks per beat,
 | Track | A key holds | Between keys |
 | ----- | ----------- | ------------ |
 | `outline` (at least one key) | `shape`, `widthSteps`, `depthSteps`, `heightSteps` (default 0) | Sizes change at an even speed over the key's `easeTicks`, ending on its `tick`. The shape switches on the tick. |
-| `rotation` (optional) | `degrees` | The same. Not wrapped: 350 then 370 turns 20 degrees. Left out: never turned. |
+| `facing` (optional) | `degrees` | The same keys as a performer's [facing](#facing): it turns the whole outline about its center. Left out: front (0). |
 | `visible` (optional) | `visible` | Switches on the tick. Left out, and before the first key: shown. |
 
 `easeTicks` defaults to 0, which changes on the tick. Before its first `outline` key a prop is not on the field.
 
 A `shape` is `rectangle`, `ellipse` (both fill the width and depth), or `points`: straight lines through points in the prop's own frame, each `[x, y]` a share of the width and depth from -0.5 to 0.5, with `closed` (default true) joining the last to the first. An open line is for something like a backdrop drawn as an arc.
 
-To draw a prop: scale the shape by its width (own x, toward the audience's right) and depth (own y, toward the back), turn it by `degrees` anticlockwise seen from above, and move it to the center. With `.om`'s y up the field, the point `(x, y)` goes to `(x cos − y sin, x sin + y cos)`. In a y-down system (OpenMarch on screen, SVG) negate the turn along with y.
+To draw a prop: scale the shape by its width (own x, toward the audience's right) and depth (own y, toward the back), turn it by its facing `degrees` anticlockwise seen from above, and move it to the center. With `.om`'s y up the field, the point `(x, y)` goes to `(x cos − y sin, x sin + y cos)`. In a y-down system (OpenMarch on screen, SVG) negate the turn along with y.
 
 `surface` (props only) is `floor` (flat, marched over), `platform` (has height, performers stand on it) or `obstacle` (has height, not stood on). `kind` is `prop` or `equipment`.
 
@@ -498,7 +539,7 @@ import { propStateAt, TICKS_PER_BEAT } from '@openmarch/schema';
 for (const prop of show.props?.items ?? []) {
   const state = propStateAt(prop, beat * TICKS_PER_BEAT); // undefined: not on the field yet
   if (!state?.visible) continue;
-  state.shape; state.widthSteps; state.depthSteps; state.heightSteps; state.rotationDegrees;
+  state.shape; state.widthSteps; state.depthSteps; state.heightSteps; state.facingDegrees;
 }
 ```
 

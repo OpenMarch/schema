@@ -45,7 +45,8 @@ The main `OpenMarchSchema` contains:
 - `coordinates` - Marcher positions (xSteps/ySteps from center/front)
 - `measures` - Optional measure markers
 - `exactPaths` - Optional exact paths: a marcher's real walk during a move, placed by start and end tick
-- `props` - Optional props and placed equipment: their own ids, coordinates and exact paths, plus outline, rotation and visible keys by tick (`src/props/`, rules PR-1 to PR-6, reader `propStateAt`)
+- `props` - Optional props and placed equipment: their own ids, coordinates and exact paths, plus outline, facing and visible keys by tick (`src/props/`, rules PR-1 to PR-6, reader `propStateAt`)
+- `facing` - Optional facing per performer, keyed by tick: each key is the facing in place on its tick, reached over `easeTicks` (`src/facing/`, rules FC-1 to FC-3, reader `facingAt`). `src/tracks.ts` holds the key maths props and facing share
 
 ## Bun Preferences
 

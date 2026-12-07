@@ -1,6 +1,7 @@
 // Schema exports
 
 export * from "./exact-path";
+export * from "./facing";
 // JSON Schema exports
 export {
 	getJsonSchema,

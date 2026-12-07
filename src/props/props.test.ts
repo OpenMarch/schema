@@ -185,10 +185,10 @@ describe("reading a prop at a tick (PR-R)", () => {
 	});
 
 	it("turns the same way", () => {
-		expect(propStateAt(platform as Prop, 4320)?.rotationDegrees).toBe(0);
-		expect(propStateAt(platform as Prop, 6240)?.rotationDegrees).toBe(45);
-		expect(propStateAt(platform as Prop, 8160)?.rotationDegrees).toBe(90);
-		expect(propStateAt(tarp as Prop, 0)?.rotationDegrees).toBe(0);
+		expect(propStateAt(platform as Prop, 4320)?.facingDegrees).toBe(0);
+		expect(propStateAt(platform as Prop, 6240)?.facingDegrees).toBe(45);
+		expect(propStateAt(platform as Prop, 8160)?.facingDegrees).toBe(90);
+		expect(propStateAt(tarp as Prop, 0)?.facingDegrees).toBe(0);
 	});
 
 	it("is off the field before its first outline key", () => {

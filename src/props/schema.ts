@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ExactPathListSchema } from "../exact-path/schema";
+import { FacingKeySchema } from "../facing/schema";
 import { RgbaSchema } from "../rgba";
 import { checkProps, type Prop, type PropRule, type PropsData } from "./props";
 
@@ -58,15 +59,6 @@ export const PropOutlineKeySchema = z.object({
 	}),
 });
 
-export const PropRotationKeySchema = z.object({
-	tick: tick("When this turn is fully in place (PR-2)"),
-	easeTicks,
-	degrees: finite.meta({
-		description:
-			"The prop's turn about its center, anticlockwise seen from above on .om axes (y up the field). Not wrapped: 350 then 370 turns 20 degrees. In a y-down system (OpenMarch on screen, SVG), negate it along with y",
-	}),
-});
-
 export const PropVisibleKeySchema = z.object({
 	tick: tick("The tick the prop is shown or hidden on (PR-2)"),
 	visible: z.boolean(),
@@ -92,8 +84,9 @@ export const PropSchema = z.object({
 		description:
 			"The prop's shape and size over time. Before the first key the prop is not on the field",
 	}),
-	rotation: z.array(PropRotationKeySchema).optional().meta({
-		description: "The prop's turn over time. Left out: never turned",
+	facing: z.array(FacingKeySchema).optional().meta({
+		description:
+			"Where the prop's front points over time, as a performer's facing: it turns the whole outline about its center. Left out: front (0)",
 	}),
 	visible: z.array(PropVisibleKeySchema).optional().meta({
 		description:

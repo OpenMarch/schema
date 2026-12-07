@@ -6,7 +6,7 @@
 
 ## Props in `.om`
 
-`props.om` is the same three marchers with four props and no exact paths for the marchers. The tarp grows from 8 to 16 steps deep over the last 4 counts into set 2. The platform walks a straight line into set 2 and an arc into set 3 (an exact path), turning a quarter turn on the way. The backdrop is an open line that comes onto the field at count 1, hidden, and is shown from set 2. The marimba is placed equipment that never changes. The tests check that it validates and read each prop back at a few ticks.
+`props.om` is the same three marchers with four props and no exact paths for the marchers. The tarp grows from 8 to 16 steps deep over the last 4 counts into set 2. The platform walks a straight line into set 2 and an arc into set 3 (an exact path), facing side 2 by the end. The backdrop is an open line that comes onto the field at count 1, hidden, and is shown from set 2. The marimba is placed equipment that never changes. It also has `facing`: marcher 1 turns to the back over the 2 counts before count 5 and back to the front over the last 4 counts, and marcher 2 faces side 2 throughout. The tests check that it validates and read each prop and facing back at a few ticks.
 
 ## Example `.ompb` files
 

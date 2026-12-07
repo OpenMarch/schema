@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ExactPathListSchema } from "./exact-path/schema";
+import { FacingListSchema } from "./facing/schema";
 import { PropsSchema } from "./props/schema";
 import { RgbaSchema } from "./rgba";
 
@@ -312,6 +313,17 @@ export const OpenMarchSchema = z.object({
 	 * the prop. Rules PR-1 to PR-6 apply; see the README.
 	 */
 	props: PropsSchema.optional(),
+
+	/**
+	 * Where each performer faces through the show (since schema 0.4.0).
+	 * Optional. Keyed by tick, not by page: a performer can turn to the back
+	 * over 2 counts and land on any count. Each key is the facing in place on
+	 * its tick, reached at an even speed over its `easeTicks`. A performer
+	 * without an entry faces the front. A prop's facing is on the prop
+	 * (`props.items[].facing`), in the same keys. Rules FC-1 to FC-3 apply;
+	 * see the README.
+	 */
+	facing: FacingListSchema.optional(),
 });
 
 // ============================================================================

@@ -4,6 +4,8 @@
 // `props.exactPaths`.
 
 import type { ExactPathEntry } from "../exact-path";
+import type { FacingKey } from "../facing/facing";
+import { checkTrack, eased, keyAt, type TrackProblem } from "../tracks";
 
 /** The id of a rule the `props` field must keep. */
 export type PropRule = "PR-1" | "PR-2" | "PR-3" | "PR-4" | "PR-5" | "PR-6";
@@ -33,13 +35,6 @@ export interface PropOutlineKey {
 	heightSteps: number;
 }
 
-/** The prop's turn from `tick` on, reached over `easeTicks` */
-export interface PropRotationKey {
-	tick: number;
-	easeTicks: number;
-	degrees: number;
-}
-
 /** Whether the prop is drawn from `tick` on */
 export interface PropVisibleKey {
 	tick: number;
@@ -53,7 +48,7 @@ export interface Prop {
 	surface?: "floor" | "platform" | "obstacle" | undefined;
 	fillRgba?: string | undefined;
 	outline: readonly PropOutlineKey[];
-	rotation?: readonly PropRotationKey[] | undefined;
+	facing?: readonly FacingKey[] | undefined;
 	visible?: readonly PropVisibleKey[] | undefined;
 }
 
@@ -78,49 +73,8 @@ export interface PropState {
 	widthSteps: number;
 	depthSteps: number;
 	heightSteps: number;
-	/** Anticlockwise seen from above, on `.om` axes (y up the field) */
-	rotationDegrees: number;
-}
-
-type TimedKey = { tick: number; easeTicks?: number };
-
-/** PR-2 and PR-3 for one track */
-function checkTrack(
-	keys: readonly TimedKey[],
-	path: (string | number)[],
-	problems: PropProblem[],
-) {
-	keys.forEach((key, i) => {
-		const before = keys[i - 1];
-		if (!Number.isInteger(key.tick) || key.tick < 0)
-			problems.push({
-				rule: "PR-2",
-				message: `tick ${key.tick} is not a whole number of ticks, 0 or more`,
-				path: [...path, i, "tick"],
-			});
-		else if (before && key.tick <= before.tick)
-			problems.push({
-				rule: "PR-2",
-				message: `tick ${key.tick} is not after the key before it (${before.tick})`,
-				path: [...path, i, "tick"],
-			});
-		const ease = key.easeTicks ?? 0;
-		const room = before ? key.tick - before.tick : 0;
-		if (!Number.isInteger(ease) || ease < 0)
-			problems.push({
-				rule: "PR-3",
-				message: `easeTicks ${ease} is not a whole number of ticks, 0 or more`,
-				path: [...path, i, "easeTicks"],
-			});
-		else if (ease > room)
-			problems.push({
-				rule: "PR-3",
-				message: before
-					? `easeTicks ${ease} starts before the key before it (${room} ticks away)`
-					: `the first key has nothing to ease from, so its easeTicks must be 0`,
-				path: [...path, i, "easeTicks"],
-			});
-	});
+	/** Where its front points: 0 front, 90 side 2, anticlockwise seen from above */
+	facingDegrees: number;
 }
 
 function checkShape(
@@ -159,8 +113,12 @@ function checkShape(
  *   per page.
  * - PR-6: every exact path's `marcherId` names a prop in `items`.
  */
+const TRACK_RULES = { ticks: "PR-2", ease: "PR-3" } as const;
+
 export function checkProps(props: PropsData): PropProblem[] {
 	const problems: PropProblem[] = [];
+	// the track checks name their rule as a string; both are PropRules here
+	const found = problems as TrackProblem[];
 	const ids = new Set<string>();
 	props.items.forEach((prop, i) => {
 		if (ids.has(prop.id))
@@ -170,14 +128,14 @@ export function checkProps(props: PropsData): PropProblem[] {
 				path: ["items", i, "id"],
 			});
 		ids.add(prop.id);
-		checkTrack(prop.outline, ["items", i, "outline"], problems);
+		checkTrack(prop.outline, ["items", i, "outline"], found, TRACK_RULES);
 		prop.outline.forEach((key, k) => {
 			checkShape(key.shape, ["items", i, "outline", k, "shape"], problems);
 		});
-		if (prop.rotation)
-			checkTrack(prop.rotation, ["items", i, "rotation"], problems);
+		if (prop.facing)
+			checkTrack(prop.facing, ["items", i, "facing"], found, TRACK_RULES);
 		if (prop.visible)
-			checkTrack(prop.visible, ["items", i, "visible"], problems);
+			checkTrack(prop.visible, ["items", i, "visible"], found, TRACK_RULES);
 	});
 	const placed = new Set<string>();
 	props.coordinates.forEach((coordinate, i) => {
@@ -207,44 +165,13 @@ export function checkProps(props: PropsData): PropProblem[] {
 	return problems;
 }
 
-/** The last key at or before `tick`, or -1 */
-function keyAt(keys: readonly TimedKey[], tick: number): number {
-	let lo = 0;
-	let hi = keys.length;
-	while (lo < hi) {
-		const mid = (lo + hi) >> 1;
-		if ((keys[mid] as TimedKey).tick <= tick) lo = mid + 1;
-		else hi = mid;
-	}
-	return lo - 1;
-}
-
-/**
- * A track's numbers at `tick`: the last key's at or after its tick, and before
- * that a change at an even speed over the next key's `easeTicks`, ending on its
- * tick. Before the first key, the first key's.
- */
-function eased<K extends TimedKey>(
-	keys: readonly K[],
-	tick: number,
-	read: (key: K) => number,
-): number {
-	const i = Math.max(keyAt(keys, tick), 0);
-	const from = read(keys[i] as K);
-	const next = keys[i + 1];
-	const ease = next?.easeTicks ?? 0;
-	if (!next || ease === 0 || tick <= next.tick - ease) return from;
-	const share = (tick - (next.tick - ease)) / ease;
-	return from + (read(next) - from) * share;
-}
-
 /**
  * A prop's outline at `tick` (PR-R; ticks from the start of the show, 480 per
  * beat, fractional allowed), or `undefined` before its first outline key: the
  * prop isn't on the field yet.
  *
  * Sizes and the turn change at an even speed over a key's `easeTicks`, landing
- * on its tick. The shape switches on the key's tick. The turn is not wrapped:
+ * on its tick. The shape switches on the key's tick. The facing is not wrapped:
  * 350 to 370 turns 20 degrees. Pass validated data.
  */
 export function propStateAt(prop: Prop, tick: number): PropState | undefined {
@@ -257,8 +184,8 @@ export function propStateAt(prop: Prop, tick: number): PropState | undefined {
 		widthSteps: eased(prop.outline, tick, (k) => k.widthSteps),
 		depthSteps: eased(prop.outline, tick, (k) => k.depthSteps),
 		heightSteps: eased(prop.outline, tick, (k) => k.heightSteps),
-		rotationDegrees: prop.rotation?.length
-			? eased(prop.rotation, tick, (k) => k.degrees)
+		facingDegrees: prop.facing?.length
+			? eased(prop.facing, tick, (k) => k.degrees)
 			: 0,
 	};
 }

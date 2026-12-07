@@ -178,7 +178,7 @@
 						"heightSteps": 1
 					}
 				],
-				"rotation": [
+				"facing": [
 					{
 						"tick": 0,
 						"degrees": 0
@@ -365,5 +365,35 @@
 				}
 			}
 		]
-	}
+	},
+	"facing": [
+		{
+			"marcherId": "1",
+			"keys": [
+				{
+					"tick": 0,
+					"degrees": 0
+				},
+				{
+					"tick": 2400,
+					"easeTicks": 960,
+					"degrees": 180
+				},
+				{
+					"tick": 8160,
+					"easeTicks": 1920,
+					"degrees": 0
+				}
+			]
+		},
+		{
+			"marcherId": "2",
+			"keys": [
+				{
+					"tick": 0,
+					"degrees": 90
+				}
+			]
+		}
+	]
 }
