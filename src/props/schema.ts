@@ -76,10 +76,12 @@ export const PropSchema = z.object({
 			"The prop's width and depth over time. Before the first key: the first key's size",
 	}),
 	facing: z.array(FacingKeySchema).optional().meta({
+		minItems: 1,
 		description:
 			"Where the prop's front points over time, as a performer's facing: it turns the whole footprint about its center. Left out: front (0)",
 	}),
 	visible: z.array(PropVisibleKeySchema).optional().meta({
+		minItems: 1,
 		description:
 			"When the prop is shown and hidden. Left out, and before the first key: shown",
 	}),

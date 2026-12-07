@@ -446,10 +446,10 @@ That performer faces the front, turns to the back over the 2 counts before count
 
 - **A key is its result:** the facing that is fully in place on `tick`. `easeTicks` is how long the turn into it takes: it runs at an even speed and ends on the tick. 0 (the default) snaps on the tick.
 - **Degrees:** 0 front, 90 side 2 (the audience's right), 180 back, 270 or -90 side 1, anticlockwise seen from above. They are not wrapped: 350 then 370 turns 20 degrees, and 0 then 360 is a full spin. The writer picks which way round by the numbers it writes.
-- **Before the first key** a performer faces as the first key says. A performer with no entry faces the front, so a section that starts facing a side gets a key at tick 0.
+- **Before the first key** a performer faces as the first key says. A performer with no entry faces as `rotation_degrees` says where a coordinate has it, and otherwise the front, so a section that starts facing a side gets a key at tick 0.
 - A prop's facing uses the same keys, on the prop (`props.items[].facing`).
 
-`rotation_degrees` on a coordinate is the older, per-page field. A reader that knows `facing` uses it instead for a performer who has an entry.
+`rotation_degrees` on a coordinate is the older, per-page field. For a performer who has a `facing` entry, a reader uses the entry and ignores `rotation_degrees`.
 
 | Rule | |
 | ---- | --- |
@@ -498,7 +498,7 @@ Props are kept apart from `performers`, `coordinates` and `exactPaths`, with the
 
 `rings` is the prop seen from above: one or more rings, each straight lines through points, in order. There are no other shape kinds: a rectangle is four points, a circle is a ring of points around it, and a 3D model is the outline of its shadow, which may take several rings. A prop keeps its rings for the whole show.
 
-Each point is `[x, y]` in the prop's own frame, as a share of its width (x, toward the audience's right) and depth (y, toward the back), from -0.5 to 0.5. `closed` (default true) joins a ring's last point to its first, and a reader may fill it. An open ring is a line, such as a backdrop drawn as an arc: stroke it only. Where closed rings overlap or cross, fill by the non-zero rule.
+Each point is `[x, y]` in the prop's own frame, as a share of its width (x, toward the audience's right) and depth (y, toward the back), from -0.5 to 0.5. `closed` (default true) joins a ring's last point to its first, and a reader may fill it. An open ring is a line, such as a backdrop drawn as an arc: stroke it only. Where closed rings overlap or cross, fill by the even-odd rule, as OpenMarch does, so a ring inside another is a hole.
 
 `underPerformers` (default false) says to draw the prop under the performers, as for a tarp they march over.
 
@@ -551,13 +551,14 @@ for (const prop of show.props?.items ?? []) {
 
 #### Changing the format later
 
-A reader drops keys it doesn't know on a prop or a ring, so a later version can add optional ones (a height, artwork, true curves beside the points) and today's readers still draw the footprint. `rings` stays points: a richer outline goes in a new key, with `rings` still holding the straight-line version.
+A reader drops keys it doesn't know on a prop or a ring, so a later version can add optional ones (a height, artwork, true curves beside the points) and today's readers still draw the footprint. `rings` stays points: a richer outline goes in a new key, with `rings` still holding the straight-line version. The same holds in `schema.json`. The cost is that a misspelled optional key is dropped without an error, and its default applies.
 
 #### Writing from OpenMarch
 
-- Every Outline type is written as points, as OpenMarch draws it: a circle as its ring of points, an arc as an open ring. A prop drawn as a 3D model is written as its outline from above.
+- Every Outline type is written as points, as OpenMarch draws it: a circle as its ring of points, an arc as its points, open or closed as OpenMarch draws it. A ring that comes down to 2 points is written open. A prop drawn as a 3D model is written as its outline from above.
 - `easeTicks` is the turning or resizing time itself. OpenMarch stores a transition that counts the cue's own count too, so it is (transition − 1) × 480.
 - A track's first key has no ease. A first change that eases in needs a key before it holding the value it eases from.
+- An ease never starts before the key before it (PR-3, FC-3). Where OpenMarch cuts a transition short because the cue before is too close, write the shortened time.
 - OpenMarch's own points have y down the screen: negate each y, as for the field.
 - Sizes are steps: meters ÷ 0.0254 ÷ `inchesPerStep`.
 
@@ -726,7 +727,7 @@ if (isValidOpenMarchTempoData(data)) {
 
 Generated JSON Schemas are available at `schema.json` (full show), `schema-tempo.json` (tempo-only) and `schema-playback.json` (`.ompb`) for use with other languages and tools. `schema-playback.json` describes the shape only: the checker's rules need this package.
 
-`schema.json` and `schema-tempo.json` allow fields they don't know at the top level (and, for tempo, in `metadata`), as this package's reader does, so files from a newer version still validate. Fields inside known objects stay strict.
+`schema.json` and `schema-tempo.json` allow fields they don't know at the top level (and, for tempo, in `metadata`), as this package's reader does, so files from a newer version still validate. Fields inside known objects stay strict, except under `props` and `facing`: there, keys the schema doesn't know are allowed and a key with a default may be left out, so a later version can add to them. The cost is that a misspelled optional key there is not caught and its default applies.
 
 ## Development
 

@@ -126,6 +126,9 @@ describe("validating files with the committed JSON Schemas", () => {
 		const noDegrees = structuredClone(props);
 		delete noDegrees.facing[0].keys[0].degrees;
 		expect(show(noDegrees)).toBe(false);
+		const emptyTrack = structuredClone(props);
+		emptyTrack.props.items[0].visible = [];
+		expect(show(emptyTrack)).toBe(false);
 		const path = structuredClone(props);
 		path.props.exactPaths[0].path.typo = true;
 		expect(show(path)).toBe(false);
