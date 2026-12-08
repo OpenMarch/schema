@@ -2,6 +2,7 @@ import { z } from "zod";
 import { OpenMarchPlaybackShapeSchema } from "./playback/schema";
 import { SUPPORTED_PLAYBACK_VERSION_PATTERN } from "./playback/version";
 import { OpenMarchSchema, OpenMarchTempoDataSchema } from "./schema";
+import { PERFORMER_TRACKS } from "./tracks/registry";
 
 type JsonObjectSchema = {
 	additionalProperties?: unknown;
@@ -20,7 +21,7 @@ function allowUnknownFields(schema: unknown) {
 
 /**
  * Make a generated subtree describe a file as a writer may leave it, for the
- * fields added in 0.4.0 (`props`, `facing`): a key with a default may be left
+ * fields added in 0.4.0 (`props` and every performer track): a key with a default may be left
  * out, and keys this version doesn't know are allowed, as this package's own
  * reader fills in the first and drops the second. The generated schema
  * otherwise describes parsed data, where defaults are always present.
@@ -66,7 +67,7 @@ export function getJsonSchema() {
 	const schema = z.toJSONSchema(OpenMarchSchema);
 	allowUnknownFields(schema);
 	const top = (schema as JsonObjectSchema).properties ?? {};
-	loosenForWriters(top.facing);
+	for (const name of Object.keys(PERFORMER_TRACKS)) loosenForWriters(top[name]);
 	loosenForWriters(top.props, ["exactPaths"]);
 	return schema;
 }

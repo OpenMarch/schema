@@ -1,6 +1,6 @@
 /**
- * Facing in a `.om` show: the optional `facing` field, its rules (FC-1 to
- * FC-3) and reading a facing at a tick (FC-R).
+ * Facing in a `.om` show: the optional `facing` field, the track rules it
+ * keeps (TR-1 to TR-4) and reading a facing at a tick.
  */
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
@@ -36,36 +36,36 @@ describe("the facing field", () => {
 		expect(rulesOf(example.facing)).toEqual([]);
 	});
 
-	it("FC-1: one entry per marcher, with a key", () => {
+	it("TR-4 and TR-1: one entry per marcher, with a key", () => {
 		expect(
 			rulesOf([
 				{ marcherId: "1", keys: [key(0, 0)] },
 				{ marcherId: "1", keys: [key(0, 90)] },
 			]),
-		).toContain("FC-1");
-		expect(rulesOf([{ marcherId: "1", keys: [] }])).toContain("FC-1");
+		).toContain("TR-4");
+		expect(rulesOf([{ marcherId: "1", keys: [] }])).toContain("TR-1");
 	});
 
-	it("FC-2: ticks are whole and increase", () => {
+	it("TR-2: ticks are whole and increase", () => {
 		expect(
 			rulesOf([{ marcherId: "1", keys: [key(480, 0), key(480, 90)] }]),
-		).toContain("FC-2");
+		).toContain("TR-2");
 		expect(rulesOf([{ marcherId: "1", keys: [key(0.5, 0)] }])).toContain(
-			"FC-2",
+			"TR-2",
 		);
 	});
 
-	it("FC-3: a turn can't start before the key before it", () => {
+	it("TR-3: a turn can't start before the key before it", () => {
 		expect(
 			rulesOf([{ marcherId: "1", keys: [key(0, 0), key(480, 90, 960)] }]),
-		).toContain("FC-3");
+		).toContain("TR-3");
 		expect(rulesOf([{ marcherId: "1", keys: [key(480, 0, 480)] }])).toContain(
-			"FC-3",
+			"TR-3",
 		);
 	});
 });
 
-describe("reading a facing at a tick (FC-R)", () => {
+describe("reading a facing at a tick ", () => {
 	const show = OpenMarchSchema.parse(example);
 	const keys = show.facing?.[0]?.keys as FacingKey[];
 

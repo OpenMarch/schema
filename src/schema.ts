@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { ExactPathListSchema } from "./exact-path/schema";
-import { FacingListSchema } from "./facing/schema";
 import { PropsSchema } from "./props/schema";
 import { RgbaSchema } from "./rgba";
+import { PERFORMER_TRACKS } from "./tracks/registry";
 
 // ============================================================================
 // VERSION
@@ -187,7 +187,7 @@ export const CoordinateSchema = z.object({
 	/** Y coordinate in steps from front sideline (0 = front, positive = toward back) */
 	ySteps: z.number(),
 
-	/** Rotation in degrees (0 = facing top of field) */
+	/** Rotation in degrees (0 = facing top of field). Older, per page and not written by OpenMarch; a reader that knows `facing` ignores it */
 	rotation_degrees: z.number().optional(),
 });
 
@@ -249,6 +249,21 @@ export const PerformerAppearanceShowDataSchema = z.object({
 	sections: z.array(SectionPerformerAppearanceSchema).optional(),
 });
 
+/** Every performer track in `PERFORMER_TRACKS`, as an optional field. */
+function performerTrackFields() {
+	type Fields = {
+		[K in keyof typeof PERFORMER_TRACKS]: z.ZodOptional<
+			(typeof PERFORMER_TRACKS)[K]
+		>;
+	};
+	return Object.fromEntries(
+		Object.entries(PERFORMER_TRACKS).map(([name, track]) => [
+			name,
+			track.optional(),
+		]),
+	) as Fields;
+}
+
 // ============================================================================
 // MAIN SCHEMA
 // ============================================================================
@@ -309,21 +324,19 @@ export const OpenMarchSchema = z.object({
 	 * A prop is kept apart from `performers`, `coordinates` and `exactPaths`,
 	 * so an older reader never draws one as a marcher. It moves the same way:
 	 * `props.coordinates` gives its center on each page and `props.exactPaths`
-	 * its real walk. Its shape, size, turn and visibility are keyed by tick on
-	 * the prop. Rules PR-1 to PR-6 apply; see the README.
+	 * its real walk. Its size, facing and visibility are tracks on the prop.
+	 * Rules PR-1 to PR-4 and TR-1 to TR-3 apply; see the README.
 	 */
 	props: PropsSchema.optional(),
 
 	/**
-	 * Where each performer faces through the show (since schema 0.4.0).
-	 * Optional. Keyed by tick, not by page: a performer can turn to the back
-	 * over 2 counts and land on any count. Each key is the facing in place on
-	 * its tick, reached at an even speed over its `easeTicks`. A performer
-	 * without an entry faces the front. A prop's facing is on the prop
-	 * (`props.items[].facing`), in the same keys. Rules FC-1 to FC-3 apply;
-	 * see the README.
+	 * Performer tracks (since schema 0.4.0), each an optional top-level field
+	 * named in `PERFORMER_TRACKS` (`src/tracks/registry.ts`): today `facing`.
+	 * Each is keyed by tick, not by page, so a change can start and land on any
+	 * count. Readers drop the ones they don't know. Rules TR-1 to TR-4 apply;
+	 * see the README's Tracks section.
 	 */
-	facing: FacingListSchema.optional(),
+	...performerTrackFields(),
 });
 
 // ============================================================================

@@ -1,5 +1,5 @@
 /**
- * Props in a `.om` show: the optional `props` field, its rules (PR-1 to PR-6),
+ * Props in a `.om` show: the optional `props` field, its rules (PR-1 to PR-4, and TR-1 to TR-3 for its tracks),
  * old files and old readers, reading a prop at a tick (PR-R), and the example
  * file.
  */
@@ -87,63 +87,63 @@ describe("rules", () => {
 			},
 		],
 		[
-			"PR-2",
+			"TR-1",
 			"no size keys",
 			(p) => {
 				p.items[0].size = [];
 			},
 		],
 		[
-			"PR-2",
+			"TR-1",
 			"an empty facing track",
 			(p) => {
 				p.items[0].facing = [];
 			},
 		],
 		[
-			"PR-2",
+			"TR-2",
 			"ticks that don't increase",
 			(p) => {
 				p.items[0].size[1].tick = 0;
 			},
 		],
 		[
-			"PR-2",
+			"TR-2",
 			"a part tick",
 			(p) => {
 				p.items[0].size[0].tick = 0.5;
 			},
 		],
 		[
-			"PR-3",
+			"TR-3",
 			"an ease on the first key",
 			(p) => {
 				p.items[0].size[0].easeTicks = 480;
 			},
 		],
 		[
-			"PR-3",
+			"TR-3",
 			"an ease longer than the gap",
 			(p) => {
 				p.items[0].size[1].easeTicks = 4321;
 			},
 		],
 		[
-			"PR-4",
+			"PR-2",
 			"no rings",
 			(p) => {
 				p.items[0].rings = [];
 			},
 		],
 		[
-			"PR-4",
+			"PR-2",
 			"a point outside the box",
 			(p) => {
 				p.items[2].rings[0].points[0] = [0.6, 0];
 			},
 		],
 		[
-			"PR-4",
+			"PR-2",
 			"a closed ring of two points",
 			(p) => {
 				p.items[0].rings[0].points = [
@@ -153,21 +153,21 @@ describe("rules", () => {
 			},
 		],
 		[
-			"PR-5",
+			"PR-3",
 			"a coordinate for no prop",
 			(p) => {
 				p.coordinates[0].propId = "9";
 			},
 		],
 		[
-			"PR-5",
+			"PR-3",
 			"two coordinates on one page",
 			(p) => {
 				p.coordinates[1].pageId = "1";
 			},
 		],
 		[
-			"PR-6",
+			"PR-4",
 			"an exact path for no prop",
 			(p) => {
 				p.exactPaths[0].marcherId = "9";
@@ -186,7 +186,7 @@ describe("rules", () => {
 			expect(rulesOf(withProps(change))).toContain(rule);
 		});
 
-	it("PR-4 lets a point through that is a rounding error outside the box", () => {
+	it("PR-2 lets a point through that is a rounding error outside the box", () => {
 		expect(
 			rulesOf(
 				withProps((p) => {

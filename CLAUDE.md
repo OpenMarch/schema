@@ -45,8 +45,9 @@ The main `OpenMarchSchema` contains:
 - `coordinates` - Marcher positions (xSteps/ySteps from center/front)
 - `measures` - Optional measure markers
 - `exactPaths` - Optional exact paths: a marcher's real walk during a move, placed by start and end tick
-- `props` - Optional props and placed equipment, as footprints: rings of points in the prop's own unit box (no other shape kinds), their own ids, coordinates and exact paths, plus size, facing and visible keys by tick (`src/props/`, rules PR-1 to PR-6, reader `propStateAt`)
-- `facing` - Optional facing per performer, keyed by tick: each key is the facing in place on its tick, reached over `easeTicks` (`src/facing/`, rules FC-1 to FC-3, reader `facingAt`). `src/tracks.ts` holds the key maths props and facing share
+- `props` - Optional props and placed equipment, as footprints: rings of points in the prop's own unit box (no shape kinds), their own ids, coordinates and exact paths, plus `size`, `facing` and `visible` tracks (`src/props/`, rules PR-1 to PR-4, reader `propStateAt`)
+- `facing` - Optional facing per performer, a linear track keyed by tick (`src/facing/`, reader `facingAt`)
+- Tracks (`src/tracks/`) - the key shape every cue type shares: a key is the value in place on its `tick`, reached over `easeTicks`; `linear` or `step` interpolation; rules TR-1 to TR-4; readers `linearAt` and `steppedAt`. Builders `trackKeySchema`, `trackSchema`, `performerTracksSchema`. Top-level performer tracks are listed once in `PERFORMER_TRACKS` (`src/tracks/registry.ts`), which the show schema and the JSON Schema read: add a cue type there, never as a hand-written field
 
 ## Bun Preferences
 

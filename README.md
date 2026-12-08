@@ -424,9 +424,54 @@ Building a player measures the path, so build it once and call `pointAt` for eac
 
 [`examples/exact-paths.om`](examples/exact-paths.om) has a show with one path of each shape, a hold inside a path, a path that starts after 4 counts standing still, and a marcher with no exact paths.
 
+### Tracks
+
+Cues that change through the show are **tracks** (since schema `0.4.0`): a performer's facing, and a prop's size, facing and visibility. Every track has the same shape and rules, so a later cue type (a look, equipment, a horn position) is one more track of the same kind.
+
+A track is a list of keys in tick order (480 ticks per beat, from the start of the show):
+
+```json
+[
+  { "tick": 0, "degrees": 0 },
+  { "tick": 2400, "easeTicks": 960, "degrees": 180 }
+]
+```
+
+- **A key is its result:** its value is fully in place on its `tick`. Besides `tick` and `easeTicks`, a key holds the track's own value fields (here `degrees`).
+- **`easeTicks`** (default 0) is how long the change into the key takes, ending on its tick. 0 changes on the tick. A track's first key has no ease.
+- **Before the first key**, a track has its first key's value.
+- **Each track type interpolates one of two ways:**
+  - **linear:** numbers change at an even speed over the next key's `easeTicks`. Facing and size are linear.
+  - **step:** the value switches on the next key's tick. During that key's `easeTicks` a reader that can show the change (a fade, a horn coming down) may, using how far through it is; one that can't shows the old value until the tick. Visibility is step, and so will be a value that can't be blended, such as a look.
+- **Where tracks live:** a performer's tracks are top-level fields, one per type (`facing`), each a list of `{ "marcherId", "keys" }`. A prop's tracks are fields on the prop. Readers drop a type they don't know, so adding one never breaks an older reader.
+
+| Rule | |
+| ---- | --- |
+| TR-1 | A track has at least one key. Leave an empty optional track out. |
+| TR-2 | Ticks are whole, 0 or more, and strictly increase. |
+| TR-3 | `easeTicks` is whole, 0 or more, and no longer than the gap to the key before it (0 on the first key). |
+| TR-4 | A top-level performer track has at most one entry per marcher. |
+
+```typescript
+import { linearAt, steppedAt, TICKS_PER_BEAT } from '@openmarch/schema';
+
+const tick = beat * TICKS_PER_BEAT;
+linearAt(keys, tick, (k) => k.degrees);       // a linear track's number
+const { key, next, progress } = steppedAt(keys, tick); // a step track: the key in effect, and any change under way
+```
+
+#### Adding a cue type later
+
+1. Write its key with `trackKeySchema({ ...its value fields })`. Values that aren't numbers are names or ids as free strings, never a closed list, so a later value never makes a reader refuse the show.
+2. Pick its interpolation: linear for numbers that blend, step for everything else.
+3. For performers, make its list with `performerTracksSchema` and add it to `PERFORMER_TRACKS` (`src/tracks/registry.ts`). The show schema and `schema.json` take their fields from that list. For props, add it as an optional `trackSchema` field on the prop.
+4. Document it here, with what it means before its first key and when it's left out.
+
+A value that needs more than a name to draw (a look's colors, an equipment picture) goes in a table the keys point to, added with the cue type.
+
 ### Facing
 
-`facing` (optional, since schema `0.4.0`) says where each performer faces through the show. It is keyed by tick (480 per beat, from the start of the show), not by page, so a turn can start and land on any count. Readers that don't know the field drop it.
+`facing` (optional, since schema `0.4.0`) says where each performer faces through the show. It is a linear [track](#tracks) per performer, keyed by tick, not by page, so a turn can start and land on any count. Readers that don't know the field drop it.
 
 ```json
 {
@@ -444,18 +489,14 @@ Building a player measures the path, so build it once and call `pointAt` for eac
 
 That performer faces the front, turns to the back over the 2 counts before count 5, and is facing back on count 5.
 
-- **A key is its result:** the facing that is fully in place on `tick`. `easeTicks` is how long the turn into it takes: it runs at an even speed and ends on the tick. 0 (the default) snaps on the tick.
+- **A key is its result:** the facing that is fully in place on `tick`. `easeTicks` is how long the turn into it takes, at an even speed, ending on the tick. 0 (the default) snaps on the tick.
 - **Degrees:** 0 front, 90 side 2 (the audience's right), 180 back, 270 or -90 side 1, anticlockwise seen from above. They are not wrapped: 350 then 370 turns 20 degrees, and 0 then 360 is a full spin. The writer picks which way round by the numbers it writes.
-- **Before the first key** a performer faces as the first key says. A performer with no entry faces as `rotation_degrees` says where a coordinate has it, and otherwise the front, so a section that starts facing a side gets a key at tick 0.
+- **Before the first key** a performer faces as the first key says. A performer with no entry faces the front, so a section that starts facing a side gets a key at tick 0.
 - A prop's facing uses the same keys, on the prop (`props.items[].facing`).
 
-`rotation_degrees` on a coordinate is the older, per-page field. For a performer who has a `facing` entry, a reader uses the entry and ignores `rotation_degrees`.
+`rotation_degrees` on a coordinate is an older, per-page field that OpenMarch doesn't write. A reader that knows `facing` ignores it.
 
-| Rule | |
-| ---- | --- |
-| FC-1 | At most one entry per marcher, with at least one key. |
-| FC-2 | Ticks are whole, 0 or more, and strictly increase. |
-| FC-3 | `easeTicks` is whole, 0 or more, and no longer than the gap to the key before it (0 on the first key). |
+The [track rules](#tracks) TR-1 to TR-4 apply.
 
 ```typescript
 import { facingAt, TICKS_PER_BEAT } from '@openmarch/schema';
@@ -508,30 +549,28 @@ A prop moves as a marcher does. `props.coordinates` gives its **center** on each
 
 #### How a prop changes
 
-Three tracks on the prop, each a list of keys in tick order (480 ticks per beat, from the start of the show):
+Three [tracks](#tracks) on the prop:
 
-| Track | A key holds | Between keys |
-| ----- | ----------- | ------------ |
-| `size` (at least one key) | `widthSteps`, `depthSteps` | They change at an even speed over the key's `easeTicks`, ending on its `tick`. Before the first key: the first key's size. |
-| `facing` (optional) | `degrees` | The same keys as a performer's [facing](#facing): it turns the whole footprint about its center. Left out: front (0). |
-| `visible` (optional) | `visible` | Switches on the tick. Left out, and before the first key: shown. |
+| Track | A key holds | Interpolation |
+| ----- | ----------- | ------------- |
+| `size` (required) | `widthSteps`, `depthSteps` | linear |
+| `facing` (optional) | `degrees` | linear. The same keys as a performer's [facing](#facing); it turns the whole footprint about its center. Left out: front (0). |
+| `visible` (optional) | `visible` | step. A reader may fade the prop over the key's `easeTicks`. Left out: shown. |
 
-`easeTicks` defaults to 0, which changes on the tick. `visible` is the only way a prop is absent: one that comes on part way through starts with a key that hides it.
+`visible` is the only way a prop is absent: one that comes on part way through starts with a key that hides it.
 
 To draw a prop: scale its rings by the width and depth, turn them by the facing `degrees` anticlockwise seen from above, and move them to the center. With `.om`'s y up the field, the point `(x, y)` goes to `(x cos − y sin, x sin + y cos)`. In a y-down system (OpenMarch on screen, SVG) negate the turn along with y. The rings never change, so a reader can build them once and move them with a matrix.
 
 #### Rules
 
-Validation refuses a show whose props break a rule, and each problem names its rule.
+Validation refuses a show whose props break a rule, and each problem names its rule. The [track rules](#tracks) TR-1 to TR-3 apply to the prop's tracks too.
 
 | Rule | |
 | ---- | --- |
 | PR-1 | Prop ids are unique. |
-| PR-2 | A track has at least one key (`size` is required; leave `facing` and `visible` out when empty). Its ticks are whole, 0 or more, and strictly increase. |
-| PR-3 | `easeTicks` is whole, 0 or more, and no longer than the gap to the key before it (0 on a track's first key). |
-| PR-4 | A prop has at least one ring. A ring has at least 3 points when closed and 2 when open, each within -0.5 to 0.5 (a rounding error of up to 1e-9 over is allowed). |
-| PR-5 | Every coordinate names a prop in `items`, with at most one per prop per page. |
-| PR-6 | Every exact path's `marcherId` names a prop in `items`. The exact path rules apply too. |
+| PR-2 | A prop has at least one ring. A ring has at least 3 points when closed and 2 when open, each within -0.5 to 0.5 (a rounding error of up to 1e-9 over is allowed). |
+| PR-3 | Every coordinate names a prop in `items`, with at most one per prop per page. |
+| PR-4 | Every exact path's `marcherId` names a prop in `items`. The exact path rules apply too. |
 
 `checkProps(props)` returns the problems as `{ rule, message, path }`.
 
@@ -558,7 +597,7 @@ A reader drops keys it doesn't know on a prop or a ring, so a later version can 
 - Every Outline type is written as points, as OpenMarch draws it: a circle as its ring of points, an arc as its points, open or closed as OpenMarch draws it. A ring that comes down to 2 points is written open. A prop drawn as a 3D model is written as its outline from above.
 - `easeTicks` is the turning or resizing time itself. OpenMarch stores a transition that counts the cue's own count too, so it is (transition − 1) × 480.
 - A track's first key has no ease. A first change that eases in needs a key before it holding the value it eases from.
-- An ease never starts before the key before it (PR-3, FC-3). Where OpenMarch cuts a transition short because the cue before is too close, write the shortened time.
+- An ease never starts before the key before it (TR-3). Where OpenMarch cuts a transition short because the cue before is too close, write the shortened time.
 - OpenMarch's own points have y down the screen: negate each y, as for the field.
 - Sizes are steps: meters ÷ 0.0254 ÷ `inchesPerStep`.
 

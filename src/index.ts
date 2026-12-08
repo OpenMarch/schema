@@ -29,6 +29,7 @@ export {
 	XCheckpointSchema,
 	YCheckpointSchema,
 } from "./schema";
+export * from "./tracks";
 // Type exports
 export type {
 	Checkpoint,

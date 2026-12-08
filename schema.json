@@ -636,10 +636,10 @@
 												"minItems": 2,
 												"maxItems": 2,
 												"items": false,
-												"description": "[x, y] in the prop's own frame: a share of its width (x, toward the audience's right) and depth (y, toward the back), each -0.5 to 0.5 (PR-4)"
+												"description": "[x, y] in the prop's own frame: a share of its width (x, toward the audience's right) and depth (y, toward the back), each -0.5 to 0.5 (PR-2)"
 											},
 											"minItems": 2,
-											"description": "Straight lines through these points, in order (PR-4)"
+											"description": "Straight lines through these points, in order (PR-2)"
 										},
 										"closed": {
 											"default": true,
@@ -650,7 +650,7 @@
 									"required": ["points"]
 								},
 								"minItems": 1,
-								"description": "The prop's footprint seen from above: one or more rings of points in its own frame. It keeps this shape for the whole show; `size` stretches it (PR-4)"
+								"description": "The prop's footprint seen from above: one or more rings of points in its own frame. It keeps this shape for the whole show; `size` stretches it (PR-2)"
 							},
 							"size": {
 								"type": "array",
@@ -660,13 +660,13 @@
 										"tick": {
 											"type": "integer",
 											"minimum": 0,
-											"description": "When this size is fully in place: whole ticks from the start of the show, 480 per beat (PR-2)"
+											"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
 										},
 										"easeTicks": {
 											"default": 0,
 											"type": "integer",
 											"minimum": 0,
-											"description": "How long the change takes, in ticks: it runs at an even speed and ends on `tick`. 0 changes on the tick. No longer than the gap to the key before (PR-3)"
+											"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
 										},
 										"widthSteps": {
 											"type": "number",
@@ -682,11 +682,9 @@
 									"required": ["tick", "widthSteps", "depthSteps"]
 								},
 								"minItems": 1,
-								"description": "The prop's width and depth over time. Before the first key: the first key's size"
+								"description": "The prop's width and depth over time. Before the first key: the first key's size. Interpolation: linear (see the README's Tracks section)"
 							},
 							"facing": {
-								"minItems": 1,
-								"description": "Where the prop's front points over time, as a performer's facing: it turns the whole footprint about its center. Left out: front (0)",
 								"type": "array",
 								"items": {
 									"type": "object",
@@ -694,13 +692,13 @@
 										"tick": {
 											"type": "integer",
 											"minimum": 0,
-											"description": "When this facing is fully in place: whole ticks from the start of the show, 480 per beat (FC-2)"
+											"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
 										},
 										"easeTicks": {
 											"default": 0,
 											"type": "integer",
 											"minimum": 0,
-											"description": "How long the turn takes, in ticks: it runs at an even speed and ends on `tick`. 0 snaps on the tick. No longer than the gap to the key before (FC-3)"
+											"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
 										},
 										"degrees": {
 											"type": "number",
@@ -708,11 +706,11 @@
 										}
 									},
 									"required": ["tick", "degrees"]
-								}
+								},
+								"minItems": 1,
+								"description": "Where the prop's front points over time, as a performer's facing: it turns the whole footprint about its center. Left out: front (0). Interpolation: linear (see the README's Tracks section)"
 							},
 							"visible": {
-								"minItems": 1,
-								"description": "When the prop is shown and hidden. Left out, and before the first key: shown",
 								"type": "array",
 								"items": {
 									"type": "object",
@@ -720,14 +718,23 @@
 										"tick": {
 											"type": "integer",
 											"minimum": 0,
-											"description": "The tick the prop is shown or hidden on (PR-2)"
+											"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
+										},
+										"easeTicks": {
+											"default": 0,
+											"type": "integer",
+											"minimum": 0,
+											"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
 										},
 										"visible": {
-											"type": "boolean"
+											"type": "boolean",
+											"description": "Whether the prop is drawn from this key's tick on"
 										}
 									},
 									"required": ["tick", "visible"]
-								}
+								},
+								"minItems": 1,
+								"description": "When the prop is shown and hidden. Left out: shown. Interpolation: step (see the README's Tracks section)"
 							}
 						},
 						"required": ["id", "label", "rings", "size"]
@@ -754,10 +761,10 @@
 						},
 						"required": ["propId", "pageId", "xSteps", "ySteps"]
 					},
-					"description": "Each prop's center on each page, as `coordinates` is for performers (PR-5)"
+					"description": "Each prop's center on each page, as `coordinates` is for performers (PR-3)"
 				},
 				"exactPaths": {
-					"description": "Exact paths for props: the same format and rules as the show's `exactPaths`, with a prop's id as `marcherId` (PR-6)",
+					"description": "Exact paths for props: the same format and rules as the show's `exactPaths`, with a prop's id as `marcherId` (PR-4)",
 					"type": "array",
 					"items": {
 						"type": "object",
@@ -980,13 +987,13 @@
 								"tick": {
 									"type": "integer",
 									"minimum": 0,
-									"description": "When this facing is fully in place: whole ticks from the start of the show, 480 per beat (FC-2)"
+									"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
 								},
 								"easeTicks": {
 									"default": 0,
 									"type": "integer",
 									"minimum": 0,
-									"description": "How long the turn takes, in ticks: it runs at an even speed and ends on `tick`. 0 snaps on the tick. No longer than the gap to the key before (FC-3)"
+									"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
 								},
 								"degrees": {
 									"type": "number",
@@ -995,7 +1002,8 @@
 							},
 							"required": ["tick", "degrees"]
 						},
-						"minItems": 1
+						"minItems": 1,
+						"description": "Where this performer faces over time. Interpolation: linear (see the README's Tracks section)"
 					}
 				},
 				"required": ["marcherId", "keys"]
