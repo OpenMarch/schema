@@ -26,7 +26,8 @@ The codebase follows a single-source-of-truth pattern where Zod schemas define e
 
 - **`src/schema.ts`** - Zod schema definitions (source of truth for all types)
 - **`src/types.ts`** - TypeScript types inferred from Zod schemas via `z.infer<>`
-- **`src/validate.ts`** - Validation utilities (parse, safeParse, type guards)
+- **`src/validate.ts`** - Validation utilities (parse, safeParse, type guards). Parse functions read as a reader (`skipBrokenParts`); validate functions check strictly, as a writer
+- **`src/read.ts`** - Reading leniently: `readOpenMarchShow` and `skipBrokenParts` skip a broken prop, prop track, prop coordinate or exact path, or performer track entry (0.4.0 parts only) and list what they skipped; the rest still refuses the show
 - **`src/json-schema.ts`** - JSON Schema generation using `z.toJSONSchema()`
 - **`src/index.ts`** - Public API exports
 - **`src/playback/`** - The `.ompb` playback format: its own schema with its own copies of shared `.om` parts (`schema.ts`), version rules (`version.ts`), the checker for rules a shape can't express, with a stable code per problem (`check.ts`), and validation and file helpers (`validate.ts`). `index.ts` is the deliberately small public API. The JSON Schema is generated from the shape alone.

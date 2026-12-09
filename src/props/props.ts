@@ -98,6 +98,21 @@ function checkRing(
 	});
 }
 
+/** PR-2 for one prop: its rings. Paths are within the prop. */
+export function checkProp(prop: Pick<Prop, "rings">): PropProblem[] {
+	const problems: PropProblem[] = [];
+	if (prop.rings.length === 0)
+		problems.push({
+			rule: "PR-2",
+			message: "a prop needs at least one ring",
+			path: ["rings"],
+		});
+	prop.rings.forEach((ring, r) => {
+		checkRing(ring, ["rings", r], problems);
+	});
+	return problems;
+}
+
 /**
  * The problems in a `props` object that its shape alone doesn't catch. Its
  * tracks (`size`, `facing`, `visible`) keep the track rules on their own.
@@ -122,15 +137,8 @@ export function checkProps(props: PropsData): PropProblem[] {
 				path: [...at, "id"],
 			});
 		ids.add(prop.id);
-		if (prop.rings.length === 0)
-			problems.push({
-				rule: "PR-2",
-				message: "a prop needs at least one ring",
-				path: [...at, "rings"],
-			});
-		prop.rings.forEach((ring, r) => {
-			checkRing(ring, [...at, "rings", r], problems);
-		});
+		for (const problem of checkProp(prop))
+			problems.push({ ...problem, path: [...at, ...problem.path] });
 	});
 	const placed = new Set<string>();
 	props.coordinates.forEach((coordinate, i) => {

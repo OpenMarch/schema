@@ -15,6 +15,12 @@ export * from "./lib";
 export * from "./playback";
 export * from "./props";
 export {
+	type ReadResult,
+	readOpenMarchShow,
+	type SkippedPart,
+	skipBrokenParts,
+} from "./read";
+export {
 	CheckpointSchema,
 	CoordinateSchema,
 	MeasureSchema,

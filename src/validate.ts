@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { skipBrokenParts } from "./read";
 import { OpenMarchSchema, OpenMarchTempoDataSchema } from "./schema";
 import type { OpenMarchShowData, OpenMarchTempoData } from "./types";
 
@@ -7,7 +8,10 @@ export type ValidationResult<T> =
 	| { success: false; error: z.ZodError };
 
 /**
- * Parse and validate a JSON string into a type-safe OpenMarchSchema object.
+ * Parse and validate a JSON string into a type-safe OpenMarchSchema object,
+ * as a reader: a prop, track or performer track entry that breaks a rule is
+ * skipped (see `readOpenMarchShow`, which also lists what it skipped). To
+ * check a show strictly, as a writer, use `validateOpenMarchData`.
  * @param jsonString - The JSON string to parse and validate
  * @returns The parsed and validated OpenMarchSchema object
  * @throws {SyntaxError} If the JSON is invalid
@@ -15,11 +19,12 @@ export type ValidationResult<T> =
  */
 export function parseOpenMarchSchema(jsonString: string): OpenMarchShowData {
 	const data = JSON.parse(jsonString);
-	return OpenMarchSchema.parse(data);
+	return OpenMarchSchema.parse(skipBrokenParts(data).data);
 }
 
 /**
- * Safely parse and validate a JSON string into a type-safe OpenMarchSchema object.
+ * Safely parse and validate a JSON string into a type-safe OpenMarchSchema object,
+ * as a reader, skipping broken props and tracks like `parseOpenMarchSchema`.
  * Returns a result object instead of throwing errors.
  * @param jsonString - The JSON string to parse and validate
  * @returns A result object with success status and either data or error
@@ -29,7 +34,7 @@ export function safeParseOpenMarchSchema(
 ): ValidationResult<OpenMarchShowData> {
 	try {
 		const data = JSON.parse(jsonString);
-		const result = OpenMarchSchema.safeParse(data);
+		const result = OpenMarchSchema.safeParse(skipBrokenParts(data).data);
 		if (result.success) {
 			return { success: true, data: result.data };
 		}
@@ -52,7 +57,9 @@ export function safeParseOpenMarchSchema(
 }
 
 /**
- * Validate an already-parsed object against the OpenMarch schema.
+ * Validate an already-parsed object against the OpenMarch schema, strictly:
+ * anything that breaks a rule, props and tracks included, fails. Writers use
+ * this to check their output.
  * @param data - The object to validate
  * @returns The validated OpenMarchSchema object
  * @throws {z.ZodError} If the data doesn't match the schema

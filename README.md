@@ -452,6 +452,8 @@ A track is a list of keys in tick order (480 ticks per beat, from the start of t
 | TR-3 | `easeTicks` is whole, 0 or more, and no longer than the gap to the key before it (0 on the first key). |
 | TR-4 | A top-level performer track has at most one entry per marcher. |
 
+A reader skips a track or entry that breaks a rule and reads the rest ([Reading and checking](#reading-and-checking)).
+
 ```typescript
 import { linearAt, steppedAt, TICKS_PER_BEAT } from '@openmarch/schema';
 
@@ -563,7 +565,7 @@ To draw a prop: scale its rings by the width and depth, turn them by the facing 
 
 #### Rules
 
-Validation refuses a show whose props break a rule, and each problem names its rule. The [track rules](#tracks) TR-1 to TR-3 apply to the prop's tracks too.
+A prop that breaks a rule is skipped by a reader, and the rest of the show is read ([Reading and checking](#reading-and-checking)). Strict validation, which a writer uses on its own output, refuses it, and each problem names its rule. The [track rules](#tracks) TR-1 to TR-3 apply to the prop's tracks too.
 
 | Rule | |
 | ---- | --- |
@@ -710,6 +712,29 @@ if (!result.success) {
   for (const issue of result.issues) console.log(issue.code, issue.marcherId, issue.message);
 }
 ```
+
+### Reading and checking
+
+A reader and a writer treat a broken file differently.
+
+- **Readers skip what's broken in the parts added in `0.4.0`.** A prop, a prop's `facing` or `visible` track, a prop's coordinate or exact paths, or a performer's entry in a track (`facing`) that breaks a rule is skipped, and the rest of the show is read. A skipped track means its default (front, shown); a skipped prop's coordinates go with it; a prop whose exact paths are skipped walks straight between sets; of two entries with one id, the first is kept. Anything else that breaks a rule (performers, pages, coordinates, the top-level `exactPaths`) still refuses the whole show, as before `0.4.0`.
+- **Writers check strictly.** `validateOpenMarchData` and `safeValidateOpenMarchData` refuse anything that breaks a rule, so a writer catches its own mistake before the file leaves it.
+
+```typescript
+import { readOpenMarchShow, safeValidateOpenMarchData } from '@openmarch/schema';
+
+// A reader: what was skipped, and why
+const result = readOpenMarchShow(JSON.parse(text));
+if (result.success) {
+  result.data;    // the show, without the broken parts
+  result.skipped; // [{ path: ['props', 'items', 3], message: 'PR-2: point [0.502, 0.1] is outside -0.5 to 0.5' }]
+}
+
+// A writer: before saving or uploading
+const check = safeValidateOpenMarchData(show);
+```
+
+`parseOpenMarchSchema`, `safeParseOpenMarchSchema` and `fromOpenMarchSchemaFile` read as a reader, skipping the same parts without listing them.
 
 ### Validating Show Data
 

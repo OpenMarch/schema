@@ -1,3 +1,4 @@
+import { skipBrokenParts } from "../read";
 import {
 	OpenMarchSchema as OpenMarchSchemaZod,
 	OpenMarchTempoDataSchema as OpenMarchTempoDataSchemaZod,
@@ -96,7 +97,8 @@ export const fromOpenMarchSchemaFile = async (
 		json = new TextDecoder().decode(data);
 	}
 	const parsed = JSON.parse(json) as unknown;
-	return OpenMarchSchemaZod.parse(parsed);
+	// a reader: broken props and tracks are skipped (see readOpenMarchShow)
+	return OpenMarchSchemaZod.parse(skipBrokenParts(parsed).data);
 };
 
 /**
