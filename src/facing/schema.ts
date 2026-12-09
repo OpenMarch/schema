@@ -19,6 +19,8 @@ export const FacingListSchema = performerTracksSchema(
 	FacingKeySchema,
 	"linear",
 	"Where this performer faces over time.",
+	0,
+	"FacingEntry",
 );
 
 type Assert<T extends true> = T;

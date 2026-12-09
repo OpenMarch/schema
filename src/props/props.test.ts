@@ -62,8 +62,8 @@ describe("the props field", () => {
 			?.items as Prop[];
 		expect(tarp?.size[0]?.easeTicks).toBe(0);
 		expect(tarp?.rings[0]?.closed).toBe(true);
-		expect(tarp?.underPerformers).toBe(true);
-		expect(platform?.underPerformers).toBe(false);
+		expect(tarp).not.toHaveProperty("underPerformers");
+		expect(platform?.fillRgba).toBeUndefined();
 	});
 
 	it("drops keys it doesn't know on a prop, so later versions can add them", () => {
@@ -200,13 +200,33 @@ describe("rules", () => {
 		expect(
 			rulesOf(
 				withProps((p) => {
-					p.items[2].rings[0].points = [
-						[-0.5, 0],
-						[0.5, 0],
-					];
+					p.items[2].rings[0] = {
+						closed: false,
+						points: [
+							[-0.5, 0],
+							[0.5, 0],
+						],
+					};
 				}),
 			),
 		).toEqual([]);
+	});
+
+	it("PR-3: strict validation refuses a prop with no coordinate on a page", () => {
+		const missing = withProps((p) => {
+			p.coordinates = p.coordinates.filter(
+				(c: { propId: string; pageId: string }) =>
+					!(c.propId === "4" && c.pageId === "2"),
+			);
+		});
+		expect(rulesOf(missing)).toContain("PR-3");
+	});
+
+	it("PR-3: strict validation refuses a coordinate on a page that isn't in the show", () => {
+		const extra = withProps((p) => {
+			p.coordinates.push({ propId: "1", pageId: "9", xSteps: 0, ySteps: 0 });
+		});
+		expect(rulesOf(extra)).toContain("PR-3");
 	});
 
 	it("refuses a size of 0", () => {

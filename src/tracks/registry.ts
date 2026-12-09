@@ -1,4 +1,5 @@
 import { FacingListSchema } from "../facing/schema";
+import { VisibleListSchema } from "../visible/schema";
 
 /**
  * Every top-level performer track in `.om`, by field name. Each is optional
@@ -11,6 +12,7 @@ import { FacingListSchema } from "../facing/schema";
  */
 export const PERFORMER_TRACKS = {
 	facing: FacingListSchema,
+	visible: VisibleListSchema,
 } as const;
 
 export type PerformerTrackName = keyof typeof PERFORMER_TRACKS;

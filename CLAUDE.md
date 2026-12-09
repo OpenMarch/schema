@@ -27,6 +27,7 @@ The codebase follows a single-source-of-truth pattern where Zod schemas define e
 - **`src/schema.ts`** - Zod schema definitions (source of truth for all types)
 - **`src/types.ts`** - TypeScript types inferred from Zod schemas via `z.infer<>`
 - **`src/validate.ts`** - Validation utilities (parse, safeParse, type guards). Parse functions read as a reader (`skipBrokenParts`); validate functions check strictly, as a writer
+- **`src/show-checks.ts`** - Checks across fields (every prop on every page), added by the read and validate functions so `OpenMarchSchema` stays a plain object (`.omit`, `.pick`, `.extend` work)
 - **`src/read.ts`** - Reading leniently: `readOpenMarchShow` and `skipBrokenParts` skip a broken prop, prop track, prop coordinate or exact path, or performer track entry (0.4.0 parts only) and list what they skipped; the rest still refuses the show
 - **`src/json-schema.ts`** - JSON Schema generation using `z.toJSONSchema()`
 - **`src/index.ts`** - Public API exports
@@ -46,8 +47,8 @@ The main `OpenMarchSchema` contains:
 - `coordinates` - Marcher positions (xSteps/ySteps from center/front)
 - `measures` - Optional measure markers
 - `exactPaths` - Optional exact paths: a marcher's real walk during a move, placed by start and end tick
-- `props` - Optional props and placed equipment, as footprints: rings of points in the prop's own unit box (no shape kinds), their own ids, coordinates and exact paths, plus `size`, `facing` and `visible` tracks (`src/props/`, rules PR-1 to PR-4, reader `propStateAt`)
-- `facing` - Optional facing per performer, a linear track keyed by tick (`src/facing/`, reader `facingAt`)
+- `props` - Optional props and placed equipment, as footprints: rings of points in the prop's own unit box (no shape kinds, every ring filled on its own, drawn under the performers), their own ids, a coordinate on every page and exact paths, plus `size`, `facing` and `visible` tracks (`src/props/`, rules PR-1 to PR-4, reader `propStateAt`)
+- `facing`, `visible` - Optional performer tracks keyed by tick (`src/facing/`, `src/visible/`, readers `facingAt`, `visibleAt`). Before a track's first key: its default (front, shown)
 - Tracks (`src/tracks/`) - the key shape every cue type shares: a key is the value in place on its `tick`, reached over `easeTicks`; `linear` or `step` interpolation; rules TR-1 to TR-4; readers `linearAt` and `steppedAt`. Builders `trackKeySchema`, `trackSchema`, `performerTracksSchema`. Top-level performer tracks are listed once in `PERFORMER_TRACKS` (`src/tracks/registry.ts`), which the show schema and the JSON Schema read: add a cue type there, never as a hand-written field
 
 ## Bun Preferences

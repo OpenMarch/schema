@@ -22,9 +22,9 @@ export interface FacingEntry {
 
 /**
  * The facing at `tick` (ticks from the start of the show, 480 per beat,
- * fractional allowed), in unwrapped degrees. Before the first key, the first
- * key's. Pass a validated track.
+ * fractional allowed), in unwrapped degrees. Before the first key, front (0),
+ * turning into the first key over its `easeTicks`. Pass a validated track.
  */
 export function facingAt(keys: readonly FacingKey[], tick: number): number {
-	return linearAt(keys, tick, (k) => k.degrees);
+	return linearAt(keys, tick, (k) => k.degrees, 0);
 }

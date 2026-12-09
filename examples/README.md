@@ -6,7 +6,7 @@
 
 ## Props in `.om`
 
-`props.om` is the same three marchers with four props and no exact paths for the marchers. Every footprint is rings of points. The tarp is drawn under the performers and grows from 8 to 16 steps deep over the last 4 counts into set 2. The round platform walks a straight line into set 2 and an arc into set 3 (an exact path), facing side 2 by the end. The backdrop is an open line that is hidden until set 2. The marimba is two rings that never change. It also has `facing`: marcher 1 turns to the back over the 2 counts before count 5 and back to the front over the last 4 counts, and marcher 2 faces side 2 throughout. The tests check that it validates and read each prop and facing back at a few ticks.
+`props.om` is the same three marchers with four props and no exact paths for the marchers. Every footprint is rings of points, and every prop has a coordinate on every page. The tarp, in a color written with spaces as OpenMarch writes it, grows from 8 to 16 steps deep over the last 4 counts into set 2. The round platform walks a straight line into set 2 and an arc into set 3 (an exact path), facing side 2 by the end. The backdrop is an arc filled to its chord, hidden from the start until set 2. The marimba is two rings, a body and a bar, each filled on its own. It also has `facing` (marcher 1 turns to the back over the 2 counts before count 5 and back to the front over the last 4 counts; marcher 2 faces side 2 throughout) and `visible` (marcher 3 is hidden from set 2). The tests check that it validates and read each prop, facing and visibility back at a few ticks.
 
 ## Example `.ompb` files
 

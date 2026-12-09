@@ -331,7 +331,8 @@ export const OpenMarchSchema = z.object({
 
 	/**
 	 * Performer tracks (since schema 0.4.0), each an optional top-level field
-	 * named in `PERFORMER_TRACKS` (`src/tracks/registry.ts`): today `facing`.
+	 * named in `PERFORMER_TRACKS` (`src/tracks/registry.ts`): today `facing` and
+	 * `visible`.
 	 * Each is keyed by tick, not by page, so a change can start and land on any
 	 * count. Readers drop the ones they don't know. Rules TR-1 to TR-4 apply;
 	 * see the README's Tracks section.

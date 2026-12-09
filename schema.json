@@ -597,171 +597,15 @@
 				"items": {
 					"type": "array",
 					"items": {
-						"type": "object",
-						"properties": {
-							"id": {
-								"type": "string",
-								"description": "Unique among props (PR-1). Props have their own ids, apart from performers': a prop and a performer may share one"
-							},
-							"label": {
-								"type": "string",
-								"description": "Shown on the prop, such as \"P1\""
-							},
-							"fillRgba": {
-								"type": "string",
-								"pattern": "^rgba\\(\\d{1,3},\\d{1,3},\\d{1,3},(?:0(?:\\.\\d+)?|1(?:\\.0+)?)\\)$"
-							},
-							"underPerformers": {
-								"default": false,
-								"description": "True draws the prop under the performers, as for a tarp they march over. False draws it over them",
-								"type": "boolean"
-							},
-							"rings": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"properties": {
-										"points": {
-											"type": "array",
-											"items": {
-												"type": "array",
-												"prefixItems": [
-													{
-														"type": "number"
-													},
-													{
-														"type": "number"
-													}
-												],
-												"minItems": 2,
-												"maxItems": 2,
-												"items": false,
-												"description": "[x, y] in the prop's own frame: a share of its width (x, toward the audience's right) and depth (y, toward the back), each -0.5 to 0.5 (PR-2)"
-											},
-											"minItems": 2,
-											"description": "Straight lines through these points, in order (PR-2)"
-										},
-										"closed": {
-											"default": true,
-											"description": "True joins the last point to the first and can be filled. False is an open line, such as a backdrop drawn as an arc",
-											"type": "boolean"
-										}
-									},
-									"required": ["points"]
-								},
-								"minItems": 1,
-								"description": "The prop's footprint seen from above: one or more rings of points in its own frame. It keeps this shape for the whole show; `size` stretches it (PR-2)"
-							},
-							"size": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"properties": {
-										"tick": {
-											"type": "integer",
-											"minimum": 0,
-											"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
-										},
-										"easeTicks": {
-											"default": 0,
-											"type": "integer",
-											"minimum": 0,
-											"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
-										},
-										"widthSteps": {
-											"type": "number",
-											"exclusiveMinimum": 0,
-											"description": "Size across, along the prop's own x, in steps"
-										},
-										"depthSteps": {
-											"type": "number",
-											"exclusiveMinimum": 0,
-											"description": "Size front to back, along the prop's own y, in steps"
-										}
-									},
-									"required": ["tick", "widthSteps", "depthSteps"]
-								},
-								"minItems": 1,
-								"description": "The prop's width and depth over time. Before the first key: the first key's size. Interpolation: linear (see the README's Tracks section)"
-							},
-							"facing": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"properties": {
-										"tick": {
-											"type": "integer",
-											"minimum": 0,
-											"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
-										},
-										"easeTicks": {
-											"default": 0,
-											"type": "integer",
-											"minimum": 0,
-											"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
-										},
-										"degrees": {
-											"type": "number",
-											"description": "Where the front points: 0 front, 90 side 2 (the audience's right), 180 back, 270 or -90 side 1, anticlockwise seen from above. Not wrapped: 350 then 370 turns 20 degrees"
-										}
-									},
-									"required": ["tick", "degrees"]
-								},
-								"minItems": 1,
-								"description": "Where the prop's front points over time, as a performer's facing: it turns the whole footprint about its center. Left out: front (0). Interpolation: linear (see the README's Tracks section)"
-							},
-							"visible": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"properties": {
-										"tick": {
-											"type": "integer",
-											"minimum": 0,
-											"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
-										},
-										"easeTicks": {
-											"default": 0,
-											"type": "integer",
-											"minimum": 0,
-											"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
-										},
-										"visible": {
-											"type": "boolean",
-											"description": "Whether the prop is drawn from this key's tick on"
-										}
-									},
-									"required": ["tick", "visible"]
-								},
-								"minItems": 1,
-								"description": "When the prop is shown and hidden. Left out: shown. Interpolation: step (see the README's Tracks section)"
-							}
-						},
-						"required": ["id", "label", "rings", "size"]
+						"$ref": "#/$defs/Prop"
 					}
 				},
 				"coordinates": {
 					"type": "array",
 					"items": {
-						"type": "object",
-						"properties": {
-							"propId": {
-								"type": "string"
-							},
-							"pageId": {
-								"type": "string"
-							},
-							"xSteps": {
-								"type": "number",
-								"description": "The prop's center, on the same axes as `coordinates`"
-							},
-							"ySteps": {
-								"type": "number"
-							}
-						},
-						"required": ["propId", "pageId", "xSteps", "ySteps"]
+						"$ref": "#/$defs/PropCoordinate"
 					},
-					"description": "Each prop's center on each page, as `coordinates` is for performers (PR-3)"
+					"description": "Each prop's center on each page, as `coordinates` is for performers: one for every prop on every page (PR-3)"
 				},
 				"exactPaths": {
 					"description": "Exact paths for props: the same format and rules as the show's `exactPaths`, with a prop's id as `marcherId` (PR-4)",
@@ -973,40 +817,13 @@
 		"facing": {
 			"type": "array",
 			"items": {
-				"type": "object",
-				"properties": {
-					"marcherId": {
-						"type": "string",
-						"description": "The performer: the same ids as coordinates"
-					},
-					"keys": {
-						"type": "array",
-						"items": {
-							"type": "object",
-							"properties": {
-								"tick": {
-									"type": "integer",
-									"minimum": 0,
-									"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
-								},
-								"easeTicks": {
-									"default": 0,
-									"type": "integer",
-									"minimum": 0,
-									"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
-								},
-								"degrees": {
-									"type": "number",
-									"description": "Where the front points: 0 front, 90 side 2 (the audience's right), 180 back, 270 or -90 side 1, anticlockwise seen from above. Not wrapped: 350 then 370 turns 20 degrees"
-								}
-							},
-							"required": ["tick", "degrees"]
-						},
-						"minItems": 1,
-						"description": "Where this performer faces over time. Interpolation: linear (see the README's Tracks section)"
-					}
-				},
-				"required": ["marcherId", "keys"]
+				"$ref": "#/$defs/FacingEntry"
+			}
+		},
+		"visible": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/VisibleEntry"
 			}
 		}
 	},
@@ -1017,5 +834,268 @@
 		"pages",
 		"tempoSections",
 		"coordinates"
-	]
+	],
+	"$defs": {
+		"Prop": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Unique among props (PR-1). Props have their own ids, apart from performers': a prop and a performer may share one"
+				},
+				"label": {
+					"type": "string",
+					"description": "Shown on the prop, such as \"P1\""
+				},
+				"fillRgba": {
+					"description": "The prop's fill color. Left out: rgba(128,128,128,0.6). A reader that can't read it uses that color instead of skipping the prop",
+					"type": "string",
+					"pattern": "^rgba\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*(?:0(?:\\.\\d+)?|1(?:\\.0+)?)\\s*\\)$"
+				},
+				"rings": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"points": {
+								"type": "array",
+								"items": {
+									"type": "array",
+									"prefixItems": [
+										{
+											"type": "number",
+											"minimum": -0.500000001,
+											"maximum": 0.500000001
+										},
+										{
+											"type": "number",
+											"minimum": -0.500000001,
+											"maximum": 0.500000001
+										}
+									],
+									"minItems": 2,
+									"maxItems": 2,
+									"items": false,
+									"description": "[x, y] in the prop's own frame: a share of its width (x, toward the audience's right) and depth (y, toward the back), each -0.5 to 0.5 (PR-2)"
+								},
+								"minItems": 2,
+								"description": "Straight lines through these points, in order: at least 3 when closed, 2 when open (PR-2)"
+							},
+							"closed": {
+								"default": true,
+								"description": "Whether the ring's outline joins the last point back to the first. Every ring is filled either way, on its own",
+								"type": "boolean"
+							}
+						},
+						"required": ["points"],
+						"if": {
+							"properties": {
+								"closed": {
+									"const": true
+								}
+							}
+						},
+						"then": {
+							"properties": {
+								"points": {
+									"minItems": 3
+								}
+							}
+						}
+					},
+					"minItems": 1,
+					"description": "The prop's footprint seen from above: one or more rings of points in its own frame, each filled on its own. It keeps this shape for the whole show; `size` stretches it (PR-2)"
+				},
+				"size": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"tick": {
+								"type": "integer",
+								"minimum": 0,
+								"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
+							},
+							"easeTicks": {
+								"default": 0,
+								"type": "integer",
+								"minimum": 0,
+								"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
+							},
+							"widthSteps": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"description": "Size across, along the prop's own x, in steps"
+							},
+							"depthSteps": {
+								"type": "number",
+								"exclusiveMinimum": 0,
+								"description": "Size front to back, along the prop's own y, in steps"
+							}
+						},
+						"required": ["tick", "widthSteps", "depthSteps"]
+					},
+					"minItems": 1,
+					"description": "The prop's width and depth over time. Before the first key: the first key's value. Interpolation: linear (see the README's Tracks section)",
+					"x-interpolation": "linear"
+				},
+				"facing": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"tick": {
+								"type": "integer",
+								"minimum": 0,
+								"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
+							},
+							"easeTicks": {
+								"default": 0,
+								"type": "integer",
+								"minimum": 0,
+								"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
+							},
+							"degrees": {
+								"type": "number",
+								"description": "Where the front points: 0 front, 90 side 2 (the audience's right), 180 back, 270 or -90 side 1, anticlockwise seen from above. Not wrapped: 350 then 370 turns 20 degrees"
+							}
+						},
+						"required": ["tick", "degrees"]
+					},
+					"minItems": 1,
+					"description": "Where the prop's front points over time, as a performer's facing: it turns the whole footprint about its center. Left out: front (0). Before the first key: 0, easing into the first key. Interpolation: linear (see the README's Tracks section)",
+					"x-interpolation": "linear",
+					"x-default": 0
+				},
+				"visible": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"tick": {
+								"type": "integer",
+								"minimum": 0,
+								"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
+							},
+							"easeTicks": {
+								"default": 0,
+								"type": "integer",
+								"minimum": 0,
+								"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
+							},
+							"visible": {
+								"type": "boolean",
+								"description": "Whether it is drawn from this key's tick on"
+							}
+						},
+						"required": ["tick", "visible"]
+					},
+					"minItems": 1,
+					"description": "Whether the prop is drawn over time. Left out: shown. Before the first key: true, easing into the first key. Interpolation: step (see the README's Tracks section)",
+					"x-interpolation": "step",
+					"x-default": true
+				}
+			},
+			"required": ["id", "label", "rings", "size"],
+			"id": "Prop"
+		},
+		"PropCoordinate": {
+			"type": "object",
+			"properties": {
+				"propId": {
+					"type": "string"
+				},
+				"pageId": {
+					"type": "string"
+				},
+				"xSteps": {
+					"type": "number",
+					"description": "The prop's center, on the same axes as `coordinates`"
+				},
+				"ySteps": {
+					"type": "number"
+				}
+			},
+			"required": ["propId", "pageId", "xSteps", "ySteps"],
+			"id": "PropCoordinate"
+		},
+		"FacingEntry": {
+			"type": "object",
+			"properties": {
+				"marcherId": {
+					"type": "string",
+					"description": "The performer: the same ids as coordinates"
+				},
+				"keys": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"tick": {
+								"type": "integer",
+								"minimum": 0,
+								"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
+							},
+							"easeTicks": {
+								"default": 0,
+								"type": "integer",
+								"minimum": 0,
+								"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
+							},
+							"degrees": {
+								"type": "number",
+								"description": "Where the front points: 0 front, 90 side 2 (the audience's right), 180 back, 270 or -90 side 1, anticlockwise seen from above. Not wrapped: 350 then 370 turns 20 degrees"
+							}
+						},
+						"required": ["tick", "degrees"]
+					},
+					"minItems": 1,
+					"description": "Where this performer faces over time. Before the first key: 0, easing into the first key. Interpolation: linear (see the README's Tracks section)",
+					"x-interpolation": "linear",
+					"x-default": 0
+				}
+			},
+			"required": ["marcherId", "keys"],
+			"id": "FacingEntry"
+		},
+		"VisibleEntry": {
+			"type": "object",
+			"properties": {
+				"marcherId": {
+					"type": "string",
+					"description": "The performer: the same ids as coordinates"
+				},
+				"keys": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"tick": {
+								"type": "integer",
+								"minimum": 0,
+								"description": "When this key's value is fully in place: whole ticks from the start of the show, 480 per beat (TR-2)"
+							},
+							"easeTicks": {
+								"default": 0,
+								"type": "integer",
+								"minimum": 0,
+								"description": "How long the change into this key takes, in ticks, ending on `tick`. 0 changes on the tick. No longer than the gap to the key before (TR-3)"
+							},
+							"visible": {
+								"type": "boolean",
+								"description": "Whether it is drawn from this key's tick on"
+							}
+						},
+						"required": ["tick", "visible"]
+					},
+					"minItems": 1,
+					"description": "Whether this performer is drawn over time. Before the first key: true, easing into the first key. Interpolation: step (see the README's Tracks section)",
+					"x-interpolation": "step",
+					"x-default": true
+				}
+			},
+			"required": ["marcherId", "keys"],
+			"id": "VisibleEntry"
+		}
+	}
 }

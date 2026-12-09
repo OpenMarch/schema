@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { skipBrokenParts } from "./read";
-import { OpenMarchSchema, OpenMarchTempoDataSchema } from "./schema";
+import { OpenMarchTempoDataSchema } from "./schema";
+import { parseShow, safeParseShow } from "./show-checks";
 import type { OpenMarchShowData, OpenMarchTempoData } from "./types";
 
 export type ValidationResult<T> =
@@ -19,7 +20,7 @@ export type ValidationResult<T> =
  */
 export function parseOpenMarchSchema(jsonString: string): OpenMarchShowData {
 	const data = JSON.parse(jsonString);
-	return OpenMarchSchema.parse(skipBrokenParts(data).data);
+	return parseShow(skipBrokenParts(data).data);
 }
 
 /**
@@ -34,7 +35,7 @@ export function safeParseOpenMarchSchema(
 ): ValidationResult<OpenMarchShowData> {
 	try {
 		const data = JSON.parse(jsonString);
-		const result = OpenMarchSchema.safeParse(skipBrokenParts(data).data);
+		const result = safeParseShow(skipBrokenParts(data).data);
 		if (result.success) {
 			return { success: true, data: result.data };
 		}
@@ -65,7 +66,7 @@ export function safeParseOpenMarchSchema(
  * @throws {z.ZodError} If the data doesn't match the schema
  */
 export function validateOpenMarchData(data: unknown): OpenMarchShowData {
-	return OpenMarchSchema.parse(data);
+	return parseShow(data);
 }
 
 /**
@@ -77,7 +78,7 @@ export function validateOpenMarchData(data: unknown): OpenMarchShowData {
 export function safeValidateOpenMarchData(
 	data: unknown,
 ): ValidationResult<OpenMarchShowData> {
-	return OpenMarchSchema.safeParse(data);
+	return safeParseShow(data);
 }
 
 /**
@@ -87,7 +88,7 @@ export function safeValidateOpenMarchData(
  * @returns True if the data is a valid OpenMarchSchema
  */
 export function isValidOpenMarchData(data: unknown): data is OpenMarchShowData {
-	return OpenMarchSchema.safeParse(data).success;
+	return safeParseShow(data).success;
 }
 
 /**

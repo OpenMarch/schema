@@ -35,7 +35,9 @@ describe("track rules", () => {
 	});
 
 	it("TR-3: an ease fits between its key and the one before", () => {
-		expect(rulesOf([key(480, 0, 480)])).toEqual(["TR-3"]);
+		expect(rulesOf([key(480, 0, 481)])).toEqual(["TR-3"]);
+		// a first key may ease in from the default, but not from before the show
+		expect(rulesOf([key(480, 0, 480)])).toEqual([]);
 		expect(rulesOf([key(0, 0), key(480, 1, 481)])).toEqual(["TR-3"]);
 		expect(rulesOf([key(0, 0), key(480, 1, 480)])).toEqual([]);
 		expect(rulesOf([key(0, 0), key(480, 1, 0.5)])).toEqual(["TR-3"]);
@@ -67,36 +69,56 @@ describe("reading a linear track", () => {
 		expect(linearAt(keys, 5000, read)).toBe(100);
 	});
 
-	it("before the first key, the first key's value", () => {
+	it("before the first key, the first key's value when the type has no default", () => {
 		expect(linearAt([key(960, 7)], 0, read)).toBe(7);
+	});
+
+	it("before the first key, the default, easing into the first key", () => {
+		const first = [key(960, 100, 480)];
+		expect(linearAt(first, 0, read, 0)).toBe(0);
+		expect(linearAt(first, 480, read, 0)).toBe(0);
+		expect(linearAt(first, 720, read, 0)).toBe(50);
+		expect(linearAt(first, 960, read, 0)).toBe(100);
+	});
+
+	it("a huge value doesn't overflow while easing", () => {
+		const big = [key(0, -1e308), key(960, 1e308, 960)];
+		expect(Number.isFinite(linearAt(big, 480, read))).toBe(true);
 	});
 });
 
 describe("reading a step track", () => {
-	const first = key(0, 0);
-	const second = key(1920, 1, 960);
-	const keys = [first, second];
+	const keys = [key(0, 0), key(1920, 1, 960)];
+	const read = (k: ValueKey) => k.value;
 
 	it("switches on the key's tick", () => {
-		expect(steppedAt(keys, 1919).key.value).toBe(0);
-		expect(steppedAt(keys, 1920).key.value).toBe(1);
+		expect(steppedAt(keys, 1919, read, -1).value).toBe(0);
+		expect(steppedAt(keys, 1920, read, -1).value).toBe(1);
 	});
 
-	it("gives the next key and how far through its change, during its ease", () => {
-		expect(steppedAt(keys, 960)).toEqual({ key: first, progress: 0 });
-		expect(steppedAt(keys, 1440)).toEqual({
-			key: first,
-			next: second,
+	it("gives the next value and how far through its change, during its ease", () => {
+		expect(steppedAt(keys, 960, read, -1)).toEqual({ value: 0, progress: 0 });
+		expect(steppedAt(keys, 1440, read, -1)).toEqual({
+			value: 0,
+			next: 1,
 			progress: 0.5,
 		});
-		expect(steppedAt(keys, 1920)).toEqual({ key: second, progress: 0 });
+		expect(steppedAt(keys, 1920, read, -1)).toEqual({ value: 1, progress: 0 });
 	});
 
 	it("a key with no ease changes on its tick with no progress", () => {
-		const start = key(0, 0);
-		expect(steppedAt([start, key(480, 1)], 479)).toEqual({
-			key: start,
+		expect(steppedAt([key(0, 0), key(480, 1)], 479, read, -1)).toEqual({
+			value: 0,
 			progress: 0,
+		});
+	});
+
+	it("before the first key, the default", () => {
+		expect(steppedAt([key(960, 1)], 0, read, -1).value).toBe(-1);
+		expect(steppedAt([key(960, 1, 480)], 720, read, -1)).toEqual({
+			value: -1,
+			next: 1,
+			progress: 0.5,
 		});
 	});
 });
@@ -104,8 +126,8 @@ describe("reading a step track", () => {
 describe("the performer track registry", () => {
 	const names = Object.keys(PERFORMER_TRACKS);
 
-	it("has facing", () => {
-		expect(names).toContain("facing");
+	it("has facing and visible", () => {
+		expect(names).toEqual(["facing", "visible"]);
 	});
 
 	it("every performer track is an optional field of the show", () => {

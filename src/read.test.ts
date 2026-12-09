@@ -69,18 +69,53 @@ describe("skipping a broken prop", () => {
 		);
 	});
 
-	it("a missing field or a wrong type skips the prop", () => {
+	it("a missing field skips the prop, and the skip names it", () => {
 		const result = read(
 			changed((s) => {
 				delete s.props.items[1].rings;
+			}),
+		);
+		expect(labels(result.data)).toEqual(["Tarp", "Backdrop", "Marimba 1"]);
+		expect(result.skipped).toHaveLength(1);
+		expect(result.skipped[0]).toMatchObject({
+			path: ["props", "items", 1],
+			id: "2",
+			label: "P1",
+		});
+	});
+
+	it("a color it can't read is dropped; the prop is kept", () => {
+		const result = read(
+			changed((s) => {
 				s.props.items[2].fillRgba = "#2a5aa0";
 			}),
 		);
-		expect(labels(result.data)).toEqual(["Tarp", "Marimba 1"]);
-		expect(result.skipped.map((p) => p.path)).toEqual([
-			["props", "items", 1],
-			["props", "items", 2],
-		]);
+		expect(labels(result.data)).toContain("Backdrop");
+		expect(result.data.props?.items[2]?.fillRgba).toBeUndefined();
+		expect(result.skipped[0]?.path).toEqual(["props", "items", 2, "fillRgba"]);
+	});
+
+	it("a color with spaces, as OpenMarch writes it, is read", () => {
+		const result = read(example);
+		expect(result.data.props?.items[0]?.fillRgba).toBe(
+			"rgba(40, 90, 160, 0.6)",
+		);
+	});
+
+	it("a prop missing a page's coordinate is skipped (PR-3)", () => {
+		const result = read(
+			changed((s) => {
+				s.props.coordinates = s.props.coordinates.filter(
+					(c: { propId: string; pageId: string }) =>
+						!(c.propId === "4" && c.pageId === "2"),
+				);
+			}),
+		);
+		expect(labels(result.data)).not.toContain("Marimba 1");
+		expect(result.skipped[0]).toMatchObject({
+			label: "Marimba 1",
+			message: expect.stringContaining("PR-3"),
+		});
 	});
 
 	it("a second prop with the same id is skipped; the first is kept", () => {
@@ -139,16 +174,47 @@ describe("skipping a broken track, keeping the prop", () => {
 });
 
 describe("skipping other prop parts", () => {
-	it("a broken coordinate is skipped", () => {
+	it("a broken coordinate is skipped, and its prop then lacks that page", () => {
 		const result = read(
 			changed((s) => {
 				s.props.coordinates[0].xSteps = "far";
 			}),
 		);
-		expect(result.data.props?.coordinates).toHaveLength(
-			example.props.coordinates.length - 1,
+		expect(result.skipped.map((p) => p.path)).toEqual([
+			["props", "coordinates", 0],
+			["props", "items", 0],
+		]);
+		expect(labels(result.data)).not.toContain("Tarp");
+	});
+
+	it("a coordinate for a prop that isn't in the file is listed", () => {
+		const result = read(
+			changed((s) => {
+				s.props.coordinates.push({
+					propId: "99",
+					pageId: "1",
+					xSteps: 0,
+					ySteps: 0,
+				});
+			}),
 		);
-		expect(result.skipped[0]?.path).toEqual(["props", "coordinates", 0]);
+		expect(result.skipped).toHaveLength(1);
+		expect(result.skipped[0]?.message).toContain("PR-3");
+	});
+
+	it("a coordinate on a page that isn't in the show is listed", () => {
+		const result = read(
+			changed((s) => {
+				s.props.coordinates.push({
+					propId: "1",
+					pageId: "9",
+					xSteps: 0,
+					ySteps: 0,
+				});
+			}),
+		);
+		expect(labels(result.data)).toContain("Tarp");
+		expect(result.skipped[0]?.message).toContain("page 9");
 	});
 
 	it("a broken prop exact path is skipped; the prop walks straight", () => {
@@ -160,6 +226,59 @@ describe("skipping other prop parts", () => {
 		expect(result.data.props?.exactPaths).toEqual([]);
 		expect(labels(result.data)).toContain("P1");
 		expect(result.skipped[0]?.message).toContain("EP-P2");
+	});
+});
+
+describe("a prop's exact paths", () => {
+	const twoPaths = (change: (paths: unknown[]) => void) =>
+		changed((s) => {
+			const first = s.props.exactPaths[0];
+			const second = structuredClone(first);
+			second.startTick = 8160;
+			second.endTick = 12000;
+			second.path.from = [8, 10];
+			second.path.shapes = [{ kind: "points", points: [[8, 12]] }];
+			s.props.exactPaths = [first, second];
+			change(s.props.exactPaths);
+		});
+
+	it("one broken entry is skipped; the prop's other paths are kept", () => {
+		const result = read(
+			twoPaths((paths) => {
+				(paths[0] as { endTick: number }).endTick = 1;
+			}),
+		);
+		expect(result.data.props?.exactPaths).toHaveLength(1);
+		expect(result.data.props?.exactPaths?.[0]?.startTick).toBe(8160);
+		expect(result.skipped[0]?.path).toEqual(["props", "exactPaths", 0]);
+	});
+
+	it("of two that overlap, the later one is skipped", () => {
+		const result = read(
+			twoPaths((paths) => {
+				const second = paths[1] as { startTick: number; endTick: number };
+				second.startTick = 6000;
+				second.endTick = 9840;
+			}),
+		);
+		expect(result.data.props?.exactPaths).toHaveLength(1);
+		expect(result.skipped[0]?.message).toContain("EP-P3");
+	});
+
+	it("keeps the paths in their order", () => {
+		const show = twoPaths((paths) => paths.reverse());
+		expect(read(show).data.props?.exactPaths?.map((p) => p.startTick)).toEqual([
+			8160, 4320,
+		]);
+	});
+
+	it("a path for a prop that isn't in the file is listed", () => {
+		const result = read(
+			changed((s) => {
+				s.props.exactPaths[0].marcherId = "99";
+			}),
+		);
+		expect(result.skipped[0]?.message).toContain("PR-4");
 	});
 });
 
@@ -185,6 +304,18 @@ describe("skipping a performer's track entry", () => {
 			example.facing[0].keys.length,
 		);
 		expect(result.skipped[0]?.message).toContain("TR-4");
+	});
+});
+
+describe("performer visibility", () => {
+	it("a broken visible entry is skipped; that performer is shown", () => {
+		const result = read(
+			changed((s) => {
+				s.visible[0].keys[0].visible = "no";
+			}),
+		);
+		expect(result.data.visible).toEqual([]);
+		expect(result.skipped[0]).toMatchObject({ path: ["visible", 0], id: "3" });
 	});
 });
 

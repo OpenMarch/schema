@@ -62,6 +62,11 @@ function loosenForWriters(node: unknown, skip: readonly string[] = []) {
  *
  * Unknown top-level fields are allowed: new versions add optional fields
  * there (such as `exactPaths` in 0.3.0), and files carry a `schema` key.
+ *
+ * A prop, a prop coordinate and each performer track entry are named in
+ * `$defs` (`Prop`, `PropCoordinate`, `FacingEntry`, `VisibleEntry`), so a
+ * reader in another language can check them one at a time and skip only the
+ * broken ones, as this package's reader does.
  */
 export function getJsonSchema() {
 	const schema = z.toJSONSchema(OpenMarchSchema);
@@ -69,6 +74,11 @@ export function getJsonSchema() {
 	const top = (schema as JsonObjectSchema).properties ?? {};
 	for (const name of Object.keys(PERFORMER_TRACKS)) loosenForWriters(top[name]);
 	loosenForWriters(top.props, ["exactPaths"]);
+	// The named definitions (a prop, a prop coordinate, a performer track
+	// entry) all belong to those fields; a reader checks one at a time with
+	// `#/$defs/<name>` to skip just the broken one
+	const defs = (schema as { $defs?: Record<string, unknown> }).$defs ?? {};
+	for (const def of Object.values(defs)) loosenForWriters(def);
 	return schema;
 }
 

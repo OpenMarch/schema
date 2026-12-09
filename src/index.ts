@@ -35,6 +35,7 @@ export {
 	XCheckpointSchema,
 	YCheckpointSchema,
 } from "./schema";
+export { checkShow } from "./show-checks";
 export * from "./tracks";
 // Type exports
 export type {
@@ -66,3 +67,4 @@ export {
 	validateOpenMarchData,
 	validateOpenMarchTempoData,
 } from "./validate";
+export * from "./visible";

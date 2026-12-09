@@ -134,6 +134,49 @@ describe("validating files with the committed JSON Schemas", () => {
 		expect(show(path)).toBe(false);
 	});
 
+	test("schema.json refuses a closed ring of 2 points and a point outside the box", () => {
+		const twoPoints = structuredClone(props);
+		twoPoints.props.items[0].rings[0].points = [
+			[0, 0],
+			[0.5, 0.5],
+		];
+		expect(show(twoPoints)).toBe(false);
+		const open = structuredClone(twoPoints);
+		open.props.items[0].rings[0].closed = false;
+		expect(ok(show, open)).toBe(true);
+		const outside = structuredClone(props);
+		outside.props.items[0].rings[0].points[0] = [0.6, 0];
+		expect(show(outside)).toBe(false);
+	});
+
+	test("a reader in another language can check one prop or track entry at a time", () => {
+		const ajv2 = new Ajv2020({ allErrors: true });
+		ajv2.addSchema(committed("schema.json"), "om");
+		const prop = ajv2.getSchema("om#/$defs/Prop");
+		const facingEntry = ajv2.getSchema("om#/$defs/FacingEntry");
+		const visibleEntry = ajv2.getSchema("om#/$defs/VisibleEntry");
+		const coordinate = ajv2.getSchema("om#/$defs/PropCoordinate");
+		expect(prop && facingEntry && visibleEntry && coordinate).toBeTruthy();
+		expect(prop?.(props.props.items[1])).toBe(true);
+		expect(prop?.({ ...props.props.items[1], rings: "nope" })).toBe(false);
+		expect(facingEntry?.(props.facing[0])).toBe(true);
+		expect(visibleEntry?.(props.visible[0])).toBe(true);
+		expect(coordinate?.(props.props.coordinates[0])).toBe(true);
+	});
+
+	test("each track says how it interpolates and its default", () => {
+		const defs = committed("schema.json").$defs;
+		const facingKeys = defs.FacingEntry.properties.keys;
+		expect(facingKeys["x-interpolation"]).toBe("linear");
+		expect(facingKeys["x-default"]).toBe(0);
+		const visibleKeys = defs.VisibleEntry.properties.keys;
+		expect(visibleKeys["x-interpolation"]).toBe("step");
+		expect(visibleKeys["x-default"]).toBe(true);
+		const size = defs.Prop.properties.size;
+		expect(size["x-interpolation"]).toBe("linear");
+		expect(size).not.toHaveProperty("x-default");
+	});
+
 	test("a tempo file with an old performanceArea, and one without, are valid", () => {
 		const t = tempoOf(example);
 		expect(ok(tempo, t)).toBe(true);

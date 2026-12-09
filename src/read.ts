@@ -11,7 +11,8 @@ import type { z } from "zod";
 import { ExactPathEntrySchema, ExactPathListSchema } from "./exact-path/schema";
 import { checkProp } from "./props/props";
 import { PropCoordinateSchema, PropSchema } from "./props/schema";
-import { OpenMarchSchema } from "./schema";
+import { PropColorSchema } from "./rgba";
+import { safeParseShow } from "./show-checks";
 import { PERFORMER_TRACKS } from "./tracks/registry";
 import type { OpenMarchShowData } from "./types";
 
@@ -21,6 +22,10 @@ export interface SkippedPart {
 	path: (string | number)[];
 	/** Why, with the rule's id where there is one */
 	message: string;
+	/** The prop's id, or the performer's for a performer track entry */
+	id?: string;
+	/** The prop's label, so a reader can tell the user which prop is missing */
+	label?: string;
 }
 
 export type ReadResult =
@@ -38,11 +43,18 @@ const why = (error: z.ZodError) =>
 		)
 		.join("; ");
 
-/** The optional tracks on a prop a reader drops on their own, keeping the prop */
-const OPTIONAL_PROP_TRACKS = ["facing", "visible"] as const;
+/** The optional parts of a prop a reader drops on their own, keeping the prop */
+const OPTIONAL_PROP_PARTS = ["facing", "visible", "fillRgba"] as const;
+
+/** A prop's id and label from raw data, where they are strings */
+const nameOf = (raw: Json) => ({
+	...(typeof raw.id === "string" && { id: raw.id }),
+	...(typeof raw.label === "string" && { label: raw.label }),
+});
 
 function skipBrokenProps(
 	props: unknown,
+	pageIds: ReadonlySet<string> | undefined,
 	skipped: SkippedPart[],
 ): Json | undefined {
 	if (
@@ -56,49 +68,55 @@ function skipBrokenProps(
 		});
 		return undefined;
 	}
-	const items: Json[] = [];
-	const ids = new Set<string>();
+	/** Props kept so far, by id, with where they were */
+	const kept = new Map<string, { item: Json; index: number }>();
+	/** Ids of props this reader skipped: their coordinates and paths go silently */
+	const dropped = new Set<string>();
 	props.items.forEach((raw, i) => {
 		const at = ["props", "items", i];
 		if (!isObject(raw)) {
 			skipped.push({ path: at, message: "a prop must be an object" });
 			return;
 		}
+		const name = nameOf(raw);
 		const item: Json = { ...raw };
-		for (const name of OPTIONAL_PROP_TRACKS) {
-			if (!(name in item)) continue;
-			const track = PropSchema.shape[name].safeParse(item[name]);
-			if (!track.success) {
-				skipped.push({ path: [...at, name], message: why(track.error) });
-				delete item[name];
+		for (const part of OPTIONAL_PROP_PARTS) {
+			if (!(part in item)) continue;
+			const schema =
+				part === "fillRgba" ? PropColorSchema : PropSchema.shape[part];
+			const ok = schema.safeParse(item[part]);
+			if (!ok.success) {
+				skipped.push({ path: [...at, part], message: why(ok.error), ...name });
+				delete item[part];
 			}
 		}
 		const prop = PropSchema.safeParse(item);
-		if (!prop.success) {
-			skipped.push({ path: at, message: why(prop.error) });
-			return;
-		}
-		const problems = checkProp(prop.data);
-		if (problems.length) {
+		const problems = prop.success ? checkProp(prop.data) : [];
+		if (!prop.success || problems.length) {
 			skipped.push({
 				path: at,
-				message: problems.map((p) => `${p.rule}: ${p.message}`).join("; "),
+				message: prop.success
+					? problems.map((p) => `${p.rule}: ${p.message}`).join("; ")
+					: why(prop.error),
+				...name,
 			});
+			if (name.id !== undefined && !kept.has(name.id)) dropped.add(name.id);
 			return;
 		}
-		if (ids.has(prop.data.id)) {
+		if (kept.has(prop.data.id)) {
 			skipped.push({
 				path: at,
 				message: `PR-1: prop id ${prop.data.id} is used more than once; the first is kept`,
+				...name,
 			});
 			return;
 		}
-		ids.add(prop.data.id);
-		items.push(item);
+		kept.set(prop.data.id, { item, index: i });
 	});
 
-	const placed = new Set<string>();
-	const coordinates = props.coordinates.filter((raw, i) => {
+	// Coordinates: one per prop per page, each naming a prop and a page
+	const placed = new Map<string, Set<string>>();
+	const coordinateOk = props.coordinates.map((raw, i) => {
 		const at = ["props", "coordinates", i];
 		const coordinate = PropCoordinateSchema.safeParse(raw);
 		if (!coordinate.success) {
@@ -106,35 +124,78 @@ function skipBrokenProps(
 			return false;
 		}
 		const { propId, pageId } = coordinate.data;
-		// a coordinate for a skipped prop goes with it, silently
-		if (!ids.has(propId)) return false;
-		const key = JSON.stringify([propId, pageId]);
-		if (placed.has(key)) {
+		if (!kept.has(propId)) {
+			if (!dropped.has(propId))
+				skipped.push({
+					path: at,
+					message: `PR-3: coordinate names prop ${propId}, which isn't in items`,
+				});
+			return false;
+		}
+		if (pageIds && !pageIds.has(pageId)) {
 			skipped.push({
 				path: at,
-				message: `PR-3: prop ${propId} has more than one coordinate on page ${pageId}; the first is kept`,
+				message: `PR-3: coordinate names page ${pageId}, which isn't in pages`,
+				id: propId,
 			});
 			return false;
 		}
-		placed.add(key);
+		const pages = placed.get(propId) ?? new Set<string>();
+		if (pages.has(pageId)) {
+			skipped.push({
+				path: at,
+				message: `PR-3: prop ${propId} has more than one coordinate on page ${pageId}; the first is kept`,
+				id: propId,
+			});
+			return false;
+		}
+		pages.add(pageId);
+		placed.set(propId, pages);
 		return true;
 	});
+	// A prop without a coordinate on every page has nowhere to be: skip it
+	if (pageIds)
+		for (const [propId, { item, index }] of kept) {
+			const missing = [...pageIds].filter(
+				(page) => !placed.get(propId)?.has(page),
+			);
+			if (!missing.length) continue;
+			skipped.push({
+				path: ["props", "items", index],
+				message: `PR-3: prop ${propId} has no coordinate on page${missing.length > 1 ? "s" : ""} ${missing.join(", ")}`,
+				...nameOf(item),
+			});
+			kept.delete(propId);
+			dropped.add(propId);
+		}
+	const coordinates = props.coordinates.filter(
+		(raw, i) => coordinateOk[i] && kept.has((raw as { propId: string }).propId),
+	);
 
-	const out: Json = { ...props, items, coordinates };
+	const out: Json = {
+		...props,
+		items: [...kept.values()]
+			.sort((a, b) => a.index - b.index)
+			.map((k) => k.item),
+		coordinates,
+	};
 	if ("exactPaths" in props) {
-		out.exactPaths = skipBrokenPropPaths(props.exactPaths, ids, skipped);
-		if (out.exactPaths === undefined) delete out.exactPaths;
+		const paths = skipBrokenPropPaths(props.exactPaths, kept, dropped, skipped);
+		if (paths === undefined) delete out.exactPaths;
+		else out.exactPaths = paths;
 	}
 	return out;
 }
 
 /**
- * A prop's exact paths: an entry that breaks a rule, or a prop whose paths
- * together break one (EP-P3), loses its paths and walks straight between sets.
+ * A prop's exact paths: an entry that breaks a rule is skipped on its own, and
+ * of two that overlap in time (EP-P3) the later-starting one is skipped. The
+ * rest keep their order.
  */
 function skipBrokenPropPaths(
 	paths: unknown,
-	ids: Set<string>,
+	kept: ReadonlyMap<string, unknown>,
+	dropped: ReadonlySet<string>,
 	skipped: SkippedPart[],
 ): unknown[] | undefined {
 	if (!Array.isArray(paths)) {
@@ -144,32 +205,48 @@ function skipBrokenPropPaths(
 		});
 		return undefined;
 	}
-	const byProp = new Map<string, { entry: unknown; index: number }[]>();
+	type Ok = { index: number; marcherId: string; start: number; end: number };
+	const ok: Ok[] = [];
 	paths.forEach((raw, i) => {
+		const at = ["props", "exactPaths", i];
 		const entry = ExactPathEntrySchema.safeParse(raw);
-		if (!entry.success) {
-			skipped.push({
-				path: ["props", "exactPaths", i],
-				message: why(entry.error),
-			});
+		// EP-P1 and EP-P2 are list rules; check the entry as a list of one
+		const alone = entry.success ? ExactPathListSchema.safeParse([raw]) : entry;
+		if (!alone.success) {
+			skipped.push({ path: at, message: why(alone.error) });
 			return;
 		}
-		if (!ids.has(entry.data.marcherId)) return;
-		const list = byProp.get(entry.data.marcherId) ?? [];
-		list.push({ entry: raw, index: i });
-		byProp.set(entry.data.marcherId, list);
+		if (!entry.success) return;
+		const { marcherId, startTick, endTick } = entry.data;
+		if (!kept.has(marcherId)) {
+			if (!dropped.has(marcherId))
+				skipped.push({
+					path: at,
+					message: `PR-4: exact path names prop ${marcherId}, which isn't in items`,
+				});
+			return;
+		}
+		ok.push({ index: i, marcherId, start: startTick, end: endTick });
 	});
-	const kept: unknown[] = [];
-	for (const [propId, list] of byProp) {
-		const together = ExactPathListSchema.safeParse(list.map((l) => l.entry));
-		if (together.success) kept.push(...list.map((l) => l.entry));
-		else
+	// EP-P3: within a prop, keep paths in start order, skipping one that overlaps
+	const keep = new Set<number>();
+	const lastEnd = new Map<string, number>();
+	for (const path of [...ok].sort(
+		(a, b) => a.start - b.start || a.index - b.index,
+	)) {
+		const end = lastEnd.get(path.marcherId) ?? Number.NEGATIVE_INFINITY;
+		if (path.start < end) {
 			skipped.push({
-				path: ["props", "exactPaths"],
-				message: `prop ${propId}'s exact paths: ${why(together.error)}`,
+				path: ["props", "exactPaths", path.index],
+				message: `EP-P3: prop ${path.marcherId}'s exact path overlaps the one before it in time`,
+				id: path.marcherId,
 			});
+			continue;
+		}
+		keep.add(path.index);
+		lastEnd.set(path.marcherId, path.end);
 	}
-	return kept;
+	return paths.filter((_, i) => keep.has(i));
 }
 
 function skipBrokenPerformerTrack(
@@ -186,13 +263,18 @@ function skipBrokenPerformerTrack(
 	return list.filter((raw, i) => {
 		const parsed = entry.safeParse(raw);
 		if (!parsed.success) {
-			skipped.push({ path: [name, i], message: why(parsed.error) });
+			const id =
+				isObject(raw) && typeof raw.marcherId === "string"
+					? { id: raw.marcherId }
+					: {};
+			skipped.push({ path: [name, i], message: why(parsed.error), ...id });
 			return false;
 		}
 		if (seen.has(parsed.data.marcherId)) {
 			skipped.push({
 				path: [name, i],
 				message: `TR-4: marcher ${parsed.data.marcherId} has more than one entry; the first is kept`,
+				id: parsed.data.marcherId,
 			});
 			return false;
 		}
@@ -214,7 +296,14 @@ export function skipBrokenParts(input: unknown): {
 	if (!isObject(input)) return { data: input, skipped };
 	const data: Json = { ...input };
 	if ("props" in data) {
-		const props = skipBrokenProps(data.props, skipped);
+		const pageIds = Array.isArray(data.pages)
+			? new Set(
+					data.pages
+						.map((p) => (isObject(p) ? p.id : undefined))
+						.filter((id): id is string => typeof id === "string"),
+				)
+			: undefined;
+		const props = skipBrokenProps(data.props, pageIds, skipped);
 		if (props === undefined) delete data.props;
 		else data.props = props;
 	}
@@ -234,7 +323,7 @@ export function skipBrokenParts(input: unknown): {
  */
 export function readOpenMarchShow(input: unknown): ReadResult {
 	const { data, skipped } = skipBrokenParts(input);
-	const result = OpenMarchSchema.safeParse(data);
+	const result = safeParseShow(data);
 	return result.success
 		? { success: true, data: result.data, skipped }
 		: { success: false, error: result.error, skipped };

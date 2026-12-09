@@ -5,8 +5,9 @@
 // the track rules (TR-1 to TR-3) on their own.
 
 import type { ExactPathEntry } from "../exact-path";
-import type { FacingKey } from "../facing/facing";
-import { linearAt, steppedAt, type TimedKey } from "../tracks/tracks";
+import { type FacingKey, facingAt } from "../facing/facing";
+import { linearAt, type TimedKey } from "../tracks/tracks";
+import { type VisibleKey, visibleAt } from "../visible/visible";
 
 /** The id of a rule the `props` field must keep. */
 export type PropRule = "PR-1" | "PR-2" | "PR-3" | "PR-4";
@@ -21,12 +22,18 @@ export interface PropProblem {
 /** A point in the prop's own frame: a share of its width (x) and depth (y), -0.5 to 0.5 */
 export type PropPoint = readonly [number, number];
 
-/** Straight lines through points: one piece of a prop's footprint */
+/**
+ * Straight lines through points: one piece of a prop's footprint. Every ring
+ * is filled on its own; `closed` only says whether its outline joins the last
+ * point back to the first.
+ */
 export interface PropRing {
 	points: readonly PropPoint[];
-	/** True joins the last point to the first */
 	closed: boolean;
 }
+
+/** The color a prop with no `fillRgba` is drawn in */
+export const DEFAULT_PROP_FILL = "rgba(128,128,128,0.6)";
 
 /** The prop's size from `tick` on, reached over `easeTicks` */
 export interface PropSizeKey extends TimedKey {
@@ -35,15 +42,12 @@ export interface PropSizeKey extends TimedKey {
 }
 
 /** Whether the prop is drawn from `tick` on */
-export interface PropVisibleKey extends TimedKey {
-	visible: boolean;
-}
+export type PropVisibleKey = VisibleKey;
 
 export interface Prop {
 	id: string;
 	label: string;
 	fillRgba?: string | undefined;
-	underPerformers: boolean;
 	rings: readonly PropRing[];
 	size: readonly PropSizeKey[];
 	facing?: readonly FacingKey[] | undefined;
@@ -122,7 +126,8 @@ export function checkProp(prop: Pick<Prop, "rings">): PropProblem[] {
  *   closed and 2 when open, each within -0.5 to 0.5 (a rounding error over
  *   is let through).
  * - PR-3: every coordinate names a prop in `items`, with at most one per prop
- *   per page.
+ *   per page (and, against the show's pages, `checkPropPages`: one on every
+ *   page, each naming a page).
  * - PR-4: every exact path's `marcherId` names a prop in `items`.
  */
 export function checkProps(props: PropsData): PropProblem[] {
@@ -169,22 +174,56 @@ export function checkProps(props: PropsData): PropProblem[] {
 }
 
 /**
+ * PR-3 against the show's pages: every coordinate names a page, and every prop
+ * has a coordinate on every page.
+ */
+export function checkPropPages(
+	props: Pick<PropsData, "items" | "coordinates">,
+	pageIds: readonly string[],
+): PropProblem[] {
+	const problems: PropProblem[] = [];
+	const pages = new Set(pageIds);
+	const placed = new Set<string>();
+	props.coordinates.forEach((coordinate, i) => {
+		if (!pages.has(coordinate.pageId))
+			problems.push({
+				rule: "PR-3",
+				message: `coordinate names page ${coordinate.pageId}, which isn't in pages`,
+				path: ["coordinates", i, "pageId"],
+			});
+		placed.add(JSON.stringify([coordinate.propId, coordinate.pageId]));
+	});
+	props.items.forEach((prop, i) => {
+		const missing = pageIds.filter(
+			(page) => !placed.has(JSON.stringify([prop.id, page])),
+		);
+		if (missing.length)
+			problems.push({
+				rule: "PR-3",
+				message: `prop ${prop.id} has no coordinate on page${missing.length > 1 ? "s" : ""} ${missing.join(", ")}`,
+				path: ["items", i],
+			});
+	});
+	return problems;
+}
+
+/**
  * A prop at `tick` (PR-R; ticks from the start of the show, 480 per beat,
  * fractional allowed): whether it is drawn, its size and its facing.
  *
  * `size` and `facing` are `linear` tracks and `visible` a `step` track (see
- * the README's Tracks section): before a track's first key, the first key's
- * value. Without a `facing` track the prop faces front, and without a
- * `visible` track it is shown. To fade a prop in or out over a `visible`
- * key's `easeTicks`, read the track with `steppedAt`. Pass validated data.
+ * the README's Tracks section). Before its first key a track has its default:
+ * facing front and shown, easing into the first key; `size` has no default
+ * and holds its first key's value. A prop with no `facing` track faces front,
+ * and one with no `visible` track is shown. To fade a prop in or out over a
+ * `visible` key's `easeTicks`, read the track with `steppedAt`. Pass
+ * validated data.
  */
 export function propStateAt(prop: Prop, tick: number): PropState {
 	return {
-		visible: prop.visible ? steppedAt(prop.visible, tick).key.visible : true,
+		visible: prop.visible ? visibleAt(prop.visible, tick) : true,
 		widthSteps: linearAt(prop.size, tick, (k) => k.widthSteps),
 		depthSteps: linearAt(prop.size, tick, (k) => k.depthSteps),
-		facingDegrees: prop.facing
-			? linearAt(prop.facing, tick, (k) => k.degrees)
-			: 0,
+		facingDegrees: prop.facing ? facingAt(prop.facing, tick) : 0,
 	};
 }

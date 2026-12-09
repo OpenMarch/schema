@@ -59,7 +59,7 @@ describe("the facing field", () => {
 		expect(
 			rulesOf([{ marcherId: "1", keys: [key(0, 0), key(480, 90, 960)] }]),
 		).toContain("TR-3");
-		expect(rulesOf([{ marcherId: "1", keys: [key(480, 0, 480)] }])).toContain(
+		expect(rulesOf([{ marcherId: "1", keys: [key(480, 0, 481)] }])).toContain(
 			"TR-3",
 		);
 	});
@@ -82,7 +82,14 @@ describe("reading a facing at a tick ", () => {
 		expect(facingAt(spin, 480)).toBe(180);
 	});
 
-	it("before the first key, faces as the first key", () => {
-		expect(facingAt([key(960, 90)], 0)).toBe(90);
+	it("before the first key, faces front, turning into the first key", () => {
+		expect(facingAt([key(960, 90)], 0)).toBe(0);
+		expect(facingAt([key(960, 90, 480)], 720)).toBe(45);
+		expect(facingAt([key(960, 90, 480)], 960)).toBe(90);
+	});
+
+	it("is not wrapped: 350 then 370 turns 20 degrees", () => {
+		const turn = [key(0, 350), key(960, 370, 960)];
+		expect(facingAt(turn, 480)).toBe(360);
 	});
 });

@@ -25,6 +25,7 @@ The main `OpenMarchSchema` contains:
 - **`exactPaths`** - Optional (since schema `0.3.0`): the real walk of a marcher during a move, curves included. See [Exact paths](#exact-paths)
 - **`props`** - Optional (since schema `0.4.0`): tarps, platforms, backdrops and placed equipment, as a footprint of points, with their size and facing over time. See [Props](#props)
 - **`facing`** - Optional (since schema `0.4.0`): where each performer faces over time, by count, not by page. See [Facing](#facing)
+- **`visible`** - Optional (since schema `0.4.0`): when each performer is drawn. See [Visible](#visible)
 
 ### OpenMarch Tempo (.omt)
 
@@ -426,30 +427,37 @@ Building a player measures the path, so build it once and call `pointAt` for eac
 
 ### Tracks
 
-Cues that change through the show are **tracks** (since schema `0.4.0`): a performer's facing, and a prop's size, facing and visibility. Every track has the same shape and rules, so a later cue type (a look, equipment, a horn position) is one more track of the same kind.
+Cues that change through the show are **tracks** (since schema `0.4.0`): a performer's facing and visibility, and a prop's size, facing and visibility. Every track has the same shape and rules, so a later cue type (a look, equipment, a horn position) is one more track of the same kind.
 
 A track is a list of keys in tick order (480 ticks per beat, from the start of the show):
 
 ```json
 [
-  { "tick": 0, "degrees": 0 },
   { "tick": 2400, "easeTicks": 960, "degrees": 180 }
 ]
 ```
 
 - **A key is its result:** its value is fully in place on its `tick`. Besides `tick` and `easeTicks`, a key holds the track's own value fields (here `degrees`).
-- **`easeTicks`** (default 0) is how long the change into the key takes, ending on its tick. 0 changes on the tick. A track's first key has no ease.
-- **Before the first key**, a track has its first key's value.
+- **`easeTicks`** (default 0) is how long the change into the key takes, ending on its tick. 0 changes on the tick.
+- **Before the first key**, a track has its type's default, and the first key eases in from it. The track above faces front until count 3, turns to the back over 2 counts, and faces back from count 5. A type with no default (a prop's `size`) has its first key's value before it.
 - **Each track type interpolates one of two ways:**
-  - **linear:** numbers change at an even speed over the next key's `easeTicks`. Facing and size are linear.
-  - **step:** the value switches on the next key's tick. During that key's `easeTicks` a reader that can show the change (a fade, a horn coming down) may, using how far through it is; one that can't shows the old value until the tick. Visibility is step, and so will be a value that can't be blended, such as a look.
-- **Where tracks live:** a performer's tracks are top-level fields, one per type (`facing`), each a list of `{ "marcherId", "keys" }`. A prop's tracks are fields on the prop. Readers drop a type they don't know, so adding one never breaks an older reader.
+  - **linear:** numbers change at an even speed (per tick) over the next key's `easeTicks`.
+  - **step:** the value switches on the next key's tick. During that key's `easeTicks` a reader that can show the change (a fade, a horn coming down) may, using how far through it is; one that can't shows the old value until the tick.
+- **Where tracks live:** a performer's tracks are top-level fields, one per type, each a list of `{ "marcherId", "keys" }`. A prop's tracks are fields on the prop. Readers drop a type they don't know, so adding one never breaks an older reader.
+
+| Track | Where | Value | Interpolation | Default |
+| ----- | ----- | ----- | ------------- | ------- |
+| `facing` | performers, props | `degrees` | linear | 0 (front) |
+| `visible` | performers, props | `visible` | step | `true` (shown) |
+| `size` | props (required) | `widthSteps`, `depthSteps` | linear | none |
+
+`schema.json` gives each track's interpolation and default as `x-interpolation` and `x-default`, so a reader in another language can read them instead of this table.
 
 | Rule | |
 | ---- | --- |
 | TR-1 | A track has at least one key. Leave an empty optional track out. |
 | TR-2 | Ticks are whole, 0 or more, and strictly increase. |
-| TR-3 | `easeTicks` is whole, 0 or more, and no longer than the gap to the key before it (0 on the first key). |
+| TR-3 | `easeTicks` is whole, 0 or more, and no longer than the gap to the key before it, or for the first key, than its tick (an ease never starts before the show). |
 | TR-4 | A top-level performer track has at most one entry per marcher. |
 
 A reader skips a track or entry that breaks a rule and reads the rest ([Reading and checking](#reading-and-checking)).
@@ -458,18 +466,22 @@ A reader skips a track or entry that breaks a rule and reads the rest ([Reading 
 import { linearAt, steppedAt, TICKS_PER_BEAT } from '@openmarch/schema';
 
 const tick = beat * TICKS_PER_BEAT;
-linearAt(keys, tick, (k) => k.degrees);       // a linear track's number
-const { key, next, progress } = steppedAt(keys, tick); // a step track: the key in effect, and any change under way
+linearAt(keys, tick, (k) => k.degrees, 0); // a linear track's number, with its default
+const { value, next, progress } = steppedAt(keys, tick, (k) => k.visible, true); // a step track
 ```
 
 #### Adding a cue type later
 
 1. Write its key with `trackKeySchema({ ...its value fields })`. Values that aren't numbers are names or ids as free strings, never a closed list, so a later value never makes a reader refuse the show.
-2. Pick its interpolation: linear for numbers that blend, step for everything else.
+2. Pick its interpolation (linear for numbers that blend, step for everything else) and its default.
 3. For performers, make its list with `performerTracksSchema` and add it to `PERFORMER_TRACKS` (`src/tracks/registry.ts`). The show schema and `schema.json` take their fields from that list. For props, add it as an optional `trackSchema` field on the prop.
-4. Document it here, with what it means before its first key and when it's left out.
+4. Document it here, in the table above.
 
-A value that needs more than a name to draw (a look's colors, an equipment picture) goes in a table the keys point to, added with the cue type.
+Three rules keep older readers right:
+
+- **A new field on a key never changes what the existing fields mean.** A reader that drops it must still get the right answer. So a momentary cue (a toss that comes back) is written as two keys, the change and the return, never as one key with a length.
+- **A writer works values out before writing them.** OpenMarch's "direction of travel" or "toward a point" facings are written as the degrees they come to, sampled as keys. A default that depends on the section (a bass drum facing side 2, a section's equipment) is written as a key at tick 0 for each performer.
+- **A value that needs more than a name to draw** (a look's colors, an equipment picture) goes in a table the keys point to, added with the cue type.
 
 ### Facing
 
@@ -481,7 +493,6 @@ A value that needs more than a name to draw (a look's colors, an equipment pictu
     {
       "marcherId": "1",
       "keys": [
-        { "tick": 0, "degrees": 0 },
         { "tick": 2400, "easeTicks": 960, "degrees": 180 }
       ]
     }
@@ -491,14 +502,11 @@ A value that needs more than a name to draw (a look's colors, an equipment pictu
 
 That performer faces the front, turns to the back over the 2 counts before count 5, and is facing back on count 5.
 
-- **A key is its result:** the facing that is fully in place on `tick`. `easeTicks` is how long the turn into it takes, at an even speed, ending on the tick. 0 (the default) snaps on the tick.
 - **Degrees:** 0 front, 90 side 2 (the audience's right), 180 back, 270 or -90 side 1, anticlockwise seen from above. They are not wrapped: 350 then 370 turns 20 degrees, and 0 then 360 is a full spin. The writer picks which way round by the numbers it writes.
-- **Before the first key** a performer faces as the first key says. A performer with no entry faces the front, so a section that starts facing a side gets a key at tick 0.
+- **Before the first key**, and with no entry, a performer faces the front. A section that starts facing a side gets a key at tick 0.
 - A prop's facing uses the same keys, on the prop (`props.items[].facing`).
 
 `rotation_degrees` on a coordinate is an older, per-page field that OpenMarch doesn't write. A reader that knows `facing` ignores it.
-
-The [track rules](#tracks) TR-1 to TR-4 apply.
 
 ```typescript
 import { facingAt, TICKS_PER_BEAT } from '@openmarch/schema';
@@ -506,6 +514,16 @@ import { facingAt, TICKS_PER_BEAT } from '@openmarch/schema';
 const entry = show.facing?.find((f) => f.marcherId === '1');
 const degrees = entry ? facingAt(entry.keys, beat * TICKS_PER_BEAT) : 0;
 ```
+
+### Visible
+
+`visible` (optional, since schema `0.4.0`) says when each performer is drawn. It is a step [track](#tracks) per performer: shown before the first key and with no entry, then each key's value from its tick on. A hidden performer is not drawn and has no label. A reader that knows `visible` ignores the older per-page `performerAppearance` `visible` for a performer with an entry.
+
+```json
+{ "visible": [{ "marcherId": "3", "keys": [{ "tick": 4320, "visible": false }] }] }
+```
+
+A prop's visibility uses the same keys, on the prop. Reader: `visibleAt(keys, tick)`.
 
 ### Props
 
@@ -520,15 +538,12 @@ Props are kept apart from `performers`, `coordinates` and `exactPaths`, with the
       {
         "id": "1",
         "label": "Tarp",
-        "fillRgba": "rgba(40,90,160,0.6)",
-        "underPerformers": true,
+        "fillRgba": "rgba(40, 90, 160, 0.6)",
         "rings": [{ "points": [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]] }],
         "size": [
           { "tick": 0, "widthSteps": 16, "depthSteps": 8 },
           { "tick": 4320, "easeTicks": 1920, "widthSteps": 16, "depthSteps": 16 }
-        ],
-        "facing": [{ "tick": 0, "degrees": 0 }],
-        "visible": [{ "tick": 0, "visible": true }]
+        ]
       }
     ],
     "coordinates": [{ "propId": "1", "pageId": "1", "xSteps": 0, "ySteps": 20 }],
@@ -539,29 +554,26 @@ Props are kept apart from `performers`, `coordinates` and `exactPaths`, with the
 
 #### The footprint
 
-`rings` is the prop seen from above: one or more rings, each straight lines through points, in order. There are no other shape kinds: a rectangle is four points, a circle is a ring of points around it, and a 3D model is the outline of its shadow, which may take several rings. A prop keeps its rings for the whole show.
+`rings` is the prop seen from above: one or more rings, each straight lines through points, in order. There are no other shape kinds: a rectangle is four points, a circle is a ring of points around it, an arc is its points filled to the chord, and a 3D model is the outline of its shadow, which may take several rings. A prop keeps its rings for the whole show.
 
-Each point is `[x, y]` in the prop's own frame, as a share of its width (x, toward the audience's right) and depth (y, toward the back), from -0.5 to 0.5. `closed` (default true) joins a ring's last point to its first, and a reader may fill it. An open ring is a line, such as a backdrop drawn as an arc: stroke it only. Where closed rings overlap or cross, fill by the even-odd rule, as OpenMarch does, so a ring inside another is a hole.
+Each point is `[x, y]` in the prop's own frame, as a share of its width (x, toward the audience's right) and depth (y, toward the back), from -0.5 to 0.5.
 
-`underPerformers` (default false) says to draw the prop under the performers, as for a tarp they march over.
+**Drawing it**, as OpenMarch does:
+
+- **Fill every ring on its own** in `fillRgba`. There are no holes: a ring inside another is drawn on top of it.
+- **Outline every ring.** `closed` (default true) says whether the outline joins the last point back to the first. An open ring is still filled.
+- **Color:** `fillRgba`, written `rgba(r, g, b, a)` with or without spaces. Left out, or one a reader can't read: `rgba(128,128,128,0.6)`.
+- **Order:** props are drawn under the performers, in the order of `items`.
 
 #### Where a prop is
 
-A prop moves as a marcher does. `props.coordinates` gives its **center** on each page, on the same axes as `coordinates`, and it travels in a straight line between pages. A writer gives every prop a coordinate on every page; a reader leaves a prop out on a page where it has none. `props.exactPaths` is the same format as the show's [`exactPaths`](#exact-paths), with the prop's id as `marcherId`, and gives its real walk where it has one. `createExactPathReader({ pages: show.pages, exactPaths: show.props?.exactPaths })` plays them.
+A prop moves as a marcher does. `props.coordinates` gives its **center** on every page, on the same axes as `coordinates`, and it travels in a straight line between pages. Every prop has a coordinate on every page (PR-3). `props.exactPaths` is the same format as the show's [`exactPaths`](#exact-paths), with the prop's id as `marcherId`, and gives its real walk where it has one. `createExactPathReader({ pages: show.pages, exactPaths: show.props?.exactPaths })` plays them.
 
 #### How a prop changes
 
-Three [tracks](#tracks) on the prop:
+Three [tracks](#tracks) on the prop: `size` (required), `facing` and `visible`. `visible` is the only way a prop is absent: one that comes on part way through has a key that hides it at tick 0.
 
-| Track | A key holds | Interpolation |
-| ----- | ----------- | ------------- |
-| `size` (required) | `widthSteps`, `depthSteps` | linear |
-| `facing` (optional) | `degrees` | linear. The same keys as a performer's [facing](#facing); it turns the whole footprint about its center. Left out: front (0). |
-| `visible` (optional) | `visible` | step. A reader may fade the prop over the key's `easeTicks`. Left out: shown. |
-
-`visible` is the only way a prop is absent: one that comes on part way through starts with a key that hides it.
-
-To draw a prop: scale its rings by the width and depth, turn them by the facing `degrees` anticlockwise seen from above, and move them to the center. With `.om`'s y up the field, the point `(x, y)` goes to `(x cos − y sin, x sin + y cos)`. In a y-down system (OpenMarch on screen, SVG) negate the turn along with y. The rings never change, so a reader can build them once and move them with a matrix.
+To place a prop at a tick: scale its rings by the width and depth, turn them by the facing `degrees` anticlockwise seen from above, and move them to the center. With `.om`'s y up the field, the point `(x, y)` goes to `(x cos − y sin, x sin + y cos)`. In a y-down system (OpenMarch on screen, SVG) negate the turn along with y. The rings never change, so a reader can build them once and move them with a matrix.
 
 #### Rules
 
@@ -571,10 +583,10 @@ A prop that breaks a rule is skipped by a reader, and the rest of the show is re
 | ---- | --- |
 | PR-1 | Prop ids are unique. |
 | PR-2 | A prop has at least one ring. A ring has at least 3 points when closed and 2 when open, each within -0.5 to 0.5 (a rounding error of up to 1e-9 over is allowed). |
-| PR-3 | Every coordinate names a prop in `items`, with at most one per prop per page. |
+| PR-3 | Every prop has exactly one coordinate on every page, and every coordinate names a prop in `items` and a page in `pages`. |
 | PR-4 | Every exact path's `marcherId` names a prop in `items`. The exact path rules apply too. |
 
-`checkProps(props)` returns the problems as `{ rule, message, path }`.
+`checkProps(props)` checks PR-1, PR-2, PR-4 and the part of PR-3 within `props`; `checkShow(show)` checks the rest of PR-3 against the pages. The track rules are checked by validation.
 
 #### Reading a prop
 
@@ -588,7 +600,7 @@ for (const prop of show.props?.items ?? []) {
 }
 ```
 
-[`examples/props.om`](examples/props.om) has a tarp that grows, a round platform that turns and follows an exact path, a backdrop drawn as an open line that is hidden until set 2, and a marimba of two rings.
+[`examples/props.om`](examples/props.om) has a tarp that grows, a round platform that turns and follows an exact path, a backdrop drawn as an arc that is hidden until set 2, and a marimba of two rings; and a performer who is hidden from set 2.
 
 #### Changing the format later
 
@@ -596,18 +608,29 @@ A reader drops keys it doesn't know on a prop or a ring, so a later version can 
 
 #### Writing from OpenMarch
 
-- Every Outline type is written as points, as OpenMarch draws it: a circle as its ring of points, an arc as its points, open or closed as OpenMarch draws it. A ring that comes down to 2 points is written open. A prop drawn as a 3D model is written as its outline from above.
+- Every Outline type is written as points, as OpenMarch draws it: a circle as its ring of points, an arc as its points (closed, filled to its chord), a freehand line open or closed as drawn. A ring that comes down to 2 points is written open.
+- A prop drawn as a 3D model is written as its outline from above, at the size OpenMarch draws it: a built-in model at its real size, an imported one at its single scale. The box is the outline's own extent: divide each point by that width and depth, and write that width and depth as `size`. A model is never stretched, so its `size` changes only when OpenMarch scales it.
 - `easeTicks` is the turning or resizing time itself. OpenMarch stores a transition that counts the cue's own count too, so it is (transition − 1) × 480.
-- A track's first key has no ease. A first change that eases in needs a key before it holding the value it eases from.
-- An ease never starts before the key before it (TR-3). Where OpenMarch cuts a transition short because the cue before is too close, write the shortened time.
-- OpenMarch's own points have y down the screen: negate each y, as for the field.
+- An ease never starts before the key before it (TR-3). Where OpenMarch starts a change before the last one has landed, write the keys so each ease fits, from the in-between value OpenMarch shows.
+- OpenMarch's own points have y down the screen, and a model's z points toward the audience: convert both to `.om`'s y up the field, as for the field.
 - Sizes are steps: meters ÷ 0.0254 ÷ `inchesPerStep`.
+- Check the file with `validateOpenMarchData` before it leaves OpenMarch, and tell the director about anything it refuses.
 
 #### Not in this version
 
 Height, artwork on a prop (a tarp's printed image) and 3D models. A reader draws the footprint in `fillRgba`.
 
-**Cropping is planned, not in this version.** OpenMarch will let a tarp crop instead of stretch when its size changes: the tarp stays put on the floor and the part shown grows or shrinks from an edge, as it unrolls or folds. It will come as an optional `crop` track on the prop, added together with that feature in OpenMarch, so its meaning matches what OpenMarch does. Don't use the name `crop` for anything else. Until then a size change stretches the footprint, and a reader that doesn't know `crop` will draw the whole tarp.
+**Cropping is planned, not in this version.** OpenMarch will let a tarp crop instead of stretch when its size changes: the tarp stays put on the floor and the part shown grows or shrinks from an edge, as it unrolls or folds. Until then, a cropping tarp is written as the part shown: its `size` and center are that part's, so every reader draws an unroll in the right place (a tarp that isn't a rectangle is stretched to it). Cropping will come as an optional `crop` track on the prop, added with that feature in OpenMarch, for readers that draw the tarp's artwork. Don't use the name `crop` for anything else.
+
+### Drawing a show
+
+What a reader draws at a moment (`tick`, 480 per beat from the start of the show; playback turns time into ticks through `tempoSections`):
+
+1. **The field**, from `metadata.performanceArea`.
+2. **Each prop** whose `visible` is true at the tick, under the performers, in the order of `items`: its center from `props.coordinates` (a straight line between the sets around the tick, or its exact path where `createExactPathReader` gives one), its size and facing from `propStateAt`, then its rings filled and outlined as in [The footprint](#the-footprint).
+3. **Each performer** whose `visible` is true at the tick: its spot from `coordinates` (a straight line between sets, or its exact path), its facing from `facingAt`, and its look from `performerAppearance`.
+
+Everything above is the format's to say. What a reader chooses: how a performer's dot and facing look, line widths, labels and colors other than `fillRgba`, whether it shows a step track's change while it eases, and what it tells the user about parts it skipped. A reader should tell the user when it skips a part (`skipped` gives each prop's id and label), so a missing prop doesn't go unexplained.
 
 ### Performance Area
 
@@ -717,7 +740,7 @@ if (!result.success) {
 
 A reader and a writer treat a broken file differently.
 
-- **Readers skip what's broken in the parts added in `0.4.0`.** A prop, a prop's `facing` or `visible` track, a prop's coordinate or exact paths, or a performer's entry in a track (`facing`) that breaks a rule is skipped, and the rest of the show is read. A skipped track means its default (front, shown); a skipped prop's coordinates go with it; a prop whose exact paths are skipped walks straight between sets; of two entries with one id, the first is kept. Anything else that breaks a rule (performers, pages, coordinates, the top-level `exactPaths`) still refuses the whole show, as before `0.4.0`.
+- **Readers skip what's broken in the parts added in `0.4.0`.** A prop, a prop's `facing` or `visible` track or color, a prop's coordinate or exact path, or a performer's entry in a track (`facing`, `visible`) that breaks a rule is skipped, and the rest of the show is read. A skipped track means its default (front, shown), and a skipped color the default gray. A prop that loses a page's coordinate is skipped, and a skipped prop's coordinates and paths go with it. A prop whose exact path is skipped walks straight between those sets; of two paths that overlap in time, the later is skipped. Of two entries with one id, the first is kept. Anything else that breaks a rule (performers, pages, coordinates, the top-level `exactPaths`) still refuses the whole show, as before `0.4.0`.
 - **Writers check strictly.** `validateOpenMarchData` and `safeValidateOpenMarchData` refuse anything that breaks a rule, so a writer catches its own mistake before the file leaves it.
 
 ```typescript
@@ -727,7 +750,7 @@ import { readOpenMarchShow, safeValidateOpenMarchData } from '@openmarch/schema'
 const result = readOpenMarchShow(JSON.parse(text));
 if (result.success) {
   result.data;    // the show, without the broken parts
-  result.skipped; // [{ path: ['props', 'items', 3], message: 'PR-2: point [0.502, 0.1] is outside -0.5 to 0.5' }]
+  result.skipped; // [{ path: ['props', 'items', 3], id: '4', label: 'Marimba 1', message: 'PR-2: point [0.502, 0.1] is outside -0.5 to 0.5' }]
 }
 
 // A writer: before saving or uploading
@@ -735,6 +758,8 @@ const check = safeValidateOpenMarchData(show);
 ```
 
 `parseOpenMarchSchema`, `safeParseOpenMarchSchema` and `fromOpenMarchSchemaFile` read as a reader, skipping the same parts without listing them.
+
+**In another language**, with `schema.json`: a prop, a prop coordinate and each performer track entry are named in `$defs` (`Prop`, `PropCoordinate`, `FacingEntry`, `VisibleEntry`). Check each one against its definition and drop those that fail, then check the rest of the show against the whole schema. The rules JSON Schema can't express (ticks that increase, eases that fit, unique ids, references, every page) are the reader's to check, as `readOpenMarchShow` does.
 
 ### Validating Show Data
 
