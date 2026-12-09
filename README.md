@@ -603,7 +603,9 @@ A reader drops keys it doesn't know on a prop or a ring, so a later version can 
 
 #### Not in this version
 
-Height, artwork on a prop (a tarp's printed image, and rolling it out from one edge) and 3D models. A reader draws the footprint in `fillRgba`.
+Height, artwork on a prop (a tarp's printed image) and 3D models. A reader draws the footprint in `fillRgba`.
+
+**Cropping is planned, not in this version.** OpenMarch will let a tarp crop instead of stretch when its size changes: the tarp stays put on the floor and the part shown grows or shrinks from an edge, as it unrolls or folds. It will come as an optional `crop` track on the prop, added together with that feature in OpenMarch, so its meaning matches what OpenMarch does. Don't use the name `crop` for anything else. Until then a size change stretches the footprint, and a reader that doesn't know `crop` will draw the whole tarp.
 
 ### Performance Area
 
