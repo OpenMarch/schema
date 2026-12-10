@@ -11,10 +11,15 @@
 // writer's mistake is still caught before the file leaves it.
 
 import type { z } from "zod";
-import { ExactPathEntrySchema, ExactPathListSchema } from "./exact-path/schema";
+import {
+	checkExactPathPlacement,
+	type ExactPathEntry,
+	ExactPathEntrySchema,
+} from "./exact-path/schema";
 import { checkProp } from "./props/props";
 import { PropCoordinateSchema, PropSchema } from "./props/schema";
 import { PropColorSchema } from "./rgba";
+import { OpenMarchSchema } from "./schema";
 import { safeParseShow } from "./show-checks";
 import { PERFORMER_TRACKS } from "./tracks/registry";
 import type { OpenMarchShowData } from "./types";
@@ -25,15 +30,42 @@ export interface SkippedPart {
 	path: (string | number)[];
 	/** Why, with the rule's id where there is one */
 	message: string;
-	/** The prop's id, or the performer's for a performer track entry */
+	/**
+	 * Whose part it was, where the part names one as a string: the prop's id
+	 * for a part under `props` (a prop, its track or color, coordinate or exact
+	 * path), otherwise the performer's `marcherId` (an exact path or a track
+	 * entry). Left out for a part that names no one, such as a list that isn't
+	 * a list or an entry that isn't an object.
+	 */
 	id?: string;
-	/** The prop's label, so a reader can tell the user which prop is missing */
+	/**
+	 * The prop's label, where the file gives one: for a skipped prop, its
+	 * track or color, and for a coordinate or exact path of a prop the reader
+	 * kept. So a reader can tell the user which prop is missing or changed.
+	 */
 	label?: string;
 }
 
+/**
+ * What `readOpenMarchShow` read. `fileSchemaVersion` is the `omSchemaVersion`
+ * the file itself carried, or `undefined` when it had none (or not a string);
+ * `data.omSchemaVersion` is filled with the schema's default (`SCHEMA_VERSION`)
+ * in that case, so use `fileSchemaVersion` for anything that depends on how old
+ * the file is, such as how straight lines are timed (`showStateAt`).
+ */
 export type ReadResult =
-	| { success: true; data: OpenMarchShowData; skipped: SkippedPart[] }
-	| { success: false; error: z.ZodError; skipped: SkippedPart[] };
+	| {
+			success: true;
+			data: OpenMarchShowData;
+			skipped: SkippedPart[];
+			fileSchemaVersion: string | undefined;
+	  }
+	| {
+			success: false;
+			error: z.ZodError;
+			skipped: SkippedPart[];
+			fileSchemaVersion: string | undefined;
+	  };
 
 type Json = Record<string, unknown>;
 const isObject = (v: unknown): v is Json =>
@@ -54,6 +86,44 @@ const nameOf = (raw: Json) => ({
 	...(typeof raw.id === "string" && { id: raw.id }),
 	...(typeof raw.label === "string" && { label: raw.label }),
 });
+
+/** A string field of raw data as `{ id }`, or nothing */
+const idFrom = (raw: unknown, field: string) =>
+	isObject(raw) && typeof raw[field] === "string"
+		? { id: raw[field] as string }
+		: {};
+
+/**
+ * The `omSchemaVersion` a file carried, from the raw JSON: the string it
+ * holds, or `undefined` when the file has none. Parsing fills a missing
+ * version with the schema's default (`SCHEMA_VERSION`), so read the file's own
+ * version from the raw JSON, or from `readOpenMarchShow`'s `fileSchemaVersion`.
+ */
+export function fileSchemaVersionOf(input: unknown): string | undefined {
+	return isObject(input) && typeof input.omSchemaVersion === "string"
+		? input.omSchemaVersion
+		: undefined;
+}
+
+/**
+ * One exact path entry, parsed once as a reader reads it: its own rules
+ * (EP-1 to EP-6), then where it is placed (EP-P1, EP-P2). EP-P3 needs the
+ * other entries and is checked by the caller.
+ */
+function readExactPathEntry(
+	raw: unknown,
+): { entry: ExactPathEntry } | { message: string } {
+	const parsed = ExactPathEntrySchema.safeParse(raw);
+	if (!parsed.success) return { message: why(parsed.error) };
+	const problems = checkExactPathPlacement(parsed.data);
+	if (problems.length)
+		return {
+			message: problems
+				.map((p) => `${p.path.join(".")}: ${p.rule}: ${p.message}`)
+				.join("; "),
+		};
+	return { entry: parsed.data };
+}
 
 function skipBrokenProps(
 	props: unknown,
@@ -123,15 +193,23 @@ function skipBrokenProps(
 		const at = ["props", "coordinates", i];
 		const coordinate = PropCoordinateSchema.safeParse(raw);
 		if (!coordinate.success) {
-			skipped.push({ path: at, message: why(coordinate.error) });
+			const id = idFrom(raw, "propId");
+			const prop = id.id === undefined ? undefined : kept.get(id.id);
+			skipped.push({
+				path: at,
+				message: why(coordinate.error),
+				...(prop ? nameOf(prop.item) : id),
+			});
 			return false;
 		}
 		const { propId, pageId } = coordinate.data;
-		if (!kept.has(propId)) {
+		const prop = kept.get(propId);
+		if (!prop) {
 			if (!dropped.has(propId))
 				skipped.push({
 					path: at,
 					message: `PR-3: coordinate names prop ${propId}, which isn't in items`,
+					id: propId,
 				});
 			return false;
 		}
@@ -139,7 +217,7 @@ function skipBrokenProps(
 			skipped.push({
 				path: at,
 				message: `PR-3: coordinate names page ${pageId}, which isn't in pages`,
-				id: propId,
+				...nameOf(prop.item),
 			});
 			return false;
 		}
@@ -148,7 +226,7 @@ function skipBrokenProps(
 			skipped.push({
 				path: at,
 				message: `PR-3: prop ${propId} has more than one coordinate on page ${pageId}; the first is kept`,
-				id: propId,
+				...nameOf(prop.item),
 			});
 			return false;
 		}
@@ -197,7 +275,7 @@ function skipBrokenProps(
  */
 function skipBrokenPropPaths(
 	paths: unknown,
-	kept: ReadonlyMap<string, unknown>,
+	kept: ReadonlyMap<string, { item: Json }>,
 	dropped: ReadonlySet<string>,
 	skipped: SkippedPart[],
 ): unknown[] | undefined {
@@ -208,24 +286,32 @@ function skipBrokenPropPaths(
 		});
 		return undefined;
 	}
+	/** The prop's id, and its label when the reader kept it */
+	const whose = (id: string) => {
+		const prop = kept.get(id);
+		return prop ? { id, ...nameOf(prop.item) } : { id };
+	};
 	type Ok = { index: number; marcherId: string; start: number; end: number };
 	const ok: Ok[] = [];
 	paths.forEach((raw, i) => {
 		const at = ["props", "exactPaths", i];
-		const entry = ExactPathEntrySchema.safeParse(raw);
-		// EP-P1 and EP-P2 are list rules; check the entry as a list of one
-		const alone = entry.success ? ExactPathListSchema.safeParse([raw]) : entry;
-		if (!alone.success) {
-			skipped.push({ path: at, message: why(alone.error) });
+		const read = readExactPathEntry(raw);
+		if ("message" in read) {
+			const id = idFrom(raw, "marcherId").id;
+			skipped.push({
+				path: at,
+				message: read.message,
+				...(id !== undefined && whose(id)),
+			});
 			return;
 		}
-		if (!entry.success) return;
-		const { marcherId, startTick, endTick } = entry.data;
+		const { marcherId, startTick, endTick } = read.entry;
 		if (!kept.has(marcherId)) {
 			if (!dropped.has(marcherId))
 				skipped.push({
 					path: at,
 					message: `PR-4: exact path names prop ${marcherId}, which isn't in items`,
+					id: marcherId,
 				});
 			return;
 		}
@@ -242,7 +328,7 @@ function skipBrokenPropPaths(
 			skipped.push({
 				path: ["props", "exactPaths", path.index],
 				message: `EP-P3: prop ${path.marcherId}'s exact path overlaps the one before it in time`,
-				id: path.marcherId,
+				...whose(path.marcherId),
 			});
 			continue;
 		}
@@ -262,7 +348,7 @@ function skipBrokenPropPaths(
 function skipBrokenPerformerPaths(
 	paths: unknown,
 	skipped: SkippedPart[],
-): unknown[] | undefined {
+): { raw: unknown[]; parsed: ExactPathEntry[] } | undefined {
 	if (!Array.isArray(paths)) {
 		skipped.push({
 			path: ["exactPaths"],
@@ -270,28 +356,24 @@ function skipBrokenPerformerPaths(
 		});
 		return undefined;
 	}
-	const marcherOf = (raw: unknown) =>
-		isObject(raw) && typeof raw.marcherId === "string"
-			? raw.marcherId
-			: undefined;
 	/** Performers with a path that breaks a rule */
 	const broken = new Set<string>();
 	/** Why each entry is skipped, by index, for those that broke a rule themselves */
 	const reasons = new Map<number, string>();
+	/** Each entry that kept its own rules, parsed (once), by index */
+	const read: (ExactPathEntry | undefined)[] = [];
 	type Ok = { index: number; marcherId: string; start: number; end: number };
 	const ok: Ok[] = [];
 	paths.forEach((raw, i) => {
-		const entry = ExactPathEntrySchema.safeParse(raw);
-		// EP-P1 and EP-P2 are list rules; check the entry as a list of one
-		const alone = entry.success ? ExactPathListSchema.safeParse([raw]) : entry;
-		if (!alone.success) {
-			reasons.set(i, why(alone.error));
-			const id = marcherOf(raw);
+		const entry = readExactPathEntry(raw);
+		if ("message" in entry) {
+			reasons.set(i, entry.message);
+			const id = idFrom(raw, "marcherId").id;
 			if (id !== undefined) broken.add(id);
 			return;
 		}
-		if (!entry.success) return;
-		const { marcherId, startTick, endTick } = entry.data;
+		read[i] = entry.entry;
+		const { marcherId, startTick, endTick } = entry.entry;
 		ok.push({ index: i, marcherId, start: startTick, end: endTick });
 	});
 	// EP-P3: one performer's paths in start order, each against the furthest end so far
@@ -309,11 +391,17 @@ function skipBrokenPerformerPaths(
 		}
 		if (path.end > end) furthest.set(path.marcherId, path.end);
 	}
-	return paths.filter((raw, i) => {
-		const id = marcherOf(raw);
+	const raw: unknown[] = [];
+	const parsed: ExactPathEntry[] = [];
+	paths.forEach((entry, i) => {
+		const { id } = idFrom(entry, "marcherId");
 		const reason = reasons.get(i);
-		if (reason === undefined && (id === undefined || !broken.has(id)))
-			return true;
+		const done = read[i];
+		if (reason === undefined && done && (id === undefined || !broken.has(id))) {
+			raw.push(entry);
+			parsed.push(done);
+			return;
+		}
 		skipped.push({
 			path: ["exactPaths", i],
 			message:
@@ -321,8 +409,8 @@ function skipBrokenPerformerPaths(
 				`skipped with marcher ${id}'s exact path that breaks a rule: they walk straight lines`,
 			...(id !== undefined && { id }),
 		});
-		return false;
 	});
+	return { raw, parsed };
 }
 
 function skipBrokenPerformerTrack(
@@ -360,18 +448,19 @@ function skipBrokenPerformerTrack(
 }
 
 /**
- * Drops the optional parts of a show that break a rule (a prop, a prop's
- * track, a prop's coordinate or exact paths, a performer's track entry, a
- * performer's exact paths), and lists them. Everything else is left for
- * validation.
+ * `skipBrokenParts`, plus the kept top-level exact paths already parsed, so
+ * reading the show doesn't parse them again (`exactPaths` is the parsed list
+ * when the file has a list; `data.exactPaths` is still the raw one).
  */
-export function skipBrokenParts(input: unknown): {
+function skipBroken(input: unknown): {
 	data: unknown;
 	skipped: SkippedPart[];
+	exactPaths?: ExactPathEntry[];
 } {
 	const skipped: SkippedPart[] = [];
 	if (!isObject(input)) return { data: input, skipped };
 	const data: Json = { ...input };
+	let exactPaths: ExactPathEntry[] | undefined;
 	if ("props" in data) {
 		const pageIds = Array.isArray(data.pages)
 			? new Set(
@@ -387,7 +476,10 @@ export function skipBrokenParts(input: unknown): {
 	if ("exactPaths" in data) {
 		const paths = skipBrokenPerformerPaths(data.exactPaths, skipped);
 		if (paths === undefined) delete data.exactPaths;
-		else data.exactPaths = paths;
+		else {
+			data.exactPaths = paths.raw;
+			exactPaths = paths.parsed;
+		}
 	}
 	for (const name of Object.keys(PERFORMER_TRACKS)) {
 		if (!(name in data)) continue;
@@ -395,19 +487,61 @@ export function skipBrokenParts(input: unknown): {
 		if (list === undefined) delete data[name];
 		else data[name] = list;
 	}
+	return { data, skipped, ...(exactPaths && { exactPaths }) };
+}
+
+/**
+ * Drops the optional parts of a show that break a rule (a prop, a prop's
+ * track, a prop's coordinate or exact paths, a performer's track entry, a
+ * performer's exact paths), and lists them. Everything else is left for
+ * validation.
+ */
+export function skipBrokenParts(input: unknown): {
+	data: unknown;
+	skipped: SkippedPart[];
+} {
+	const { data, skipped } = skipBroken(input);
 	return { data, skipped };
+}
+
+/**
+ * Reads a show leniently (`readOpenMarchShow` without `fileSchemaVersion`).
+ * Each top-level exact path is parsed once: the kept ones, already checked
+ * entry by entry and against each other (EP-P3), are put back after the rest
+ * of the show is parsed, in the place `OpenMarchSchema` gives them.
+ */
+export function readShow(
+	input: unknown,
+):
+	| { success: true; data: OpenMarchShowData; skipped: SkippedPart[] }
+	| { success: false; error: z.ZodError; skipped: SkippedPart[] } {
+	const { data, skipped, exactPaths } = skipBroken(input);
+	if (!exactPaths || !isObject(data)) {
+		const result = safeParseShow(data);
+		return result.success
+			? { success: true, data: result.data, skipped }
+			: { success: false, error: result.error, skipped };
+	}
+	const { exactPaths: _, ...rest } = data;
+	const result = safeParseShow(rest);
+	if (!result.success) return { success: false, error: result.error, skipped };
+	const parsed = result.data as Json;
+	const show: Json = {};
+	for (const key of Object.keys(OpenMarchSchema.shape)) {
+		if (key === "exactPaths") show[key] = exactPaths;
+		else if (key in parsed) show[key] = parsed[key];
+	}
+	return { success: true, data: show as OpenMarchShowData, skipped };
 }
 
 /**
  * Reads a show as a reader should: a prop, track, performer track entry or
  * performer's exact paths that break a rule are skipped and listed in
  * `skipped`, and the rest of the show is read. Anything else that breaks a
- * rule fails the read, as before.
+ * rule fails the read, as before. `fileSchemaVersion` is the version the file
+ * carried (`undefined` when it had none), which `data.omSchemaVersion` fills
+ * with the schema's default: pass it to `showStateAt`.
  */
 export function readOpenMarchShow(input: unknown): ReadResult {
-	const { data, skipped } = skipBrokenParts(input);
-	const result = safeParseShow(data);
-	return result.success
-		? { success: true, data: result.data, skipped }
-		: { success: false, error: result.error, skipped };
+	return { ...readShow(input), fileSchemaVersion: fileSchemaVersionOf(input) };
 }

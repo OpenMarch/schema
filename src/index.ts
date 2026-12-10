@@ -15,6 +15,7 @@ export * from "./lib";
 export * from "./playback";
 export * from "./props";
 export {
+	fileSchemaVersionOf,
 	type ReadResult,
 	readOpenMarchShow,
 	type SkippedPart,

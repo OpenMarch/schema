@@ -119,11 +119,51 @@ export const ExactPathEntrySchema = z.object({
 	path: ExactPathSchema,
 });
 
+/** A rule an exact path entry breaks where it is placed (EP-P1 or EP-P2) */
+export interface ExactPathPlacementProblem {
+	rule: "EP-P1" | "EP-P2";
+	message: string;
+	/** Within the entry, such as `["startTick"]` */
+	path: string[];
+}
+
+/**
+ * The placement rules one entry keeps on its own: EP-P1 (`startTick` is a
+ * whole number, 0 or more) and EP-P2 (`endTick` is `startTick` plus the last
+ * key's tick). Takes an entry that already fits `ExactPathEntrySchema`. The
+ * list's refinement and the lenient reader both use it, so the messages match.
+ */
+export function checkExactPathPlacement(entry: {
+	startTick: number;
+	endTick: number;
+	path: { keys: readonly { tick: number }[] };
+}): ExactPathPlacementProblem[] {
+	const problems: ExactPathPlacementProblem[] = [];
+	if (!Number.isInteger(entry.startTick) || entry.startTick < 0)
+		problems.push({
+			rule: "EP-P1",
+			message: `startTick ${entry.startTick} is not a whole number of ticks, 0 or more`,
+			path: ["startTick"],
+		});
+	const lastKey = entry.path.keys[entry.path.keys.length - 1];
+	if (
+		lastKey &&
+		entry.path.keys.length >= 2 &&
+		entry.endTick !== entry.startTick + lastKey.tick
+	)
+		problems.push({
+			rule: "EP-P2",
+			message: `endTick ${entry.endTick} is not startTick ${entry.startTick} plus the path's length of ${lastKey.tick} ticks`,
+			path: ["endTick"],
+		});
+	return problems;
+}
+
 /**
  * A show's exact paths. Besides each path's own rules, checks that each one is
- * placed sensibly: EP-P1 (`startTick` is a whole number, 0 or more), EP-P2
- * (`endTick` is `startTick` plus the last key's tick) and EP-P3 (one marcher's
- * exact paths don't overlap in time; one may start on the tick another ends).
+ * placed sensibly: EP-P1 and EP-P2 (`checkExactPathPlacement`) and EP-P3 (one
+ * marcher's exact paths don't overlap in time; one may start on the tick
+ * another ends).
  */
 export const ExactPathListSchema = z
 	.array(ExactPathEntrySchema)
@@ -145,23 +185,8 @@ export const ExactPathListSchema = z
 			});
 		const byMarcher = new Map<string, number[]>();
 		entries.forEach((entry, i) => {
-			if (!Number.isInteger(entry.startTick) || entry.startTick < 0)
-				add(
-					"EP-P1",
-					`startTick ${entry.startTick} is not a whole number of ticks, 0 or more`,
-					[i, "startTick"],
-				);
-			const lastKey = entry.path.keys[entry.path.keys.length - 1];
-			if (
-				lastKey &&
-				entry.path.keys.length >= 2 &&
-				entry.endTick !== entry.startTick + lastKey.tick
-			)
-				add(
-					"EP-P2",
-					`endTick ${entry.endTick} is not startTick ${entry.startTick} plus the path's length of ${lastKey.tick} ticks`,
-					[i, "endTick"],
-				);
+			for (const problem of checkExactPathPlacement(entry))
+				add(problem.rule, problem.message, [i, ...problem.path]);
 			const list = byMarcher.get(entry.marcherId);
 			if (list) list.push(i);
 			else byMarcher.set(entry.marcherId, [i]);

@@ -5,7 +5,7 @@
  * check strictly.
  */
 import { describe, expect, it } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import {
 	fromOpenMarchSchemaFile,
 	OpenMarchSchema,
@@ -13,6 +13,7 @@ import {
 	readOpenMarchShow,
 	safeParseOpenMarchSchema,
 	safeValidateOpenMarchData,
+	skipBrokenParts,
 	toOpenMarchFile,
 } from "./index";
 
@@ -40,6 +41,17 @@ describe("a show with nothing broken", () => {
 		const result = read(example);
 		expect(result.skipped).toEqual([]);
 		expect(result.data).toEqual(OpenMarchSchema.parse(example));
+		expect(result.fileSchemaVersion).toBe("0.4.0");
+	});
+
+	it("every example reads exactly as parsing the whole show (exact paths parsed once)", () => {
+		const dir = new URL("../examples/", import.meta.url);
+		for (const name of readdirSync(dir).filter((f) => f.endsWith(".om"))) {
+			const raw = JSON.parse(readFileSync(new URL(name, dir), "utf8"));
+			const whole = OpenMarchSchema.parse(skipBrokenParts(raw).data);
+			// same values and the same key order, as JSON
+			expect(JSON.stringify(read(raw).data), name).toBe(JSON.stringify(whole));
+		}
 	});
 });
 
@@ -226,6 +238,21 @@ describe("skipping other prop parts", () => {
 		expect(result.data.props?.exactPaths).toEqual([]);
 		expect(labels(result.data)).toContain("P1");
 		expect(result.skipped[0]?.message).toContain("EP-P2");
+		// it names the prop, so a reader can say whose path is gone
+		expect(result.skipped[0]).toMatchObject({ id: "2", label: "P1" });
+	});
+
+	it("a broken coordinate names its prop", () => {
+		const result = read(
+			changed((s) => {
+				s.props.coordinates[0].xSteps = "far";
+			}),
+		);
+		const propId = example.props.coordinates[0].propId;
+		expect(result.skipped[0]).toMatchObject({
+			path: ["props", "coordinates", 0],
+			id: propId,
+		});
 	});
 });
 
@@ -279,6 +306,19 @@ describe("a prop's exact paths", () => {
 			}),
 		);
 		expect(result.skipped[0]?.message).toContain("PR-4");
+		expect(result.skipped[0]?.id).toBe("99");
+		expect(result.skipped[0]?.label).toBeUndefined();
+	});
+
+	it("a skipped path names its prop and label", () => {
+		const result = read(
+			twoPaths((paths) => {
+				const second = paths[1] as { startTick: number; endTick: number };
+				second.startTick = 6000;
+				second.endTick = 9840;
+			}),
+		);
+		expect(result.skipped[0]).toMatchObject({ id: "2", label: "P1" });
 	});
 });
 

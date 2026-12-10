@@ -1,6 +1,5 @@
-import { skipBrokenParts } from "../read";
+import { readShow } from "../read";
 import { OpenMarchTempoDataSchema as OpenMarchTempoDataSchemaZod } from "../schema";
-import { parseShow } from "../show-checks";
 import type { OpenMarchShowData, OpenMarchTempoData, Page } from "../types";
 
 /** Gzip magic bytes (1f 8b) at the start of a file indicate gzip compression. */
@@ -96,7 +95,9 @@ export const fromOpenMarchSchemaFile = async (
 	}
 	const parsed = JSON.parse(json) as unknown;
 	// a reader: broken props and tracks are skipped (see readOpenMarchShow)
-	return parseShow(skipBrokenParts(parsed).data);
+	const result = readShow(parsed);
+	if (!result.success) throw result.error;
+	return result.data;
 };
 
 /**

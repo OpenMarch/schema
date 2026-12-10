@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { skipBrokenParts } from "./read";
+import { readShow } from "./read";
 import { OpenMarchTempoDataSchema } from "./schema";
 import { parseShow, safeParseShow } from "./show-checks";
 import type { OpenMarchShowData, OpenMarchTempoData } from "./types";
@@ -19,8 +19,9 @@ export type ValidationResult<T> =
  * @throws {z.ZodError} If the data doesn't match the schema
  */
 export function parseOpenMarchSchema(jsonString: string): OpenMarchShowData {
-	const data = JSON.parse(jsonString);
-	return parseShow(skipBrokenParts(data).data);
+	const result = readShow(JSON.parse(jsonString));
+	if (!result.success) throw result.error;
+	return result.data;
 }
 
 /**
@@ -35,7 +36,7 @@ export function safeParseOpenMarchSchema(
 ): ValidationResult<OpenMarchShowData> {
 	try {
 		const data = JSON.parse(jsonString);
-		const result = safeParseShow(skipBrokenParts(data).data);
+		const result = readShow(data);
 		if (result.success) {
 			return { success: true, data: result.data };
 		}
