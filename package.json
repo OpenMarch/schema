@@ -51,7 +51,9 @@
 		"@types/bun": "latest",
 		"ajv": "8.17.1",
 		"cspell": "^9.4.0",
-		"lefthook": "^2.0.13"
+		"lefthook": "^2.0.13",
+		"schema-042": "npm:@openmarch/schema@0.4.2",
+		"schema-050": "npm:@openmarch/schema@0.5.0"
 	},
 	"peerDependencies": {
 		"typescript": "^5"
