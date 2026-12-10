@@ -62,6 +62,8 @@ This is the core of the tempo data that everything else is based on.
 
 > **NOTE** - There is/should _always_ be a tempo section with a tempo of `0` and 1 beat at the start.
 > This is because the first page always has no duration.
+>
+> OpenMarch doesn't write this tempo-0 section: its `.om` export starts with the first counted beat. Phones (OTM) up to at least 0.1.6 can't step through counts in a file that has one, because every count after it lands at an infinite time. Readers here accept both, and `showStateAt` gives the same result either way.
 
 This is a simple example of tempo groups:
 
