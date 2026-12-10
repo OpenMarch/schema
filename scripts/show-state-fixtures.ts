@@ -25,8 +25,9 @@ export interface ShowStateFixture {
 	/** The show, from the package root */
 	source: string;
 	/**
-	 * How the show's straight lines are timed, from its `omSchemaVersion`
-	 * (`straightLinesInTicks`): `"ticks"` from 0.4.0, `"time"` before
+	 * How the show's straight lines are timed, from the `omSchemaVersion` the
+	 * file carried (`straightLinesInTicks`): `"ticks"` from 0.4.0, `"time"`
+	 * before or with none
 	 */
 	straightLines: "ticks" | "time";
 	/** Each moment's tick and why it was picked, in tick order */
@@ -48,13 +49,20 @@ export function exampleShows(): string[] {
  */
 export const jsonCopyName = (example: string) => `${example}.json`;
 
-/** An example show, read as a reader reads it */
-export function readExample(name: string): OpenMarchShowData {
+/** An example show, read as a reader reads it, with the version it carried */
+export function readExampleFile(name: string): {
+	show: OpenMarchShowData;
+	fileSchemaVersion: string | undefined;
+} {
 	const raw = JSON.parse(readFileSync(new URL(name, EXAMPLES_DIR), "utf8"));
 	const result = readOpenMarchShow(raw);
 	if (!result.success) throw result.error;
-	return result.data;
+	return { show: result.data, fileSchemaVersion: result.fileSchemaVersion };
 }
+
+/** An example show, read as a reader reads it */
+export const readExample = (name: string): OpenMarchShowData =>
+	readExampleFile(name).show;
 
 type Keys = readonly { tick: number; easeTicks: number }[] | undefined;
 
@@ -141,14 +149,12 @@ export function tellingMoments(
 
 /** An example's fixture, worked out now */
 export function buildFixture(name: string): ShowStateFixture {
-	const show = readExample(name);
-	const reader = createShowStateReader(show);
+	const { show, fileSchemaVersion } = readExampleFile(name);
+	const reader = createShowStateReader(show, { fileSchemaVersion });
 	const moments = tellingMoments(show);
 	return {
 		source: `examples/${name}`,
-		straightLines: straightLinesInTicks(show.omSchemaVersion)
-			? "ticks"
-			: "time",
+		straightLines: straightLinesInTicks(fileSchemaVersion) ? "ticks" : "time",
 		moments,
 		states: moments.map(({ tick }) => reader.stateAt(tick)),
 	};

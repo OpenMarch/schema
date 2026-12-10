@@ -23,6 +23,7 @@ export {
 export {
 	createShowStateReader,
 	type ShowState,
+	type ShowStateOptions,
 	type ShowStatePerformer,
 	type ShowStateProp,
 	type ShowStateReader,

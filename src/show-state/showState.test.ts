@@ -8,12 +8,13 @@ import {
 	fixtureName,
 	jsonCopyName,
 	readExample,
+	readExampleFile,
 	type ShowStateFixture,
 	tellingMoments,
 } from "../../scripts/show-state-fixtures";
 import { facingAt } from "../facing/facing";
 import { DEFAULT_PROP_FILL, propStateAt } from "../props/props";
-import { readOpenMarchShow } from "../read";
+import { fileSchemaVersionOf, readOpenMarchShow } from "../read";
 import { SCHEMA_VERSION } from "../schema";
 import { linearAt, steppedAt } from "../tracks/tracks";
 import type { OpenMarchShowData } from "../types";
@@ -96,17 +97,17 @@ describe("the fixtures", () => {
 	for (const example of exampleShows())
 		test(`showStateAt matches fixtures/show-state/${fixtureName(example)}`, () => {
 			const fixture = readFixture(example);
-			const show = readExample(example);
+			const { show, fileSchemaVersion } = readExampleFile(example);
 			expect(fixture.source).toBe(`examples/${example}`);
 			expect(fixture.straightLines).toBe(
-				straightLinesInTicks(show.omSchemaVersion) ? "ticks" : "time",
+				straightLinesInTicks(fileSchemaVersion) ? "ticks" : "time",
 			);
 			// the fixture covers today's telling moments
 			expect(fixture.moments).toEqual(tellingMoments(show));
 			expect(fixture.states).toHaveLength(fixture.moments.length);
 			fixture.moments.forEach(({ tick }, i) => {
 				expectClose(
-					showStateAt(show, tick),
+					showStateAt(show, tick, { fileSchemaVersion }),
 					fixture.states[i],
 					`${example}@${tick}`,
 				);
@@ -200,6 +201,43 @@ describe("showStateAt, checked by hand", () => {
 			performer(showStateAt({ ...newer, omSchemaVersion: "0.3.0" }, 6240), 1)
 				.ySteps,
 		).toBeCloseTo(20 + 16 / 3, 12);
+	});
+
+	test("a file with no omSchemaVersion walks as an older one, though the reader fills in the current version", () => {
+		const raw = JSON.parse(
+			readFileSync(new URL("no-version.om", EXAMPLES_DIR), "utf8"),
+		);
+		expect("omSchemaVersion" in raw).toBe(false);
+		expect(fileSchemaVersionOf(raw)).toBeUndefined();
+		const read = readOpenMarchShow(raw);
+		if (!read.success) throw read.error;
+		// the parsed show says the schema's default...
+		expect(read.data.omSchemaVersion).toBe(SCHEMA_VERSION);
+		// ...while the read result keeps what the file carried
+		expect(read.fileSchemaVersion).toBeUndefined();
+		// with the read result, playback time (a third of the way, as phones drew it)
+		expect(performer(showStateAt(read.data, 6240, read), 1).ySteps).toBeCloseTo(
+			20 + 16 / 3,
+			12,
+		);
+		expect(
+			performer(createShowStateReader(read.data, read).stateAt(6240), 1).ySteps,
+		).toBeCloseTo(20 + 16 / 3, 12);
+		// without it, only the parsed default is left: ticks (the trap the option avoids)
+		expect(performer(showStateAt(read.data, 6240), 1).ySteps).toBe(28);
+		// the option wins over the parsed version either way
+		expect(
+			performer(showStateAt(read.data, 6240, { fileSchemaVersion: "0.4.0" }), 1)
+				.ySteps,
+		).toBe(28);
+		// and it draws exactly as the same show marked 0.2.0
+		const fixture = readFixture("no-version.om");
+		expect(fixture.straightLines).toBe("time");
+		expect(fixture.states).toEqual(readFixture("straight-lines.om").states);
+		// a version that isn't a string isn't one
+		expect(fileSchemaVersionOf({ omSchemaVersion: 4 })).toBeUndefined();
+		expect(fileSchemaVersionOf(null)).toBeUndefined();
+		expect(fileSchemaVersionOf({ omSchemaVersion: "0.4.0" })).toBe("0.4.0");
 	});
 
 	test("which versions walk in ticks", () => {

@@ -20,8 +20,9 @@ import {
 
 /**
  * The parts of a read show that `showStateAt` uses. `omSchemaVersion` picks
- * how straight lines are timed (`straightLinesInTicks`); left out, the older
- * rule applies.
+ * how straight lines are timed (`straightLinesInTicks`) unless
+ * `ShowStateOptions.fileSchemaVersion` is given; left out, the older rule
+ * applies.
  */
 export type ShowStateSource = Pick<
 	OpenMarchShowData,
@@ -35,6 +36,22 @@ export type ShowStateSource = Pick<
 	| "visible"
 > &
 	Partial<Pick<OpenMarchShowData, "omSchemaVersion">>;
+
+/**
+ * How to read a show. Pass `readOpenMarchShow`'s result itself (or
+ * `{ fileSchemaVersion }` from it): a file with no `omSchemaVersion` is read
+ * as the schema's current version, so the parsed `omSchemaVersion` can't tell
+ * a file that left it out from a new one.
+ */
+export interface ShowStateOptions {
+	/**
+	 * The `omSchemaVersion` the file itself carried (`fileSchemaVersionOf`),
+	 * `undefined` when it had none. Used instead of `show.omSchemaVersion` to
+	 * pick how straight lines are timed: a file without one counts as older
+	 * than 0.4.0 (playback time).
+	 */
+	fileSchemaVersion: string | undefined;
+}
 
 /** A performer at one moment */
 export interface ShowStatePerformer {
@@ -168,9 +185,14 @@ function coordinatesByOwner<C extends { pageId: string }>(
 
 /**
  * Get a show ready to read at many moments. Pass read data
- * (`readOpenMarchShow`): this checks nothing.
+ * (`readOpenMarchShow`): this checks nothing. Pass the read result as
+ * `options` too, so a file without `omSchemaVersion` is timed as an older one
+ * (`ShowStateOptions`).
  */
-export function createShowStateReader(show: ShowStateSource): ShowStateReader {
+export function createShowStateReader(
+	show: ShowStateSource,
+	options?: ShowStateOptions,
+): ShowStateReader {
 	// Pages in `startBeatIndex` order (ties keep the file's order), as every
 	// reader takes them
 	const pages = show.pages
@@ -233,7 +255,9 @@ export function createShowStateReader(show: ShowStateSource): ShowStateReader {
 
 	// From 0.4.0 straight lines go at a steady speed in ticks, as OpenMarch
 	// plays them; older files keep the playback-time blend phones drew them with
-	const inTicks = straightLinesInTicks(show.omSchemaVersion);
+	const inTicks = straightLinesInTicks(
+		options ? options.fileSchemaVersion : show.omSchemaVersion,
+	);
 	const at: number[] = [0, 0];
 	/** Where a performer or prop is: its exact path, or a straight line */
 	const spotAt = (
@@ -341,7 +365,8 @@ export function createShowStateReader(show: ShowStateSource): ShowStateReader {
  *   the first set, and after the last walk on the last set.
  * - **Straight-line speed, by `omSchemaVersion`:** from 0.4.0 a steady speed
  *   in ticks (per count), as OpenMarch plays it; before 0.4.0 (or with no
- *   version) a steady speed in playback time, as phones drew those files, so
+ *   version in the file, `options.fileSchemaVersion`) a steady speed in
+ *   playback time, as phones drew those files, so
  *   a show saved before 0.4.0 looks as it always has. The two differ only
  *   inside a move with a tempo change.
  * - **Facing and visible:** the `facing` and `visible` tracks, with their
@@ -351,9 +376,16 @@ export function createShowStateReader(show: ShowStateSource): ShowStateReader {
  *   `propStateAt`; each ring scaled by width and depth, turned anticlockwise
  *   seen from above by the facing, and moved to the center.
  *
- * Pass read data (`readOpenMarchShow`): this checks nothing. To read one
- * show at many moments, `createShowStateReader` prepares it once.
+ * Pass read data (`readOpenMarchShow`): this checks nothing. Pass the read
+ * result as `options` too (`showStateAt(read.data, tick, read)`): the parsed
+ * `omSchemaVersion` of a file that had none is the schema's default, and only
+ * `options.fileSchemaVersion` keeps such a file on the older timing. To read
+ * one show at many moments, `createShowStateReader` prepares it once.
  */
-export function showStateAt(show: ShowStateSource, tick: number): ShowState {
-	return createShowStateReader(show).stateAt(tick);
+export function showStateAt(
+	show: ShowStateSource,
+	tick: number,
+	options?: ShowStateOptions,
+): ShowState {
+	return createShowStateReader(show, options).stateAt(tick);
 }
