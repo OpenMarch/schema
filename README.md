@@ -632,6 +632,36 @@ What a reader draws at a moment (`tick`, 480 per beat from the start of the show
 
 Everything above is the format's to say. What a reader chooses: how a performer's dot and facing look, line widths, labels and colors other than `fillRgba`, whether it shows a step track's change while it eases, and what it tells the user about parts it skipped. A reader should tell the user when it skips a part (`skipped` gives each prop's id and label), so a missing prop doesn't go unexplained.
 
+#### One moment, worked out: `showStateAt`
+
+`showStateAt(show, tick)` works all of that out for one moment, so every reader draws the same thing. Pass it a show as `readOpenMarchShow` gives it. It returns plain numbers:
+
+```typescript
+import { createShowStateReader, readOpenMarchShow, showStateAt, TICKS_PER_BEAT } from '@openmarch/schema';
+
+const read = readOpenMarchShow(JSON.parse(text));
+if (read.success) {
+  const state = showStateAt(read.data, beat * TICKS_PER_BEAT);
+  state.performers; // [{ id, xSteps, ySteps, facingDegrees, visible }], in `performers` order
+  state.props;      // [{ id, label, fill, visible, xSteps, ySteps, facingDegrees, widthSteps, depthSteps, rings }], in `items` order
+
+  // Many moments of one show: prepare it once
+  const reader = createShowStateReader(read.data);
+  reader.stateAt(tick);
+}
+```
+
+- **Where.** A performer or prop follows its exact path where there is one, and otherwise walks a straight line from set to set at a steady speed in ticks, so a tempo change in the middle of a move doesn't change its step size. Pages are taken in `startBeatIndex` order. The walk into a set runs from its page's start to where the next page starts; the last page's walk lasts its `duration`, timed by `tempoSections` (a tempo-0 first beat may be listed or left out). Before the second page everyone stands on the first set, and after the last walk on the last set. A page with no coordinate for a performer keeps the spot before it.
+- **Facing and visible.** From the tracks, with their defaults. A performer with no `visible` entry uses the older `performerAppearance` visibility for the page. `rotation_degrees` is ignored.
+- **Hidden** performers and props are included with `visible: false` and placed as usual, so a reader can skip them or draw them faint.
+- **Prop rings** come placed on the field: each point scaled by the width and depth, turned by the facing and moved to the center, as OpenMarch draws it. `fill` is `fillRgba`, or `DEFAULT_PROP_FILL`.
+
+**Axes.** Everything is in steps on the axes of `coordinates`: x from the center of the field, positive toward the audience's right (side 2); y from the y-origin, positive toward the back. That is y up, as on a drill chart with the audience at the bottom. A screen or SVG has y down, so negate y when drawing. Facing is in degrees: 0 toward the audience, 90 toward side 2, turning anticlockwise seen from above. A prop's own point `[x, y]` (as it faces front: x toward the audience's right, y toward the back) with width `w`, depth `d` and facing `f` lands at `center + (x·w·cos f − y·d·sin f, x·w·sin f + y·d·cos f)`. On a y-down screen that is the same point with y negated, a clockwise turn by `f`, which is how OpenMarch draws it.
+
+**For a UI thread.** The maths is in small pure functions that take numbers and flat arrays, with no Zod and no closures, so an app can copy them into a worklet: `straightLineAt`, `linearTrackAt`, `steppedTrackAt`, `placePropPoint`, `pageIndexAt`, `walkShare`, `easeShareAt`, and for timing `beatStartsMs`, `beatTimeAtTick`, `tickAtBeatTime` and `lastPageEndTick`. Exact paths have their own player (`createExactPathReader`).
+
+**Expected results.** [`fixtures/show-state/`](fixtures/show-state/) has one file per example show (`examples/<name>.om` gives `fixtures/show-state/<name>.json`), shipped in the package (`@openmarch/schema/fixtures/show-state/props.json`). Each holds `source` (the example), `moments` (each `tick` and `why` it was picked: the start, each page start, mid-move, inside an ease, before a track's first key, on a key, along an exact path, after the last page) and `states` (`showStateAt` at each, in the same order). A reader in any language can play the example and compare, within 1e-9. The files come from `bun run generate-fixtures`. The tests check `showStateAt` against them and against values worked out by hand, so a wrong change can't regenerate its way through.
+
 ### Performance Area
 
 The performance area defines the field layout including:
@@ -828,4 +858,5 @@ bun test             # Run tests
 bun run build        # Build to dist/
 bun run generate-schema  # Regenerate schema.json, schema-tempo.json and schema-playback.json
 bun run generate-examples  # Regenerate the example .ompb files in examples/
+bun run generate-fixtures  # Regenerate fixtures/show-state/ (what showStateAt gives for each example)
 ```
