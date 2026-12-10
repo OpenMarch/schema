@@ -3,6 +3,7 @@
 export {
 	checkProp,
 	checkProps,
+	DEFAULT_PROP_FILL,
 	type Prop,
 	type PropCoordinate,
 	type PropPoint,
