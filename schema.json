@@ -996,8 +996,7 @@
 					"x-default": true
 				}
 			},
-			"required": ["id", "label", "rings", "size"],
-			"id": "Prop"
+			"required": ["id", "label", "rings", "size"]
 		},
 		"PropCoordinate": {
 			"type": "object",
@@ -1016,8 +1015,7 @@
 					"type": "number"
 				}
 			},
-			"required": ["propId", "pageId", "xSteps", "ySteps"],
-			"id": "PropCoordinate"
+			"required": ["propId", "pageId", "xSteps", "ySteps"]
 		},
 		"FacingEntry": {
 			"type": "object",
@@ -1055,8 +1053,7 @@
 					"x-default": 0
 				}
 			},
-			"required": ["marcherId", "keys"],
-			"id": "FacingEntry"
+			"required": ["marcherId", "keys"]
 		},
 		"VisibleEntry": {
 			"type": "object",
@@ -1094,8 +1091,7 @@
 					"x-default": true
 				}
 			},
-			"required": ["marcherId", "keys"],
-			"id": "VisibleEntry"
+			"required": ["marcherId", "keys"]
 		}
 	}
 }

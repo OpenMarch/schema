@@ -49,8 +49,18 @@ describe("committed JSON Schemas", () => {
 	});
 });
 
+/**
+ * A validator that knows the track annotations `x-interpolation` and
+ * `x-default` (JSON Schema allows them; Ajv's strict mode asks to be told)
+ */
+const newAjv = () =>
+	new Ajv2020({ allErrors: true }).addVocabulary([
+		"x-interpolation",
+		"x-default",
+	]);
+
 describe("validating files with the committed JSON Schemas", () => {
-	const ajv = new Ajv2020({ allErrors: true });
+	const ajv = newAjv();
 	const show = ajv.compile(committed("schema.json"));
 	const tempo = ajv.compile(committed("schema-tempo.json"));
 	const example = JSON.parse(
@@ -150,7 +160,7 @@ describe("validating files with the committed JSON Schemas", () => {
 	});
 
 	test("a reader in another language can check one prop or track entry at a time", () => {
-		const ajv2 = new Ajv2020({ allErrors: true });
+		const ajv2 = newAjv();
 		ajv2.addSchema(committed("schema.json"), "om");
 		const prop = ajv2.getSchema("om#/$defs/Prop");
 		const facingEntry = ajv2.getSchema("om#/$defs/FacingEntry");

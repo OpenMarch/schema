@@ -78,7 +78,13 @@ export function getJsonSchema() {
 	// entry) all belong to those fields; a reader checks one at a time with
 	// `#/$defs/<name>` to skip just the broken one
 	const defs = (schema as { $defs?: Record<string, unknown> }).$defs ?? {};
-	for (const def of Object.values(defs)) loosenForWriters(def);
+	for (const def of Object.values(defs)) {
+		loosenForWriters(def);
+		// Zod copies the `.meta({ id })` naming the definition into it, and
+		// JSON Schema 2020-12 validators refuse `id` (it was `$id`); the name
+		// is already the definition's key
+		if (def && typeof def === "object") delete (def as { id?: unknown }).id;
+	}
 	return schema;
 }
 
