@@ -6,6 +6,10 @@ Every `.om` here has its expected moments in [`fixtures/show-state/`](../fixture
 
 `straight-lines.om` is a show as schema `0.2.0` wrote it, before exact paths, props and tracks: three marchers over four sets, straight lines only. Like OpenMarch's own export, its `tempoSections` leave out the tempo-0 first beat. The walk into set 3 changes tempo half way (4 counts at 120, then 4 at 60); being older than `0.4.0`, its straight lines go at a steady speed in playback time, so half the counts is a third of the way. The last set's walk lasts its `duration` (4 counts at 60) while the music runs 4 counts longer, marcher 1 has the older `rotation_degrees` on set 3, and `performerAppearance` says marcher 2 is hidden on page 4, which readers don't use for hiding (marcher 2 is drawn). The tests check that today's reader still reads it and places everyone.
 
+## A file with no version
+
+`no-version.om` is `straight-lines.om` without `omSchemaVersion` (and with its own title). Reading fills in the schema's current version, but a file that says nothing counts as older: its straight lines go in playback time, and its fixture matches `straight-lines.om`'s moment for moment. Readers get the version the file carried from `readOpenMarchShow`'s `fileSchemaVersion` (or `fileSchemaVersionOf`) and pass it to `showStateAt`.
+
 ## Exact paths in `.om`
 
 `exact-paths.om` is a `.om` show with `exactPaths`: three marchers over three sets. Marcher 1 walks a half circle into set 2, then holds for 2 counts and walks a corner into set 3 (one path, with a hold inside it). Marcher 2 walks a cubic curve into set 2, then stands on set 2 for 4 counts, which no path covers, and walks an arc into set 3 over the last 4. Marcher 3 has no exact paths, so a reader draws straight lines. The tests check that it validates and that each path starts and ends on the marcher's sets.

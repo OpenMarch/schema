@@ -630,23 +630,23 @@ What a reader draws at a moment (`tick`, 480 per beat from the start of the show
 2. **Each prop** whose `visible` is true at the tick, under the performers, in the order of `items`: its center from `props.coordinates` (a straight line between the sets around the tick, or its exact path where `createExactPathReader` gives one), its size and facing from `propStateAt`, then its rings filled and outlined as in [The footprint](#the-footprint).
 3. **Each performer** whose `visible` is true at the tick: its spot from `coordinates` (a straight line between sets, or its exact path), its facing from `facingAt`, and its look from `performerAppearance` (whose `visible` doesn't hide anyone).
 
-Everything above is the format's to say. What a reader chooses: how a performer's dot and facing look, line widths, labels and colors other than `fillRgba`, whether it shows a step track's change while it eases, and what it tells the user about parts it skipped. A reader should tell the user when it skips a part (`skipped` gives each prop's id and label), so a missing prop doesn't go unexplained.
+Everything above is the format's to say. What a reader chooses: how a performer's dot and facing look, line widths, labels and colors other than `fillRgba`, whether it shows a step track's change while it eases, and what it tells the user about parts it skipped. A reader should tell the user when it skips a part (`skipped` names the prop by its id, and by its label where the file gives one), so a missing prop doesn't go unexplained.
 
 #### One moment, worked out: `showStateAt`
 
-`showStateAt(show, tick)` works all of that out for one moment, so every reader draws the same thing. Pass it a show as `readOpenMarchShow` gives it. It returns plain numbers:
+`showStateAt(show, tick, read)` works all of that out for one moment, so every reader draws the same thing. Pass it a show as `readOpenMarchShow` gives it, and the read result as the third argument, which says which `omSchemaVersion` the file itself carried (see below). It returns plain numbers:
 
 ```typescript
 import { createShowStateReader, readOpenMarchShow, showStateAt, TICKS_PER_BEAT } from '@openmarch/schema';
 
 const read = readOpenMarchShow(JSON.parse(text));
 if (read.success) {
-  const state = showStateAt(read.data, beat * TICKS_PER_BEAT);
+  const state = showStateAt(read.data, beat * TICKS_PER_BEAT, read);
   state.performers; // [{ id, xSteps, ySteps, facingDegrees, visible }], in `performers` order
   state.props;      // [{ id, label, fill, visible, xSteps, ySteps, facingDegrees, widthSteps, depthSteps, rings }], in `items` order
 
   // Many moments of one show: prepare it once
-  const reader = createShowStateReader(read.data);
+  const reader = createShowStateReader(read.data, read);
   reader.stateAt(tick);
 }
 ```
@@ -655,7 +655,8 @@ if (read.success) {
 - **Straight-line speed depends on the file's `omSchemaVersion`**, so a show saved before `0.4.0` looks exactly as it always has on a phone:
   - **`0.4.0` and later:** a steady speed in ticks, as OpenMarch plays it, so a tempo change in the middle of a move doesn't change the step size (`straightLineAt`).
   - **Before `0.4.0`, or no version:** a steady speed in playback time, as phones drew these files: the walk's share of its seconds, timed by `tempoSections` (`straightLineByTimeAt`). Inside a move with a tempo change, the slower counts cover more ground.
-  - `straightLinesInTicks(show.omSchemaVersion)` says which. The two agree in a move with one tempo. (A file with no `omSchemaVersion` reads as the current version, the schema's default, so pass the version from the raw file if you care about files that leave it out.)
+  - `straightLinesInTicks(version)` says which, from the version the file carried. The two agree in a move with one tempo.
+  - **A file with no `omSchemaVersion` counts as older.** Reading fills a missing version with the schema's default (`SCHEMA_VERSION`), so the parsed show can't tell such a file from a new one. `readOpenMarchShow` also returns `fileSchemaVersion`, what the file itself carried (`undefined` when nothing), and `fileSchemaVersionOf(json)` gives the same from the raw JSON. Pass the read result (or `{ fileSchemaVersion }`) to `showStateAt` and `createShowStateReader`; without it they go by `show.omSchemaVersion`. [`examples/no-version.om`](examples/no-version.om) is `straight-lines.om` without a version, and its fixture matches.
 - **The last page's walk** lasts its `duration` in every version. Nothing in a file says in how many counts OpenMarch walks into the last set: OpenMarch writes the last page's `duration` to the end of the music, while its last move is usually shorter (8 counts, say, with 40 counts of music left). Its exact paths end where its last move does, so every mover OpenMarch writes a path for arrives on time; a performer without a path on the last page (a reader skipped it) walks until the music ends. [`examples/fallbacks.om`](examples/fallbacks.om) has both.
 - **When coordinates are missing** (reader fallbacks; validation doesn't catch these): a page with no coordinate for a performer or prop keeps the spot of the page before it; before its first coordinate it stands on that first one; with none at all, it stands at `(0, 0)`. Of two coordinates for one page, the first is used. Coordinates, exact paths and tracks are matched to a performer by `String(id)`.
 - **Facing and visible.** From the tracks, with their defaults. Only a `visible` track hides a performer; the older `performerAppearance` `visible` doesn't. `rotation_degrees` is ignored.
@@ -668,7 +669,7 @@ if (read.success) {
 
 **Expected results.** [`fixtures/show-state/`](fixtures/show-state/) has one file per example show (`examples/<name>.om` gives `fixtures/show-state/<name>.json`), shipped in the package (`@openmarch/schema/fixtures/show-state/props.json`). Each holds `source` (the example), `straightLines` (`"ticks"` or `"time"`: which straight-line rule the show's version picks), `moments` (each `tick` and `why` it was picked: the start, each page start, mid-move, inside an ease, before a track's first key, on a key, along an exact path, after the last page) and `states` (`showStateAt` at each, in the same order). A reader in any language can play the example and compare: within 1e-9 for straight lines, tracks and props, and within 0.01 step for a position on a curved exact path, where a reader may measure a cubic's length its own way (a table, say) as long as it stays within that. The files come from `bun run generate-fixtures`. The tests check `showStateAt` against them and against values worked out by hand, so a wrong change can't regenerate its way through.
 
-The examples cover an older file (`straight-lines.om`, 0.2.0: playback-time straight lines, an appearance that doesn't hide), exact paths (`exact-paths.om`), props and tracks (`props.om`), the reader fallbacks (`fallbacks.om`), and a trimmed show exported by OpenMarch (`openmarch-export.om`); see [`examples/README.md`](examples/README.md).
+The examples cover an older file (`straight-lines.om`, 0.2.0: playback-time straight lines, an appearance that doesn't hide), the same file without a version (`no-version.om`), exact paths (`exact-paths.om`), props and tracks (`props.om`), the reader fallbacks (`fallbacks.om`), and a trimmed show exported by OpenMarch (`openmarch-export.om`); see [`examples/README.md`](examples/README.md).
 
 **Importing them.** Every example also ships as `examples/<name>.om.json`, the same bytes under a name that Node, Jest, Metro and other bundlers load as JSON. A `.om` file is not JavaScript, so `require('@openmarch/schema/examples/props.om')` fails in a bundler: import the `.om.json` copy, or read the `.om` with `fs` where there is a file system.
 
@@ -804,7 +805,7 @@ const check = safeValidateOpenMarchData(show);
 
 `parseOpenMarchSchema`, `safeParseOpenMarchSchema` and `fromOpenMarchSchemaFile` read as a reader, skipping the same parts without listing them.
 
-Each skipped part has `path` (where it was), `message` (why, with the rule's id), and `id`: the prop's id under `props`, otherwise the performer's (`marcherId`).
+Each skipped part has `path` (where it was) and `message` (why, with the rule's id). It also has `id` when the part names its owner as a string: the prop's id for anything under `props` (a prop, its track or color, a coordinate's `propId`, an exact path's `marcherId`), otherwise the performer's `marcherId` (an exact path, a track entry). A part under `props` also has the prop's `label` when the file gives one and the prop's own entry is readable: for a skipped prop, its track or color, and for a coordinate or exact path of a prop that was kept. A part that names no one has no `id`: a field that isn't a list, an entry that isn't an object, or one without a string id.
 
 **In another language**, with `schema.json`: a prop, a prop coordinate and each performer track entry are named in `$defs` (`Prop`, `PropCoordinate`, `FacingEntry`, `VisibleEntry`), and an exact path entry is `#/properties/exactPaths/items`. Check each one against its definition and drop those that fail (for an exact path, every path of that performer), then check the rest of the show against the whole schema. The rules JSON Schema can't express (ticks that increase, eases that fit, paths that don't overlap, unique ids, references, every page) are the reader's to check, as `readOpenMarchShow` does.
 
