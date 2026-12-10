@@ -11,13 +11,18 @@ import {
 	beatStartsMs,
 	lastPageEndTick,
 	linearTrackAt,
-	pageIndexAt,
 	placePropPoint,
 	steppedTrackAt,
 	straightLineAt,
+	straightLineByTimeAt,
+	straightLinesInTicks,
 } from "./maths";
 
-/** The parts of a read show that `showStateAt` uses */
+/**
+ * The parts of a read show that `showStateAt` uses. `omSchemaVersion` picks
+ * how straight lines are timed (`straightLinesInTicks`); left out, the older
+ * rule applies.
+ */
 export type ShowStateSource = Pick<
 	OpenMarchShowData,
 	| "performers"
@@ -28,8 +33,8 @@ export type ShowStateSource = Pick<
 	| "props"
 	| "facing"
 	| "visible"
-	| "performerAppearance"
->;
+> &
+	Partial<Pick<OpenMarchShowData, "omSchemaVersion">>;
 
 /** A performer at one moment */
 export interface ShowStatePerformer {
@@ -162,31 +167,6 @@ function coordinatesByOwner<C extends { pageId: string }>(
 }
 
 /**
- * Whether the older per-page `performerAppearance` shows a performer on each
- * page (individual for the page, then its section's, then the default; shown
- * when none says). Only for performers without a `visible` track.
- */
-function appearanceShown(
-	show: ShowStateSource,
-	performer: { id: number; section: string },
-	pageIds: readonly string[],
-): number[] {
-	const appearance = show.performerAppearance;
-	const id = String(performer.id);
-	const section = appearance?.sections?.find(
-		(s) => s.section === performer.section,
-	);
-	const base =
-		section?.visible ?? appearance?.defaultAppearance?.visible ?? true;
-	return pageIds.map((page) => {
-		const own = appearance?.performers?.find(
-			(a) => a.marcherId === id && a.pageId === page,
-		);
-		return (own?.visible ?? base) ? 1 : 0;
-	});
-}
-
-/**
  * Get a show ready to read at many moments. Pass read data
  * (`readOpenMarchShow`): this checks nothing.
  */
@@ -218,18 +198,14 @@ export function createShowStateReader(show: ShowStateSource): ShowStateReader {
 	const visibleById = new Map(show.visible?.map((e) => [e.marcherId, e.keys]));
 	const performers = show.performers.map((performer) => {
 		const id = String(performer.id);
-		const visibleKeys = visibleById.get(id);
 		return {
 			id,
 			performer,
 			...spotsByPage(performerSpots.get(id) ?? new Map(), pageIds),
 			facing: flatTrack(facingById.get(id), (k) => k.degrees),
-			visible: visibleKeys
-				? flatTrack(visibleKeys, (k) => (k.visible ? 1 : 0))
-				: undefined,
-			shownByPage: visibleKeys
-				? undefined
-				: appearanceShown(show, performer, pageIds),
+			// only a `visible` track hides a performer; the older
+			// `performerAppearance` visibility never does
+			visible: flatTrack(visibleById.get(id), (k) => (k.visible ? 1 : 0)),
 		};
 	});
 	const performerPaths = createExactPathReader({
@@ -255,6 +231,9 @@ export function createShowStateReader(show: ShowStateSource): ShowStateReader {
 		exactPaths: show.props?.exactPaths,
 	});
 
+	// From 0.4.0 straight lines go at a steady speed in ticks, as OpenMarch
+	// plays them; older files keep the playback-time blend phones drew them with
+	const inTicks = straightLinesInTicks(show.omSchemaVersion);
 	const at: number[] = [0, 0];
 	/** Where a performer or prop is: its exact path, or a straight line */
 	const spotAt = (
@@ -265,22 +244,32 @@ export function createShowStateReader(show: ShowStateSource): ShowStateReader {
 	): [number, number] => {
 		const exact = paths.positionAt(id, tick);
 		if (exact) return [exact[0], exact[1]];
-		straightLineAt(
-			pageStartTicks,
-			pageEndTicks,
-			spots.xs,
-			spots.ys,
-			0,
-			tick,
-			at,
-		);
+		if (inTicks)
+			straightLineAt(
+				pageStartTicks,
+				pageEndTicks,
+				spots.xs,
+				spots.ys,
+				0,
+				tick,
+				at,
+			);
+		else
+			straightLineByTimeAt(
+				pageStartTicks,
+				pageEndTicks,
+				beatMs,
+				spots.xs,
+				spots.ys,
+				0,
+				tick,
+				at,
+			);
 		return [at[0] as number, at[1] as number];
 	};
 
 	return {
 		stateAt(tick) {
-			// the page whose per-page appearance applies (the first before it starts)
-			const page = Math.max(0, pageIndexAt(pageStartTicks, tick));
 			return {
 				tick,
 				performers: performers.map((p) => {
@@ -290,9 +279,7 @@ export function createShowStateReader(show: ShowStateSource): ShowStateReader {
 						xSteps,
 						ySteps,
 						facingDegrees: linear(p.facing, 0, tick),
-						visible: p.visible
-							? stepped(p.visible, 1, tick) === 1
-							: (p.shownByPage?.[page] ?? 1) === 1,
+						visible: stepped(p.visible, 1, tick) === 1,
 					};
 				}),
 				props: props.map((p) => {
@@ -347,14 +334,19 @@ export function createShowStateReader(show: ShowStateSource): ShowStateReader {
  *
  * - **Where:** a performer or prop follows its exact path where
  *   `createExactPathReader` gives one, and otherwise walks a straight line
- *   from set to set at a steady speed in ticks. Page `p` (pages sorted by
- *   `startBeatIndex`) is the walk into set `p`: from the set before at the
- *   page's start to set `p` where the next page starts. The last page's walk
- *   lasts its `duration`, timed by `tempoSections`. Before the second page it
- *   stands on the first set, and after the last walk on the last set.
+ *   from set to set. Page `p` (pages sorted by `startBeatIndex`) is the walk
+ *   into set `p`: from the set before at the page's start to set `p` where
+ *   the next page starts. The last page's walk lasts its `duration`, timed by
+ *   `tempoSections`, in every version. Before the second page it stands on
+ *   the first set, and after the last walk on the last set.
+ * - **Straight-line speed, by `omSchemaVersion`:** from 0.4.0 a steady speed
+ *   in ticks (per count), as OpenMarch plays it; before 0.4.0 (or with no
+ *   version) a steady speed in playback time, as phones drew those files, so
+ *   a show saved before 0.4.0 looks as it always has. The two differ only
+ *   inside a move with a tempo change.
  * - **Facing and visible:** the `facing` and `visible` tracks, with their
- *   defaults (front, shown). A performer with no `visible` entry uses the
- *   older per-page `performerAppearance` visibility.
+ *   defaults (front, shown). Only a `visible` track hides a performer: the
+ *   older per-page `performerAppearance` visibility is not used for hiding.
  * - **Props:** size, facing and visibility from the prop's tracks, as
  *   `propStateAt`; each ring scaled by width and depth, turned anticlockwise
  *   seen from above by the facing, and moved to the center.

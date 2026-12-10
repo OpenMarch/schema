@@ -2,9 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import {
 	buildFixture,
+	EXAMPLES_DIR,
 	exampleShows,
 	FIXTURES_DIR,
 	fixtureName,
+	jsonCopyName,
 	readExample,
 	type ShowStateFixture,
 	tellingMoments,
@@ -21,7 +23,9 @@ import {
 	lastPageEndTick,
 	linearTrackAt,
 	steppedTrackAt,
+	straightLinesInTicks,
 	tickAtBeatTime,
+	timeWalkShare,
 } from "./maths";
 import {
 	createShowStateReader,
@@ -75,8 +79,13 @@ const prop = (state: ShowState, id: string) => {
 };
 
 describe("the fixtures", () => {
-	test("every example show has one", () => {
-		expect(exampleShows().length).toBeGreaterThanOrEqual(3);
+	test("every example show has one, and a JSON copy", () => {
+		expect(exampleShows().length).toBeGreaterThanOrEqual(5);
+		for (const example of exampleShows())
+			expect(
+				readFileSync(new URL(jsonCopyName(example), EXAMPLES_DIR), "utf8"),
+				`${example}: run bun run generate-fixtures`,
+			).toBe(readFileSync(new URL(example, EXAMPLES_DIR), "utf8"));
 		for (const example of exampleShows())
 			expect(
 				existsSync(new URL(fixtureName(example), FIXTURES_DIR)),
@@ -89,6 +98,9 @@ describe("the fixtures", () => {
 			const fixture = readFixture(example);
 			const show = readExample(example);
 			expect(fixture.source).toBe(`examples/${example}`);
+			expect(fixture.straightLines).toBe(
+				straightLinesInTicks(show.omSchemaVersion) ? "ticks" : "time",
+			);
 			// the fixture covers today's telling moments
 			expect(fixture.moments).toEqual(tellingMoments(show));
 			expect(fixture.states).toHaveLength(fixture.moments.length);
@@ -149,13 +161,63 @@ describe("showStateAt, checked by hand", () => {
 		expect([stand.xSteps, stand.ySteps]).toEqual([0, 50]);
 	});
 
-	test("straight lines go at a steady speed in ticks, across a tempo change", () => {
-		const show = readExample("straight-lines.om");
+	test("from 0.4.0, straight lines go at a steady speed in ticks, across a tempo change", () => {
+		const show = readExample("fallbacks.om");
+		expect(show.omSchemaVersion).toBe("0.4.0");
 		// into set 3: 4 counts at 120, then 4 at 60; half the counts is half the way
 		expect(performer(showStateAt(show, 6240), 1)).toMatchObject({
 			xSteps: 8,
 			ySteps: 28,
 		});
+	});
+
+	test("before 0.4.0, straight lines go at a steady speed in playback time, as phones drew them", () => {
+		const show = readExample("straight-lines.om");
+		expect(show.omSchemaVersion).toBe("0.2.0");
+		// into set 3: 4 counts at 120 (2 s), then 4 at 60 (4 s); half the
+		// counts is 2 of the 6 seconds, a third of the way from (8, 20) to (8, 36)
+		const p = performer(showStateAt(show, 6240), 1);
+		expect(p.xSteps).toBe(8);
+		expect(p.ySteps).toBeCloseTo(20 + 16 / 3, 12);
+		// three quarters of the counts (beat 15) is 4 of the 6 seconds
+		expect(performer(showStateAt(show, 15 * 480), 1).ySteps).toBeCloseTo(
+			20 + (16 * 4) / 6,
+			12,
+		);
+		// the version alone decides: the same show marked 0.4.0 walks in ticks,
+		// and with no version the older rule applies
+		expect(
+			performer(showStateAt({ ...show, omSchemaVersion: "0.4.0" }, 6240), 1)
+				.ySteps,
+		).toBe(28);
+		const { omSchemaVersion: _, ...unversioned } = show;
+		expect(performer(showStateAt(unversioned, 6240), 1).ySteps).toBeCloseTo(
+			20 + 16 / 3,
+			12,
+		);
+		const newer = readExample("fallbacks.om");
+		expect(
+			performer(showStateAt({ ...newer, omSchemaVersion: "0.3.0" }, 6240), 1)
+				.ySteps,
+		).toBeCloseTo(20 + 16 / 3, 12);
+	});
+
+	test("which versions walk in ticks", () => {
+		for (const version of ["0.4.0", "0.4.0-next.1", "0.4.7", "0.10.0", "1.0.0"])
+			expect(straightLinesInTicks(version), version).toBe(true);
+		for (const version of [
+			"0.3.0",
+			"0.3.9",
+			"0.2.0",
+			"0.1.0",
+			"",
+			"abc",
+			"0.4",
+			undefined,
+		])
+			expect(straightLinesInTicks(version), String(version)).toBe(false);
+		// a walk the tempo gives no time goes evenly in ticks
+		expect(timeWalkShare([0, 0], 480, 1440, 960)).toBe(0.5);
 	});
 
 	test("the last page's walk lasts its duration, timed by the tempo", () => {
@@ -175,16 +237,67 @@ describe("showStateAt, checked by hand", () => {
 		});
 	});
 
-	test("an older file: rotation_degrees is ignored, performerAppearance hides", () => {
+	test("an older file: rotation_degrees is ignored, performerAppearance doesn't hide", () => {
 		const show = readExample("straight-lines.om");
 		// marcher 1 has rotation_degrees 90 on set 3: a reader that knows facing faces front
 		expect(performer(showStateAt(show, 6240), 1).facingDegrees).toBe(0);
-		// marcher 2's appearance hides it on page 4, from its start
-		expect(performer(showStateAt(show, 8159), 2).visible).toBe(true);
-		const hidden = performer(showStateAt(show, 8160), 2);
-		expect(hidden.visible).toBe(false);
-		// hidden performers are still placed
-		expect([hidden.xSteps, hidden.ySteps]).toEqual([16, 50]);
+		// marcher 2's appearance says hidden on page 4: it is drawn, as phones always have
+		const shown = performer(showStateAt(show, 8160), 2);
+		expect(shown.visible).toBe(true);
+		expect([shown.xSteps, shown.ySteps]).toEqual([16, 50]);
+	});
+
+	test("fallbacks: missing coordinates, appearance, and a last page longer than its walk", () => {
+		const show = readExample("fallbacks.om");
+		// marcher 3 has no coordinate on set 3: it keeps set 2's spot through that walk
+		expect(performer(showStateAt(show, 6240), 3)).toMatchObject({
+			xSteps: -16,
+			ySteps: 38,
+		});
+		// and walks from there to set 4
+		expect(performer(showStateAt(show, 12000), 3)).toMatchObject({
+			xSteps: -8,
+			ySteps: 38,
+		});
+		// marcher 4 has none on set 1: it stands on its first known spot until then
+		expect(performer(showStateAt(show, 0), 4)).toMatchObject({
+			xSteps: 20,
+			ySteps: 10,
+		});
+		// marcher 5 has none at all: the center front
+		expect(performer(showStateAt(show, 6240), 5)).toMatchObject({
+			xSteps: 0,
+			ySteps: 0,
+		});
+		// marcher 2's appearance says hidden on set 3: only a visible track hides
+		expect(performer(showStateAt(show, 4320), 2).visible).toBe(true);
+		// the last page lasts 8 counts (its duration, to the end of the music),
+		// while OpenMarch's last move takes 4: marcher 2's exact path ends on
+		// beat 21, marcher 1 (no path) walks on until beat 25
+		const beat21 = showStateAt(show, 21 * 480);
+		expect(performer(beat21, 2)).toMatchObject({ xSteps: 16, ySteps: 42 });
+		expect(performer(beat21, 1)).toMatchObject({ xSteps: 4, ySteps: 36 });
+		expect(performer(showStateAt(show, 25 * 480), 1)).toMatchObject({
+			xSteps: 0,
+			ySteps: 36,
+		});
+	});
+
+	test("a show as OpenMarch exports it reads and places everyone", () => {
+		const show = readExample("openmarch-export.om");
+		expect(show.omSchemaVersion).toBe("0.4.0");
+		const state = showStateAt(show, 41 * 480);
+		expect(state.performers).toHaveLength(show.performers.length);
+		expect(state.props).toHaveLength(show.props?.items.length ?? 0);
+		// every last-page move has an exact path, ending 8 counts in
+		for (const p of state.performers) {
+			const end = performer(showStateAt(show, 49 * 480), p.id);
+			const last = show.coordinates.find(
+				(c) => c.marcherId === String(p.id) && c.pageId === "6",
+			);
+			expect(end.xSteps).toBeCloseTo(last?.xSteps as number, 9);
+			expect(end.ySteps).toBeCloseTo(last?.ySteps as number, 9);
+		}
 	});
 
 	test("facing and visible tracks", () => {

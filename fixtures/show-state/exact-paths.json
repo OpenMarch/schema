@@ -1,5 +1,6 @@
 {
 	"source": "examples/exact-paths.om",
+	"straightLines": "time",
 	"moments": [
 		{
 			"tick": 0,
@@ -227,7 +228,7 @@
 				},
 				{
 					"id": 3,
-					"xSteps": -18.666666666666668,
+					"xSteps": -18.666666666666664,
 					"ySteps": 40,
 					"facingDegrees": 0,
 					"visible": true
@@ -281,7 +282,7 @@
 				},
 				{
 					"id": 3,
-					"xSteps": -21.333333333333332,
+					"xSteps": -21.333333333333336,
 					"ySteps": 40,
 					"facingDegrees": 0,
 					"visible": true

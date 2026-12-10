@@ -1,5 +1,6 @@
 {
 	"source": "examples/props.om",
+	"straightLines": "ticks",
 	"moments": [
 		{
 			"tick": 0,

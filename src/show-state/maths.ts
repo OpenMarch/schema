@@ -82,6 +82,86 @@ export function straightLineAt(
 }
 
 /**
+ * Where a performer or prop is at `tick` when it walks straight lines between
+ * sets in a file older than 0.4.0 (see `straightLinesInTicks`), written to
+ * `out[0]` (x) and `out[1]` (y): the same walks as `straightLineAt`, but at a
+ * steady speed in **playback time**, as phones drew them before 0.4.0. Inside
+ * a move with a tempo change, the slower counts cover more ground per count.
+ * `beatMs` is `beatStartsMs(tempoSections)`. A walk the tempo gives no time
+ * to goes at a steady speed in ticks instead.
+ */
+export function straightLineByTimeAt(
+	pageStartTicks: ArrayLike<number>,
+	pageEndTicks: ArrayLike<number>,
+	beatMs: ArrayLike<number>,
+	xs: ArrayLike<number>,
+	ys: ArrayLike<number>,
+	from: number,
+	tick: number,
+	out: number[],
+): void {
+	const p = pageIndexAt(pageStartTicks, tick);
+	if (p <= 0) {
+		out[0] = xs[from] as number;
+		out[1] = ys[from] as number;
+		return;
+	}
+	const share = timeWalkShare(
+		beatMs,
+		pageStartTicks[p] as number,
+		pageEndTicks[p] as number,
+		tick,
+	);
+	const a = from + p - 1;
+	out[0] = blend(xs[a] as number, xs[a + 1] as number, share);
+	out[1] = blend(ys[a] as number, ys[a + 1] as number, share);
+}
+
+/**
+ * How far through a walk from `startTick` to `endTick` the tick is, 0 to 1,
+ * at a steady speed in playback time (`beatMs` from `beatStartsMs`). A walk
+ * the tempo gives no time to goes at a steady speed in ticks
+ * (`walkShare`).
+ */
+export function timeWalkShare(
+	beatMs: ArrayLike<number>,
+	startTick: number,
+	endTick: number,
+	tick: number,
+): number {
+	if (tick <= startTick) return endTick > startTick ? 0 : 1;
+	if (tick >= endTick) return 1;
+	const from = beatTimeAtTick(beatMs, startTick);
+	const to = beatTimeAtTick(beatMs, endTick);
+	if (!(to > from)) return walkShare(startTick, endTick, tick);
+	const share = (beatTimeAtTick(beatMs, tick) - from) / (to - from);
+	return share < 0 ? 0 : share > 1 ? 1 : share;
+}
+
+/** The first `omSchemaVersion` whose straight lines go at a steady speed in ticks */
+export const STRAIGHT_LINES_IN_TICKS_SINCE = "0.4.0";
+
+/**
+ * Whether a file walks its straight lines at a steady speed in ticks
+ * (`straightLineAt`, as OpenMarch plays them) rather than in playback time
+ * (`straightLineByTimeAt`, as phones drew files before 0.4.0): true from
+ * `omSchemaVersion` 0.4.0 on. A version that isn't `major.minor.patch`
+ * (with any suffix), or none, counts as older. Work it out once per show.
+ */
+export function straightLinesInTicks(
+	omSchemaVersion: string | undefined,
+): boolean {
+	const match =
+		typeof omSchemaVersion === "string"
+			? /^(\d+)\.(\d+)\.(\d+)/.exec(omSchemaVersion.trim())
+			: null;
+	if (!match) return false;
+	const major = Number(match[1]);
+	const minor = Number(match[2]);
+	return major > 0 || minor >= 4;
+}
+
+/**
  * How far through a key's ease `tick` is: 0 until it starts, 1 on the key's
  * tick. An ease of 0 changes on the tick.
  */
@@ -272,6 +352,12 @@ export function tickAtBeatTime(beatMs: ArrayLike<number>, ms: number): number {
  * Where the last page's walk ends, in ticks: its `duration` (seconds) of
  * playback after its start, beat by beat. Every other page's walk ends where
  * the next page starts. A last page with no duration ends where it starts.
+ *
+ * The same in every file version: nothing in a file says in how many counts
+ * OpenMarch walks the last set. OpenMarch writes the last page's `duration`
+ * to the end of the music, so a mover on the last page without an exact path
+ * walks until the music ends, while its exact paths end where OpenMarch's
+ * last move does.
  */
 export function lastPageEndTick(
 	beatMs: ArrayLike<number>,

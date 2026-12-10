@@ -13,6 +13,7 @@ import {
 	type OpenMarchShowData,
 	readOpenMarchShow,
 	type ShowState,
+	straightLinesInTicks,
 	TICKS_PER_BEAT,
 } from "../src/index";
 
@@ -23,6 +24,11 @@ export const FIXTURES_DIR = new URL("../fixtures/show-state/", import.meta.url);
 export interface ShowStateFixture {
 	/** The show, from the package root */
 	source: string;
+	/**
+	 * How the show's straight lines are timed, from its `omSchemaVersion`
+	 * (`straightLinesInTicks`): `"ticks"` from 0.4.0, `"time"` before
+	 */
+	straightLines: "ticks" | "time";
 	/** Each moment's tick and why it was picked, in tick order */
 	moments: { tick: number; why: string[] }[];
 	/** `showStateAt(show, tick)` for each moment, in the same order */
@@ -35,6 +41,12 @@ export function exampleShows(): string[] {
 		.filter((name) => name.endsWith(".om"))
 		.sort();
 }
+
+/**
+ * The JSON copy of an example, such as `props.om.json` for `props.om`: the
+ * same bytes, under a name bundlers (Metro, Jest, webpack) load as JSON
+ */
+export const jsonCopyName = (example: string) => `${example}.json`;
 
 /** An example show, read as a reader reads it */
 export function readExample(name: string): OpenMarchShowData {
@@ -134,6 +146,9 @@ export function buildFixture(name: string): ShowStateFixture {
 	const moments = tellingMoments(show);
 	return {
 		source: `examples/${name}`,
+		straightLines: straightLinesInTicks(show.omSchemaVersion)
+			? "ticks"
+			: "time",
 		moments,
 		states: moments.map(({ tick }) => reader.stateAt(tick)),
 	};

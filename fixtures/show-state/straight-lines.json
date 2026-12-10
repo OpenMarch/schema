@@ -1,5 +1,6 @@
 {
 	"source": "examples/straight-lines.om",
+	"straightLines": "time",
 	"moments": [
 		{
 			"tick": 0,
@@ -172,13 +173,13 @@
 				{
 					"id": 1,
 					"xSteps": 8,
-					"ySteps": 28,
+					"ySteps": 25.333333333333332,
 					"facingDegrees": 0,
 					"visible": true
 				},
 				{
 					"id": 2,
-					"xSteps": 8,
+					"xSteps": 5.333333333333333,
 					"ySteps": 50,
 					"facingDegrees": 0,
 					"visible": true
@@ -208,7 +209,7 @@
 					"xSteps": 16,
 					"ySteps": 50,
 					"facingDegrees": 0,
-					"visible": false
+					"visible": true
 				},
 				{
 					"id": 3,
@@ -235,7 +236,7 @@
 					"xSteps": 16,
 					"ySteps": 46,
 					"facingDegrees": 0,
-					"visible": false
+					"visible": true
 				},
 				{
 					"id": 3,
@@ -262,7 +263,7 @@
 					"xSteps": 16,
 					"ySteps": 42,
 					"facingDegrees": 0,
-					"visible": false
+					"visible": true
 				},
 				{
 					"id": 3,
@@ -289,7 +290,7 @@
 					"xSteps": 16,
 					"ySteps": 42,
 					"facingDegrees": 0,
-					"visible": false
+					"visible": true
 				},
 				{
 					"id": 3,

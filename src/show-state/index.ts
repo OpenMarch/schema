@@ -11,9 +11,13 @@ export {
 	linearTrackAt,
 	pageIndexAt,
 	placePropPoint,
+	STRAIGHT_LINES_IN_TICKS_SINCE,
 	steppedTrackAt,
 	straightLineAt,
+	straightLineByTimeAt,
+	straightLinesInTicks,
 	tickAtBeatTime,
+	timeWalkShare,
 	walkShare,
 } from "./maths";
 export {
