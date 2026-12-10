@@ -1,0 +1,516 @@
+import { describe, expect, test } from "bun:test";
+import { existsSync, readFileSync } from "node:fs";
+import {
+	buildFixture,
+	exampleShows,
+	FIXTURES_DIR,
+	fixtureName,
+	readExample,
+	type ShowStateFixture,
+	tellingMoments,
+} from "../../scripts/show-state-fixtures";
+import { facingAt } from "../facing/facing";
+import { DEFAULT_PROP_FILL, propStateAt } from "../props/props";
+import { readOpenMarchShow } from "../read";
+import { SCHEMA_VERSION } from "../schema";
+import { linearAt, steppedAt } from "../tracks/tracks";
+import type { OpenMarchShowData } from "../types";
+import { visibleAt } from "../visible/visible";
+import {
+	beatStartsMs,
+	lastPageEndTick,
+	linearTrackAt,
+	steppedTrackAt,
+	tickAtBeatTime,
+} from "./maths";
+import {
+	createShowStateReader,
+	type ShowState,
+	showStateAt,
+} from "./showState";
+
+const TOLERANCE = 1e-9;
+
+/** `actual` matches `expected`, numbers within the tolerance; the path says where not */
+function expectClose(actual: unknown, expected: unknown, path = "") {
+	if (typeof expected === "number") {
+		expect(typeof actual, path).toBe("number");
+		const diff = Math.abs((actual as number) - expected);
+		if (!(diff <= TOLERANCE))
+			throw new Error(
+				`${path}: ${actual} is not within ${TOLERANCE} of ${expected}`,
+			);
+		return;
+	}
+	if (Array.isArray(expected)) {
+		expect(Array.isArray(actual), path).toBe(true);
+		expect((actual as unknown[]).length, path).toBe(expected.length);
+		expected.forEach((e, i) => {
+			expectClose((actual as unknown[])[i], e, `${path}[${i}]`);
+		});
+		return;
+	}
+	if (expected && typeof expected === "object") {
+		const a = actual as Record<string, unknown>;
+		expect(Object.keys(a).sort(), path).toEqual(Object.keys(expected).sort());
+		for (const [key, e] of Object.entries(expected))
+			expectClose(a[key], e, `${path}.${key}`);
+		return;
+	}
+	expect(actual, path).toEqual(expected);
+}
+
+const readFixture = (example: string): ShowStateFixture =>
+	JSON.parse(readFileSync(new URL(fixtureName(example), FIXTURES_DIR), "utf8"));
+
+const performer = (state: ShowState, id: number) => {
+	const found = state.performers.find((p) => p.id === id);
+	if (!found) throw new Error(`no performer ${id}`);
+	return found;
+};
+const prop = (state: ShowState, id: string) => {
+	const found = state.props.find((p) => p.id === id);
+	if (!found) throw new Error(`no prop ${id}`);
+	return found;
+};
+
+describe("the fixtures", () => {
+	test("every example show has one", () => {
+		expect(exampleShows().length).toBeGreaterThanOrEqual(3);
+		for (const example of exampleShows())
+			expect(
+				existsSync(new URL(fixtureName(example), FIXTURES_DIR)),
+				example,
+			).toBe(true);
+	});
+
+	for (const example of exampleShows())
+		test(`showStateAt matches fixtures/show-state/${fixtureName(example)}`, () => {
+			const fixture = readFixture(example);
+			const show = readExample(example);
+			expect(fixture.source).toBe(`examples/${example}`);
+			// the fixture covers today's telling moments
+			expect(fixture.moments).toEqual(tellingMoments(show));
+			expect(fixture.states).toHaveLength(fixture.moments.length);
+			fixture.moments.forEach(({ tick }, i) => {
+				expectClose(
+					showStateAt(show, tick),
+					fixture.states[i],
+					`${example}@${tick}`,
+				);
+			});
+			// and regenerating gives the same file
+			expectClose(buildFixture(example), fixture, example);
+		});
+
+	test("cover the moments the format cares about", () => {
+		const why = exampleShows().flatMap((example) =>
+			readFixture(example).moments.flatMap((m) => m.why),
+		);
+		for (const kind of [
+			"show start",
+			"starts",
+			"mid-move",
+			"inside a",
+			"before performer",
+			"key",
+			"after the last page",
+		])
+			expect(
+				why.some((w) => w.includes(kind)),
+				kind,
+			).toBe(true);
+	});
+});
+
+describe("showStateAt, checked by hand", () => {
+	test("exact paths: a half circle, a hold inside a path, and straight lines", () => {
+		const show = readExample("exact-paths.om");
+		// marcher 1's half circle from (-8, 20) to (8, 20) bows toward the back:
+		// half way it is on top of the circle, radius 8 around (0, 20)
+		const half = showStateAt(show, 2400);
+		expect(performer(half, 1).xSteps).toBeCloseTo(0, 12);
+		expect(performer(half, 1).ySteps).toBeCloseTo(28, 12);
+		// marcher 3 has no exact path: a straight line, half way from (-16, 30) to (-16, 40)
+		expect(performer(half, 3)).toEqual({
+			id: 3,
+			xSteps: -16,
+			ySteps: 35,
+			facingDegrees: 0,
+			visible: true,
+		});
+		// marcher 1 holds 2 counts on set 2, then walks 8 steps over 3 counts:
+		// 320 ticks into the walk is 2/9 of the way to (16, 28)
+		const walk = performer(showStateAt(show, 5600), 1);
+		expect(walk.xSteps).toBeCloseTo(8 + 16 / 9, 12);
+		expect(walk.ySteps).toBeCloseTo(20 + 16 / 9, 12);
+		// marcher 2 stands on set 2 for the 4 counts no path covers
+		const stand = performer(showStateAt(show, 5000), 2);
+		expect([stand.xSteps, stand.ySteps]).toEqual([0, 50]);
+	});
+
+	test("straight lines go at a steady speed in ticks, across a tempo change", () => {
+		const show = readExample("straight-lines.om");
+		// into set 3: 4 counts at 120, then 4 at 60; half the counts is half the way
+		expect(performer(showStateAt(show, 6240), 1)).toMatchObject({
+			xSteps: 8,
+			ySteps: 28,
+		});
+	});
+
+	test("the last page's walk lasts its duration, timed by the tempo", () => {
+		const show = readExample("straight-lines.om");
+		// set 4 starts on beat 17 and lasts 4 seconds at 60 bpm: 4 counts, to tick 10080
+		expect(performer(showStateAt(show, 9120), 1)).toMatchObject({
+			xSteps: 4,
+			ySteps: 36,
+		});
+		expect(performer(showStateAt(show, 10080), 1)).toMatchObject({
+			xSteps: 0,
+			ySteps: 36,
+		});
+		expect(performer(showStateAt(show, 50000), 1)).toMatchObject({
+			xSteps: 0,
+			ySteps: 36,
+		});
+	});
+
+	test("an older file: rotation_degrees is ignored, performerAppearance hides", () => {
+		const show = readExample("straight-lines.om");
+		// marcher 1 has rotation_degrees 90 on set 3: a reader that knows facing faces front
+		expect(performer(showStateAt(show, 6240), 1).facingDegrees).toBe(0);
+		// marcher 2's appearance hides it on page 4, from its start
+		expect(performer(showStateAt(show, 8159), 2).visible).toBe(true);
+		const hidden = performer(showStateAt(show, 8160), 2);
+		expect(hidden.visible).toBe(false);
+		// hidden performers are still placed
+		expect([hidden.xSteps, hidden.ySteps]).toEqual([16, 50]);
+	});
+
+	test("facing and visible tracks", () => {
+		const show = readExample("props.om");
+		// marcher 1 turns to the back over the 2 counts before count 5:
+		// two thirds of the way through, 120 degrees
+		expect(performer(showStateAt(show, 2080), 1).facingDegrees).toBeCloseTo(
+			120,
+			12,
+		);
+		expect(performer(showStateAt(show, 2400), 1).facingDegrees).toBe(180);
+		// marcher 2 faces side 2 throughout, from a key on tick 0
+		expect(performer(showStateAt(show, 0), 2).facingDegrees).toBe(90);
+		// marcher 3 is shown before its first key and hidden from set 2 on
+		expect(performer(showStateAt(show, 4319), 3).visible).toBe(true);
+		expect(performer(showStateAt(show, 4320), 3).visible).toBe(false);
+	});
+
+	test("props: order, color, size, visibility and center", () => {
+		const show = readExample("props.om");
+		const start = showStateAt(show, 0);
+		expect(start.props.map((p) => p.id)).toEqual(["1", "2", "3", "4"]);
+		expect(prop(start, "1").fill).toBe("rgba(40, 90, 160, 0.6)");
+		expect(prop(start, "2").fill).toBe(DEFAULT_PROP_FILL);
+		// the backdrop is hidden until set 2, but still placed
+		expect(prop(start, "3")).toMatchObject({
+			visible: false,
+			xSteps: 0,
+			ySteps: 60,
+			widthSteps: 24,
+			depthSteps: 4,
+		});
+		expect(prop(showStateAt(show, 4320), "3").visible).toBe(true);
+		// the tarp grows from 8 to 16 deep over the 4 counts before set 2
+		expect(prop(showStateAt(show, 3680), "1").depthSteps).toBeCloseTo(
+			8 + (8 * 1280) / 1920,
+			12,
+		);
+		// the platform walks straight into set 2 (its exact path starts at set 2)
+		expect(prop(showStateAt(show, 2400), "2")).toMatchObject({
+			xSteps: -12,
+			ySteps: 10,
+		});
+		// and an arc into set 3, bending 0.25 × 16 toward the back half way
+		const arc = prop(showStateAt(show, 6240), "2");
+		expect(arc.xSteps).toBeCloseTo(0, 12);
+		expect(arc.ySteps).toBeCloseTo(14, 12);
+		expect(arc.facingDegrees).toBeCloseTo(45, 12);
+	});
+
+	test("a prop's rings are scaled, turned anticlockwise and moved to its center", () => {
+		const show = readExample("props.om");
+		// the round platform at set 3: center (8, 10), 4 × 4, facing side 2 (90)
+		const platform = prop(showStateAt(show, 8160), "2");
+		expect(platform.facingDegrees).toBe(90);
+		const [right, , , , , , back] = platform.rings[0]?.points ?? [];
+		// its own right, [0.5, 0], turns to the back: (8, 10 + 2)
+		expect(right?.[0]).toBeCloseTo(8, 12);
+		expect(right?.[1]).toBeCloseTo(12, 12);
+		// its own back, [0, 0.5], turns to side 1 (the audience's left): (8 − 2, 10)
+		expect(back?.[0]).toBeCloseTo(6, 12);
+		expect(back?.[1]).toBeCloseTo(10, 12);
+		// the marimba, facing front: two rings, each [x, y] × (4, 1.5) + (0, −4)
+		const marimba = prop(showStateAt(show, 0), "4");
+		expect(marimba.rings).toHaveLength(2);
+		expect(marimba.rings[0]?.points[2]).toEqual([2, -4 + 0.1 * 1.5]);
+		expect(marimba.rings[1]?.closed).toBe(true);
+	});
+});
+
+/**
+ * OpenMarch's own 2D drawing of a prop (`placeOutline` in the desktop app,
+ * `apps/desktop/src/items/itemOutlines.ts`), copied here: y down the screen,
+ * the Outline turned clockwise on screen by `rotation`, which is the facing
+ * negated (`rotationOfFacing` in `propTurns.ts`). The file's points have y up
+ * the field, so they are flipped in and the result flipped out.
+ */
+function desktopPlaced(
+	points: readonly (readonly [number, number])[],
+	width: number,
+	depth: number,
+	facing: number,
+	cx: number,
+	cy: number,
+): [number, number][] {
+	const rotation = facing === 0 ? 0 : -facing;
+	const radians = (rotation * Math.PI) / 180;
+	const cos = Math.cos(radians);
+	const sin = Math.sin(radians);
+	const center = { x: cx, y: -cy };
+	return points.map(([px, py]) => {
+		const p = { x: px * width, y: -py * depth };
+		const screen = {
+			x: center.x + p.x * cos - p.y * sin,
+			y: center.y + p.x * sin + p.y * cos,
+		};
+		return [screen.x, -screen.y];
+	});
+}
+
+test("props land and turn as OpenMarch draws them", () => {
+	const show = readExample("props.om");
+	const reader = createShowStateReader(show);
+	for (const tick of [0, 2400, 5000, 6240, 6880, 8160]) {
+		const state = reader.stateAt(tick);
+		for (const [i, item] of (show.props?.items ?? []).entries()) {
+			const placed = state.props[i];
+			if (!placed) throw new Error("missing prop");
+			item.rings.forEach((ring, r) => {
+				expectClose(
+					placed.rings[r]?.points,
+					desktopPlaced(
+						ring.points,
+						placed.widthSteps,
+						placed.depthSteps,
+						placed.facingDegrees,
+						placed.xSteps,
+						placed.ySteps,
+					),
+					`${item.id}@${tick}`,
+				);
+			});
+		}
+	}
+});
+
+describe("the pure track readers", () => {
+	test("agree with linearAt, steppedAt, facingAt, visibleAt and propStateAt", () => {
+		const show = readExample("props.om");
+		const ticks = Array.from({ length: 200 }, (_, i) => i * 47.5);
+		for (const item of show.props?.items ?? []) {
+			const facing = item.facing ?? [];
+			const visible = item.visible ?? [];
+			for (const tick of ticks) {
+				const state = propStateAt(item, tick);
+				expect(
+					linearTrackAt(
+						item.size.map((k) => k.tick),
+						item.size.map((k) => k.easeTicks),
+						item.size.map((k) => k.widthSteps),
+						0,
+						item.size.length,
+						Number.NaN,
+						tick,
+					),
+				).toBe(state.widthSteps);
+				expect(
+					linearTrackAt(
+						facing.map((k) => k.tick),
+						facing.map((k) => k.easeTicks),
+						facing.map((k) => k.degrees),
+						0,
+						facing.length,
+						0,
+						tick,
+					),
+				).toBe(state.facingDegrees);
+				expect(
+					steppedTrackAt(
+						visible.map((k) => k.tick),
+						visible.map((k) => (k.visible ? 1 : 0)),
+						0,
+						visible.length,
+						1,
+						tick,
+					) === 1,
+				).toBe(state.visible);
+			}
+		}
+		for (const entry of show.facing ?? [])
+			for (const tick of ticks)
+				expect(
+					linearTrackAt(
+						entry.keys.map((k) => k.tick),
+						entry.keys.map((k) => k.easeTicks),
+						entry.keys.map((k) => k.degrees),
+						0,
+						entry.keys.length,
+						0,
+						tick,
+					),
+				).toBe(facingAt(entry.keys, tick));
+		for (const entry of show.visible ?? [])
+			for (const tick of ticks)
+				expect(
+					steppedTrackAt(
+						entry.keys.map((k) => k.tick),
+						entry.keys.map((k) => (k.visible ? 1 : 0)),
+						0,
+						entry.keys.length,
+						1,
+						tick,
+					) === 1,
+				).toBe(visibleAt(entry.keys, tick));
+	});
+
+	test("read a track inside shared flat arrays", () => {
+		// two tracks in one list: keys 0–1 and 2–3
+		const ticks = [0, 960, 480, 1440];
+		const eases = [0, 480, 0, 960];
+		const values = [10, 20, 100, 200];
+		const keys = [
+			{ tick: 480, easeTicks: 0, v: 100 },
+			{ tick: 1440, easeTicks: 960, v: 200 },
+		];
+		for (const tick of [0, 300, 480, 700, 1000, 1440, 2000])
+			expect(linearTrackAt(ticks, eases, values, 2, 2, 0, tick)).toBe(
+				linearAt(keys, tick, (k) => k.v, 0),
+			);
+		expect(steppedTrackAt(ticks, values, 2, 2, 7, 479)).toBe(7);
+		expect(steppedTrackAt(ticks, values, 2, 2, 7, 480)).toBe(
+			steppedAt(keys, 480, (k) => k.v, 7).value,
+		);
+		expect(linearTrackAt([], [], [], 0, 0, 5, 100)).toBe(5);
+	});
+});
+
+describe("timing", () => {
+	test("a tempo-0 first beat and none give the same ticks", () => {
+		const withZero = beatStartsMs([
+			{ tempo: 0, numberOfBeats: 1 },
+			{ tempo: 120, numberOfBeats: 4 },
+			{ tempo: 60, numberOfBeats: 4 },
+		]);
+		const without = beatStartsMs([
+			{ tempo: 120, numberOfBeats: 4 },
+			{ tempo: 60, numberOfBeats: 4 },
+		]);
+		expect(withZero).toEqual(without);
+		// beat 5 (the first at 60) starts 2 s in; 2.5 s in is half way through it
+		expect(tickAtBeatTime(without, 2500)).toBe(5.5 * 480);
+		// a last page from beat 5 lasting 2 s ends 2 counts later
+		expect(lastPageEndTick(without, 5 * 480, 2)).toBe(7 * 480);
+		// past the music, beats keep the last one's length
+		expect(lastPageEndTick(without, 9 * 480, 2)).toBe(11 * 480);
+		expect(lastPageEndTick(without, 9 * 480, 0)).toBe(9 * 480);
+	});
+});
+
+describe("reading shows", () => {
+	test("pages are taken in startBeatIndex order, whatever the file's order", () => {
+		const show = readExample("straight-lines.om");
+		const shuffled = { ...show, pages: [...show.pages].reverse() };
+		for (const tick of [0, 2400, 6240, 9120, 12000])
+			expect(showStateAt(shuffled, tick)).toEqual(showStateAt(show, tick));
+	});
+
+	test("a page with no coordinate keeps the spot before it", () => {
+		const show = readExample("straight-lines.om");
+		const gap: OpenMarchShowData = {
+			...show,
+			coordinates: show.coordinates.filter(
+				(c) => !(c.marcherId === "1" && c.pageId === "12"),
+			),
+		};
+		// set 3 missing: marcher 1 stays on set 2 (8, 20) through the walk into set 3
+		expect(performer(showStateAt(gap, 6240), 1)).toMatchObject({
+			xSteps: 8,
+			ySteps: 20,
+		});
+		const none: OpenMarchShowData = {
+			...show,
+			coordinates: show.coordinates.filter((c) => c.marcherId !== "1"),
+		};
+		expect(performer(showStateAt(none, 6240), 1)).toMatchObject({
+			xSteps: 0,
+			ySteps: 0,
+		});
+	});
+});
+
+describe("files from older schema versions", () => {
+	const versions = exampleShows().map((example) => {
+		const raw = JSON.parse(
+			readFileSync(
+				new URL(`../../examples/${example}`, import.meta.url),
+				"utf8",
+			),
+		);
+		return { example, raw, version: raw.omSchemaVersion as string };
+	});
+
+	test("the examples include each older version", () => {
+		const found = new Set(versions.map((v) => v.version));
+		for (const version of ["0.2.0", "0.3.0", SCHEMA_VERSION])
+			expect(found.has(version), version).toBe(true);
+	});
+
+	for (const { example, raw, version } of versions)
+		test(`${example} (schema ${version}) reads and resolves`, () => {
+			const result = readOpenMarchShow(raw);
+			if (!result.success) throw result.error;
+			expect(result.skipped).toEqual([]);
+			for (const { tick } of tellingMoments(result.data)) {
+				const state = showStateAt(result.data, tick);
+				expect(state.performers).toHaveLength(raw.performers.length);
+				for (const p of state.performers)
+					for (const n of [p.xSteps, p.ySteps, p.facingDegrees])
+						expect(Number.isFinite(n)).toBe(true);
+				for (const p of state.props)
+					for (const ring of p.rings)
+						for (const point of ring.points)
+							expect(point.every(Number.isFinite)).toBe(true);
+			}
+		});
+
+	test("a show without the new fields places performers as before", () => {
+		const show = readExample("props.om");
+		const {
+			props: _props,
+			facing: _facing,
+			visible: _visible,
+			...older
+		} = show;
+		for (const { tick } of tellingMoments(show)) {
+			const now = showStateAt(show, tick);
+			const before = showStateAt(older, tick);
+			expect(before.props).toEqual([]);
+			before.performers.forEach((p, i) => {
+				expect(p.facingDegrees).toBe(0);
+				expect(p.visible).toBe(true);
+				expect([p.xSteps, p.ySteps]).toEqual([
+					now.performers[i]?.xSteps as number,
+					now.performers[i]?.ySteps as number,
+				]);
+			});
+		}
+	});
+});

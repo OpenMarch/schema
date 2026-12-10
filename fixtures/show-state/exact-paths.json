@@ -1,0 +1,347 @@
+{
+	"source": "examples/exact-paths.om",
+	"moments": [
+		{
+			"tick": 0,
+			"why": [
+				"show start",
+				"page 1 starts"
+			]
+		},
+		{
+			"tick": 480,
+			"why": [
+				"page 2 starts",
+				"performer 1's exact path starts",
+				"performer 2's exact path starts"
+			]
+		},
+		{
+			"tick": 1760,
+			"why": [
+				"a third along performer 1's exact path",
+				"a third along performer 2's exact path"
+			]
+		},
+		{
+			"tick": 2400,
+			"why": [
+				"mid-move into page 2"
+			]
+		},
+		{
+			"tick": 4320,
+			"why": [
+				"page 3 starts",
+				"performer 1's exact path ends",
+				"performer 1's exact path starts",
+				"performer 2's exact path ends"
+			]
+		},
+		{
+			"tick": 5600,
+			"why": [
+				"a third along performer 1's exact path"
+			]
+		},
+		{
+			"tick": 6240,
+			"why": [
+				"mid-move into page 3",
+				"performer 2's exact path starts"
+			]
+		},
+		{
+			"tick": 6880,
+			"why": [
+				"a third along performer 2's exact path"
+			]
+		},
+		{
+			"tick": 8160,
+			"why": [
+				"last walk ends (page 3)",
+				"performer 1's exact path ends",
+				"performer 2's exact path ends"
+			]
+		},
+		{
+			"tick": 9120,
+			"why": [
+				"after the last page"
+			]
+		}
+	],
+	"states": [
+		{
+			"tick": 0,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": -8,
+					"ySteps": 20,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": -8,
+					"ySteps": 40,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 30,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 480,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": -8,
+					"ySteps": 20,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": -8,
+					"ySteps": 40,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 30,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 1760,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": -4.000000000000002,
+					"ySteps": 26.928203230275507,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": -7.5303347576633906,
+					"ySteps": 46.35314721678423,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 33.333333333333336,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 2400,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 0,
+					"ySteps": 28,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": -6.75060849801713,
+					"ySteps": 49.44100437060582,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 35,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 4320,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 8,
+					"ySteps": 20,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 0,
+					"ySteps": 50,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 40,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 5600,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 9.777777777777777,
+					"ySteps": 21.77777777777778,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 0,
+					"ySteps": 50,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -18.666666666666668,
+					"ySteps": 40,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 6240,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 13.333333333333332,
+					"ySteps": 25.333333333333332,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 0,
+					"ySteps": 50,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -20,
+					"ySteps": 40,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 6880,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 15.11111111111111,
+					"ySteps": 28.88888888888889,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 4.958001056590917,
+					"ySteps": 46.473917781779434,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -21.333333333333332,
+					"ySteps": 40,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 8160,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 8,
+					"ySteps": 36,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 16,
+					"ySteps": 50,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -24,
+					"ySteps": 40,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 9120,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 8,
+					"ySteps": 36,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 16,
+					"ySteps": 50,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -24,
+					"ySteps": 40,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		}
+	]
+}

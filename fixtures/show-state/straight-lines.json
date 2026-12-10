@@ -1,0 +1,305 @@
+{
+	"source": "examples/straight-lines.om",
+	"moments": [
+		{
+			"tick": 0,
+			"why": [
+				"show start",
+				"page 1 starts"
+			]
+		},
+		{
+			"tick": 480,
+			"why": [
+				"page 2 starts"
+			]
+		},
+		{
+			"tick": 2400,
+			"why": [
+				"mid-move into page 2"
+			]
+		},
+		{
+			"tick": 4320,
+			"why": [
+				"page 3 starts"
+			]
+		},
+		{
+			"tick": 6240,
+			"why": [
+				"mid-move into page 3"
+			]
+		},
+		{
+			"tick": 8160,
+			"why": [
+				"page 4 starts"
+			]
+		},
+		{
+			"tick": 9120,
+			"why": [
+				"mid-move into page 4"
+			]
+		},
+		{
+			"tick": 10080,
+			"why": [
+				"last walk ends (page 4)"
+			]
+		},
+		{
+			"tick": 11040,
+			"why": [
+				"after the last page"
+			]
+		}
+	],
+	"states": [
+		{
+			"tick": 0,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": -8,
+					"ySteps": 20,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": -8,
+					"ySteps": 40,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 30,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 480,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": -8,
+					"ySteps": 20,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": -8,
+					"ySteps": 40,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 30,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 2400,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 0,
+					"ySteps": 20,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": -4,
+					"ySteps": 45,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 30,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 4320,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 8,
+					"ySteps": 20,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 0,
+					"ySteps": 50,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 30,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 6240,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 8,
+					"ySteps": 28,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 8,
+					"ySteps": 50,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 30,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 8160,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 8,
+					"ySteps": 36,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 16,
+					"ySteps": 50,
+					"facingDegrees": 0,
+					"visible": false
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 30,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 9120,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 4,
+					"ySteps": 36,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 16,
+					"ySteps": 46,
+					"facingDegrees": 0,
+					"visible": false
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 30,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 10080,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 0,
+					"ySteps": 36,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 16,
+					"ySteps": 42,
+					"facingDegrees": 0,
+					"visible": false
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 30,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		},
+		{
+			"tick": 11040,
+			"performers": [
+				{
+					"id": 1,
+					"xSteps": 0,
+					"ySteps": 36,
+					"facingDegrees": 0,
+					"visible": true
+				},
+				{
+					"id": 2,
+					"xSteps": 16,
+					"ySteps": 42,
+					"facingDegrees": 0,
+					"visible": false
+				},
+				{
+					"id": 3,
+					"xSteps": -16,
+					"ySteps": 30,
+					"facingDegrees": 0,
+					"visible": true
+				}
+			],
+			"props": []
+		}
+	]
+}
