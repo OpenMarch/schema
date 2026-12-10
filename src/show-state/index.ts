@@ -9,7 +9,10 @@ export {
 	keyIndexAt,
 	lastPageEndTick,
 	linearTrackAt,
+	PAGE_SWITCH_EARLY_MS,
+	pageAtTimeMs,
 	pageIndexAt,
+	pageTimesMs,
 	placePropPoint,
 	STRAIGHT_LINES_IN_TICKS_SINCE,
 	steppedTrackAt,
@@ -17,7 +20,6 @@ export {
 	straightLineByTimeAt,
 	straightLinesInTicks,
 	tickAtBeatTime,
-	timeWalkShare,
 	walkShare,
 } from "./maths";
 export {

@@ -6,6 +6,10 @@ Every `.om` here has its expected moments in [`fixtures/show-state/`](../fixture
 
 `straight-lines.om` is a show as schema `0.2.0` wrote it, before exact paths, props and tracks: three marchers over four sets, straight lines only. Like OpenMarch's own export, its `tempoSections` leave out the tempo-0 first beat. The walk into set 3 changes tempo half way (4 counts at 120, then 4 at 60); being older than `0.4.0`, its straight lines go at a steady speed in playback time, so half the counts is a third of the way. The last set's walk lasts its `duration` (4 counts at 60) while the music runs 4 counts longer, marcher 1 has the older `rotation_degrees` on set 3, and `performerAppearance` says marcher 2 is hidden on page 4, which readers don't use for hiding (marcher 2 is drawn). The tests check that today's reader still reads it and places everyone.
 
+## Page durations that don't add up to the tempo
+
+`tempo-durations.om` is an older file (`0.2.0`) like a hand-edited one from the phone tests: 120 bpm, with 60 bpm on beats 13 to 20, but page durations that count the slow beats from beat 12, so the walk into set 3 lasts 6.5 s and the walk into set 4 5.5 s, where the tempo gives 6 s each. Phones time older files' walks by the durations from 0 s at the walk into set 2, and put a count on the music clock, so on page 3, count 5 (7 s) marcher T1 is 3 of 6.5 s into its walk (0.4615 of the way), and when page 4 starts by the ticks (10 s) it is still walking into set 3, until 10.5 s. Marcher M1 stands still until it walks into set 4.
+
 ## A file with no version
 
 `no-version.om` is `straight-lines.om` without `omSchemaVersion` (and with its own title). Reading fills in the schema's current version, but a file that says nothing counts as older: its straight lines go in playback time, and its fixture matches `straight-lines.om`'s moment for moment. Readers get the version the file carried from `readOpenMarchShow`'s `fileSchemaVersion` (or `fileSchemaVersionOf`) and pass it to `showStateAt`.

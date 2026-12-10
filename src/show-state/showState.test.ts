@@ -21,12 +21,16 @@ import type { OpenMarchShowData } from "../types";
 import { visibleAt } from "../visible/visible";
 import {
 	beatStartsMs,
+	beatTimeAtTick,
 	lastPageEndTick,
 	linearTrackAt,
+	PAGE_SWITCH_EARLY_MS,
+	pageAtTimeMs,
+	pageTimesMs,
 	steppedTrackAt,
+	straightLineByTimeAt,
 	straightLinesInTicks,
 	tickAtBeatTime,
-	timeWalkShare,
 } from "./maths";
 import {
 	createShowStateReader,
@@ -254,8 +258,67 @@ describe("showStateAt, checked by hand", () => {
 			undefined,
 		])
 			expect(straightLinesInTicks(version), String(version)).toBe(false);
-		// a walk the tempo gives no time goes evenly in ticks
-		expect(timeWalkShare([0, 0], 480, 1440, 960)).toBe(0.5);
+	});
+
+	test("before 0.4.0, the walks follow the page durations, as phones draw them", () => {
+		// tempo-durations.om: 120 bpm, then 60 on beats 13 to 20, then 120; the
+		// page durations count the slow beats from beat 12 (as a hand-edited file
+		// did), so the walk into set 3 lasts 6.5 s and into set 4 5.5 s, where the
+		// tempo gives 6 s each. Phones time walks by the durations from 0 s at page 2.
+		const { show, fileSchemaVersion } = readExampleFile("tempo-durations.om");
+		expect(fileSchemaVersion).toBe("0.2.0");
+		const at = (tick: number, id: number) =>
+			performer(showStateAt(show, tick, { fileSchemaVersion }), id);
+		// page 3, count 5 (tick 6720) is 7 s on the music clock: 3 of the walk's
+		// 6.5 s, 13 steps at 2 steps a second (0.4615 of the way), as OTM draws it
+		expect(at(6720, 1).xSteps).toBe(8);
+		expect(at(6720, 1).ySteps).toBeCloseTo(26, 12);
+		// page 4, count 2 (tick 9120) is 12 s: 1.5 of set 4's 5.5 s (0.2727)
+		expect(at(9120, 1).xSteps).toBeCloseTo(5, 12);
+		expect(at(9120, 1).ySteps).toBe(33);
+		expect(at(9120, 2).xSteps).toBeCloseTo(19, 12);
+		expect(at(9120, 2).ySteps).toBeCloseTo(43, 12);
+		// page 4 starts on tick 8160 (10 s), but the walk into set 3 runs to 10.5 s
+		expect(at(8160, 1).ySteps).toBeCloseTo(32, 12);
+		expect(at(8160, 2)).toMatchObject({ xSteps: 16, ySteps: 40 });
+		// ...and OTM moves on to the next walk 1 ms early, standing on set 3
+		const beatMs = beatStartsMs(show.tempoSections);
+		const early = tickAtBeatTime(beatMs, 10500 - PAGE_SWITCH_EARLY_MS / 2);
+		expect(at(early, 1)).toMatchObject({ xSteps: 8, ySteps: 33 });
+		// the last walk, 16 s to 20 s, agrees with the tempo; then on set 5
+		expect(at(12000 + 960, 1).ySteps).toBeCloseTo(33 - 13 / 4, 12);
+		expect(at(15840, 1)).toMatchObject({ xSteps: -3, ySteps: 20 });
+		expect(at(50000, 1)).toMatchObject({ xSteps: -3, ySteps: 20 });
+		// the same file marked 0.4.0 walks in ticks: half the counts, half the way
+		expect(
+			performer(showStateAt({ ...show, omSchemaVersion: "0.4.0" }, 6240), 1)
+				.ySteps,
+		).toBeCloseTo(26.5, 12);
+	});
+
+	test("OTM's page clock, step by step", () => {
+		// page 1's duration isn't used; page 2 starts at 0 ms
+		expect(pageTimesMs([3, 4, 6.5, 5.5])).toEqual([0, 4000, 10500, 16000]);
+		expect(pageTimesMs([])).toEqual([]);
+		const pages = [0, 4000, 4000, 8000];
+		expect(pageAtTimeMs(pages, 0)).toBe(0);
+		expect(pageAtTimeMs(pages, 3998)).toBe(0);
+		// 1 ms early onto the next walk; walks starting together (a page with
+		// no duration) give way to the last of them when their time comes
+		expect(pageAtTimeMs(pages, 3999)).toBe(1);
+		expect(pageAtTimeMs(pages, 4000)).toBe(2);
+		expect(pageAtTimeMs(pages, 9000)).toBe(3);
+		expect(pageAtTimeMs(pages, Number.NaN)).toBe(0);
+		// a walk with no duration is done at once: on the third set at 4 s
+		const out = [0, 0];
+		const beatMs = beatStartsMs([{ tempo: 120, numberOfBeats: 24 }]);
+		const xs = [0, 8, 16, 24];
+		straightLineByTimeAt(pages, beatMs, xs, xs, 0, 9 * 480, out);
+		expect(beatTimeAtTick(beatMs, 9 * 480)).toBe(4000);
+		expect(out).toEqual([16, 16]);
+		// before page 2's walk starts, on the first set
+		straightLineByTimeAt(pages, beatMs, xs, xs, 0, 0, out);
+		expect(out).toEqual([0, 0]);
 	});
 
 	test("the last page's walk lasts its duration, timed by the tempo", () => {

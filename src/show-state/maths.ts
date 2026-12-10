@@ -81,18 +81,78 @@ export function straightLineAt(
 	out[1] = blend(ys[a] as number, ys[a + 1] as number, share);
 }
 
+/** How early OTM moves on to the next walk, in ms (its `TIMESTAMP_EPSILON`) */
+export const PAGE_SWITCH_EARLY_MS = 1;
+
+/**
+ * OTM's page clock, which times straight lines in a file older than 0.4.0
+ * (`straightLineByTimeAt`): entry `p` is when the walk into set `p + 1`
+ * starts, in ms of playback, which is where the walk into set `p` ends.
+ * `durationsSeconds` are the pages' `duration`s, pages sorted by start.
+ * Page 1's walk starts at 0 ms (the first counted beat), each walk lasts its
+ * page's `duration`, and the first page's `duration` is not used, as OTM's
+ * `getPageTimestamps` does it. Build this once per show.
+ */
+export function pageTimesMs(durationsSeconds: ArrayLike<number>): number[] {
+	if (durationsSeconds.length === 0) return [];
+	const out = [0];
+	let seconds = 0;
+	for (let p = 1; p < durationsSeconds.length; p++) {
+		const end = seconds + (durationsSeconds[p] as number);
+		out.push(end * 1000);
+		seconds = end;
+	}
+	return out;
+}
+
+/**
+ * The walk OTM draws at playback time `ms`: an index into `pageTimesMs`,
+ * where entry `p` is the walk from set `p` to set `p + 1`. OTM moves on to
+ * the next walk `PAGE_SWITCH_EARLY_MS` before it starts (standing on its
+ * first set), and when several start together (pages with no duration) it
+ * goes on to the last of them at their start. The same binary search as
+ * OTM's `determineCurrentPosition`, kept as it is.
+ */
+export function pageAtTimeMs(pageMs: ArrayLike<number>, ms: number): number {
+	const n = pageMs.length;
+	if (n === 0) return 0;
+	const t = Number.isFinite(ms) ? ms : 0;
+	let low = 0;
+	let high = n - 1;
+	while (low <= high) {
+		const mid = Math.floor((low + high) / 2);
+		if (t < (pageMs[mid] as number)) high = mid - 1;
+		else if (
+			mid < n - 1 &&
+			t >= (pageMs[mid + 1] as number) - PAGE_SWITCH_EARLY_MS
+		)
+			low = mid + 1;
+		else return mid;
+	}
+	return Math.max(0, Math.min(low, n - 1));
+}
+
 /**
  * Where a performer or prop is at `tick` when it walks straight lines between
  * sets in a file older than 0.4.0 (see `straightLinesInTicks`), written to
- * `out[0]` (x) and `out[1]` (y): the same walks as `straightLineAt`, but at a
- * steady speed in **playback time**, as phones drew them before 0.4.0. Inside
- * a move with a tempo change, the slower counts cover more ground per count.
- * `beatMs` is `beatStartsMs(tempoSections)`. A walk the tempo gives no time
- * to goes at a steady speed in ticks instead.
+ * `out[0]` (x) and `out[1]` (y), exactly as phones (OTM) draw these files:
+ *
+ * - The tick is put on the music clock, `beatTimeAtTick(beatMs, tick)` with
+ *   `beatMs` from `beatStartsMs(tempoSections)`: where OTM stands when stepped
+ *   to that count.
+ * - The walk and how far along it is come from that time and the page
+ *   `duration`s (`pageTimesMs`), at a steady speed in playback time, not from
+ *   the tick's page. When the durations add up to the tempo (as OpenMarch
+ *   writes them), each walk runs from its page's start to the next page's
+ *   start, and inside a move with a tempo change the slower counts cover more
+ *   ground. When they don't, the walks follow the durations: a performer may
+ *   still be walking into a set after the tick of its page has passed.
+ * - After the last walk, on the last set.
+ *
+ * `xs` and `ys` hold its spot on each set in page order, from index `from`.
  */
 export function straightLineByTimeAt(
-	pageStartTicks: ArrayLike<number>,
-	pageEndTicks: ArrayLike<number>,
+	pageMs: ArrayLike<number>,
 	beatMs: ArrayLike<number>,
 	xs: ArrayLike<number>,
 	ys: ArrayLike<number>,
@@ -100,42 +160,20 @@ export function straightLineByTimeAt(
 	tick: number,
 	out: number[],
 ): void {
-	const p = pageIndexAt(pageStartTicks, tick);
-	if (p <= 0) {
-		out[0] = xs[from] as number;
-		out[1] = ys[from] as number;
+	const ms = beatTimeAtTick(beatMs, tick);
+	const p = pageAtTimeMs(pageMs, ms);
+	if (p >= pageMs.length - 1) {
+		out[0] = xs[from + p] as number;
+		out[1] = ys[from + p] as number;
 		return;
 	}
-	const share = timeWalkShare(
-		beatMs,
-		pageStartTicks[p] as number,
-		pageEndTicks[p] as number,
-		tick,
-	);
-	const a = from + p - 1;
+	const start = pageMs[p] as number;
+	const span = (pageMs[p + 1] as number) - start;
+	const raw = span > 0 ? (ms - start) / span : 0;
+	const share = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0;
+	const a = from + p;
 	out[0] = blend(xs[a] as number, xs[a + 1] as number, share);
 	out[1] = blend(ys[a] as number, ys[a + 1] as number, share);
-}
-
-/**
- * How far through a walk from `startTick` to `endTick` the tick is, 0 to 1,
- * at a steady speed in playback time (`beatMs` from `beatStartsMs`). A walk
- * the tempo gives no time to goes at a steady speed in ticks
- * (`walkShare`).
- */
-export function timeWalkShare(
-	beatMs: ArrayLike<number>,
-	startTick: number,
-	endTick: number,
-	tick: number,
-): number {
-	if (tick <= startTick) return endTick > startTick ? 0 : 1;
-	if (tick >= endTick) return 1;
-	const from = beatTimeAtTick(beatMs, startTick);
-	const to = beatTimeAtTick(beatMs, endTick);
-	if (!(to > from)) return walkShare(startTick, endTick, tick);
-	const share = (beatTimeAtTick(beatMs, tick) - from) / (to - from);
-	return share < 0 ? 0 : share > 1 ? 1 : share;
 }
 
 /** The first `omSchemaVersion` whose straight lines go at a steady speed in ticks */

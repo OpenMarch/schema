@@ -1,0 +1,189 @@
+{
+	"schema": "https://openmarch.com/schema/0.1.0",
+	"omSchemaVersion": "0.2.0",
+	"metadata": {
+		"createdAtUtc": "2026-11-22T12:00:00Z",
+		"info": {
+			"title": "Durations and tempo example"
+		},
+		"performanceArea": {
+			"yOrigin": "front",
+			"inchesPerStep": 22.5,
+			"xCheckpoints": [
+				{
+					"name": "50 yard line",
+					"terseName": "50",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": 0
+				}
+			],
+			"yCheckpoints": [
+				{
+					"name": "Front sideline",
+					"terseName": "FSL",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromYOrigin": 0
+				}
+			],
+			"widthFeet": 360,
+			"heightFeet": 160,
+			"useHashes": true
+		}
+	},
+	"performers": [
+		{
+			"id": 1,
+			"label": "T1",
+			"section": "Trumpet"
+		},
+		{
+			"id": 2,
+			"label": "M1",
+			"section": "Mellophone"
+		}
+	],
+	"pages": [
+		{
+			"id": "20",
+			"name": "1",
+			"startBeatIndex": 0,
+			"duration": 0
+		},
+		{
+			"id": "21",
+			"name": "2",
+			"startBeatIndex": 1,
+			"duration": 4
+		},
+		{
+			"id": "22",
+			"name": "3",
+			"startBeatIndex": 9,
+			"duration": 6.5
+		},
+		{
+			"id": "23",
+			"name": "4",
+			"startBeatIndex": 17,
+			"duration": 5.5
+		},
+		{
+			"id": "24",
+			"name": "5",
+			"startBeatIndex": 25,
+			"duration": 4
+		}
+	],
+	"tempoSections": [
+		{
+			"tempo": 120,
+			"numberOfBeats": 12
+		},
+		{
+			"tempo": 60,
+			"numberOfBeats": 8
+		},
+		{
+			"tempo": 120,
+			"numberOfBeats": 12
+		}
+	],
+	"coordinates": [
+		{
+			"marcherId": "1",
+			"pageId": "20",
+			"xSteps": -8,
+			"ySteps": 20
+		},
+		{
+			"marcherId": "1",
+			"pageId": "21",
+			"xSteps": 8,
+			"ySteps": 20
+		},
+		{
+			"marcherId": "1",
+			"pageId": "22",
+			"xSteps": 8,
+			"ySteps": 33
+		},
+		{
+			"marcherId": "1",
+			"pageId": "23",
+			"xSteps": -3,
+			"ySteps": 33
+		},
+		{
+			"marcherId": "1",
+			"pageId": "24",
+			"xSteps": -3,
+			"ySteps": 20
+		},
+		{
+			"marcherId": "2",
+			"pageId": "20",
+			"xSteps": 16,
+			"ySteps": 40
+		},
+		{
+			"marcherId": "2",
+			"pageId": "21",
+			"xSteps": 16,
+			"ySteps": 40
+		},
+		{
+			"marcherId": "2",
+			"pageId": "22",
+			"xSteps": 16,
+			"ySteps": 40
+		},
+		{
+			"marcherId": "2",
+			"pageId": "23",
+			"xSteps": 27,
+			"ySteps": 51
+		},
+		{
+			"marcherId": "2",
+			"pageId": "24",
+			"xSteps": 27,
+			"ySteps": 51
+		}
+	],
+	"measures": [
+		{
+			"startBeatIndex": 1,
+			"name": "1"
+		},
+		{
+			"startBeatIndex": 5,
+			"name": "2"
+		},
+		{
+			"startBeatIndex": 9,
+			"name": "3"
+		},
+		{
+			"startBeatIndex": 13,
+			"name": "4"
+		},
+		{
+			"startBeatIndex": 17,
+			"name": "5"
+		},
+		{
+			"startBeatIndex": 21,
+			"name": "6"
+		},
+		{
+			"startBeatIndex": 25,
+			"name": "7"
+		},
+		{
+			"startBeatIndex": 29,
+			"name": "8"
+		}
+	]
+}

@@ -11,6 +11,7 @@ import {
 	beatStartsMs,
 	lastPageEndTick,
 	linearTrackAt,
+	pageTimesMs,
 	placePropPoint,
 	steppedTrackAt,
 	straightLineAt,
@@ -20,9 +21,9 @@ import {
 
 /**
  * The parts of a read show that `showStateAt` uses. `omSchemaVersion` picks
- * how straight lines are timed (`straightLinesInTicks`) unless
- * `ShowStateOptions.fileSchemaVersion` is given; left out, the older rule
- * applies.
+ * how straight lines are timed (`straightLinesInTicks`) only when no
+ * `ShowStateOptions` are passed; left out, the older rule applies. A parsed
+ * show always has one (see `ShowStateOptions`).
  */
 export type ShowStateSource = Pick<
 	OpenMarchShowData,
@@ -38,10 +39,16 @@ export type ShowStateSource = Pick<
 	Partial<Pick<OpenMarchShowData, "omSchemaVersion">>;
 
 /**
- * How to read a show. Pass `readOpenMarchShow`'s result itself (or
- * `{ fileSchemaVersion }` from it): a file with no `omSchemaVersion` is read
- * as the schema's current version, so the parsed `omSchemaVersion` can't tell
- * a file that left it out from a new one.
+ * How to read a show. **Callers should always pass the read result**:
+ * `readOpenMarchShow`'s result itself, or `{ fileSchemaVersion }` from it
+ * (`fileSchemaVersionOf(json)` gives the same from the raw JSON).
+ *
+ * Without it, `showStateAt` goes by `show.omSchemaVersion`, and parsing fills
+ * a missing version with the schema's default (`SCHEMA_VERSION`), so a
+ * file that had no version walks in ticks instead of as the older file it is.
+ * `showStateAt` can't catch that itself: OpenMarch writes that same version
+ * into every new file, so a parsed show with the default looks the same
+ * whether the file carried it or not.
  */
 export interface ShowStateOptions {
 	/**
@@ -185,9 +192,9 @@ function coordinatesByOwner<C extends { pageId: string }>(
 
 /**
  * Get a show ready to read at many moments. Pass read data
- * (`readOpenMarchShow`): this checks nothing. Pass the read result as
- * `options` too, so a file without `omSchemaVersion` is timed as an older one
- * (`ShowStateOptions`).
+ * (`readOpenMarchShow`): this checks nothing. Always pass the read result as
+ * `options` too (`createShowStateReader(read.data, read)`), so a file without
+ * `omSchemaVersion` is timed as an older one (`ShowStateOptions`).
  */
 export function createShowStateReader(
 	show: ShowStateSource,
@@ -211,6 +218,8 @@ export function createShowStateReader(
 		if (next !== undefined) return next;
 		return lastPageEndTick(beatMs, start, pages[i]?.duration ?? 0);
 	});
+	// Older files: the walks as phones time them, from the pages' durations
+	const pageMs = pageTimesMs(pages.map((p) => p.duration));
 
 	const performerSpots = coordinatesByOwner(
 		show.coordinates,
@@ -254,7 +263,7 @@ export function createShowStateReader(
 	});
 
 	// From 0.4.0 straight lines go at a steady speed in ticks, as OpenMarch
-	// plays them; older files keep the playback-time blend phones drew them with
+	// plays them; older files keep the playback-time walks phones draw them with
 	const inTicks = straightLinesInTicks(
 		options ? options.fileSchemaVersion : show.omSchemaVersion,
 	);
@@ -278,17 +287,7 @@ export function createShowStateReader(
 				tick,
 				at,
 			);
-		else
-			straightLineByTimeAt(
-				pageStartTicks,
-				pageEndTicks,
-				beatMs,
-				spots.xs,
-				spots.ys,
-				0,
-				tick,
-				at,
-			);
+		else straightLineByTimeAt(pageMs, beatMs, spots.xs, spots.ys, 0, tick, at);
 		return [at[0] as number, at[1] as number];
 	};
 
@@ -365,10 +364,12 @@ export function createShowStateReader(
  *   the first set, and after the last walk on the last set.
  * - **Straight-line speed, by `omSchemaVersion`:** from 0.4.0 a steady speed
  *   in ticks (per count), as OpenMarch plays it; before 0.4.0 (or with no
- *   version in the file, `options.fileSchemaVersion`) a steady speed in
- *   playback time, as phones drew those files, so
- *   a show saved before 0.4.0 looks as it always has. The two differ only
- *   inside a move with a tempo change.
+ *   version in the file, `options.fileSchemaVersion`) exactly as phones draw
+ *   those files (`straightLineByTimeAt`): the tick on the music clock, and the
+ *   walks timed by the pages' `duration`s at a steady speed in playback time,
+ *   so a show saved before 0.4.0 looks as it always has. The two differ
+ *   inside a move with a tempo change, and where the durations don't add up
+ *   to the tempo.
  * - **Facing and visible:** the `facing` and `visible` tracks, with their
  *   defaults (front, shown). Only a `visible` track hides a performer: the
  *   older per-page `performerAppearance` visibility is not used for hiding.
@@ -376,11 +377,12 @@ export function createShowStateReader(
  *   `propStateAt`; each ring scaled by width and depth, turned anticlockwise
  *   seen from above by the facing, and moved to the center.
  *
- * Pass read data (`readOpenMarchShow`): this checks nothing. Pass the read
- * result as `options` too (`showStateAt(read.data, tick, read)`): the parsed
- * `omSchemaVersion` of a file that had none is the schema's default, and only
- * `options.fileSchemaVersion` keeps such a file on the older timing. To read
- * one show at many moments, `createShowStateReader` prepares it once.
+ * Pass read data (`readOpenMarchShow`): this checks nothing. **Always pass
+ * the read result as `options` too** (`showStateAt(read.data, tick, read)`):
+ * the parsed `omSchemaVersion` of a file that had none is the schema's
+ * default, and only `options.fileSchemaVersion` keeps such a file on the
+ * older timing (`ShowStateOptions`). Left out, the parsed version decides. To
+ * read one show at many moments, `createShowStateReader` prepares it once.
  */
 export function showStateAt(
 	show: ShowStateSource,
