@@ -402,7 +402,7 @@ Validating a show applies these rules. Each break of a rule has a message starti
 
 #### Changing the format later
 
-`v` stays `1`, and the shapes stay `points`, `arc` and `cubic`. A 0.5.0 reader refuses a whole show whose exact paths break a rule, including an unknown `v` or `kind`, so an incompatible change would lock today's readers out of the show. Such a change goes in a **new top-level field** instead, which today's readers drop while still reading `exactPaths`. Validation stays strict, so a writer's mistake is caught rather than silently ignored.
+`v` stays `1`, and the shapes stay `points`, `arc` and `cubic`. A reader with package 0.5.0 refuses a whole show whose exact paths break a rule, including an unknown `v` or `kind`; from 0.6.0 a reader skips that performer's paths instead ([Reading and checking](#reading-and-checking)), so they walk straight lines. Either way an incompatible change would lose today's readers the paths, so it goes in a **new top-level field** instead, which today's readers drop while still reading `exactPaths`. Validation stays strict, so a writer's mistake is caught rather than silently ignored.
 
 #### Playing paths
 
@@ -451,7 +451,7 @@ A track is a list of keys in tick order (480 ticks per beat, from the start of t
 | `visible` | performers, props | `visible` | step | `true` (shown) |
 | `size` | props (required) | `widthSteps`, `depthSteps` | linear | none |
 
-`schema.json` gives each track's interpolation and default as `x-interpolation` and `x-default`, so a reader in another language can read them instead of this table.
+`schema.json` gives each track's interpolation and default in its `description`, in fixed words (`Interpolation: linear`, `Before the first key: 0, easing into the first key.`), so a reader in another language can read them instead of this table. (They aren't `x-` keywords, which validators in strict mode refuse.)
 
 | Rule | |
 | ---- | --- |
@@ -480,7 +480,7 @@ const { value, next, progress } = steppedAt(keys, tick, (k) => k.visible, true);
 Three rules keep older readers right:
 
 - **A new field on a key never changes what the existing fields mean.** A reader that drops it must still get the right answer. So a momentary cue (a toss that comes back) is written as two keys, the change and the return, never as one key with a length.
-- **A writer works values out before writing them.** OpenMarch's "direction of travel" or "toward a point" facings are written as the degrees they come to, sampled as keys. A default that depends on the section (a bass drum facing side 2, a section's equipment) is written as a key at tick 0 for each performer.
+- **A writer works values out before writing them.** OpenMarch's "direction of travel" or "toward a point" facings are written as the degrees they come to, sampled as keys. A default that depends on the section (a bass drum facing side 2, a section's equipment) is written as a key at tick 0 for each performer. OpenMarch writes a section's facing default only in a show that has at least one Facing cue, so a show without cues has no `facing` and reads as before `0.4.0`.
 - **A value that needs more than a name to draw** (a look's colors, an equipment picture) goes in a table the keys point to, added with the cue type.
 
 ### Facing
@@ -503,7 +503,7 @@ Three rules keep older readers right:
 That performer faces the front, turns to the back over the 2 counts before count 5, and is facing back on count 5.
 
 - **Degrees:** 0 front, 90 side 2 (the audience's right), 180 back, 270 or -90 side 1, anticlockwise seen from above. They are not wrapped: 350 then 370 turns 20 degrees, and 0 then 360 is a full spin. The writer picks which way round by the numbers it writes.
-- **Before the first key**, and with no entry, a performer faces the front. A section that starts facing a side gets a key at tick 0.
+- **Before the first key**, and with no entry, a performer faces the front. A section that starts facing a side gets a key at tick 0 (from OpenMarch, in a show with at least one Facing cue; see [Tracks](#tracks)).
 - A prop's facing uses the same keys, on the prop (`props.items[].facing`).
 
 `rotation_degrees` on a coordinate is an older, per-page field that OpenMarch doesn't write. A reader that knows `facing` ignores it.
@@ -517,7 +517,7 @@ const degrees = entry ? facingAt(entry.keys, beat * TICKS_PER_BEAT) : 0;
 
 ### Visible
 
-`visible` (optional, since schema `0.4.0`) says when each performer is drawn. It is a step [track](#tracks) per performer: shown before the first key and with no entry, then each key's value from its tick on. A hidden performer is not drawn and has no label. A reader that knows `visible` ignores the older per-page `performerAppearance` `visible` for a performer with an entry.
+`visible` (optional, since schema `0.4.0`) says when each performer is drawn. It is a step [track](#tracks) per performer: shown before the first key and with no entry, then each key's value from its tick on. A hidden performer is not drawn and has no label. Only a `visible` entry hides a performer: the older per-page `performerAppearance` `visible` is not used for hiding, in any file. Phones have always drawn those performers, so an older show looks as it did; OpenMarch's Visible cues are written here instead.
 
 ```json
 { "visible": [{ "marcherId": "3", "keys": [{ "tick": 4320, "visible": false }] }] }
@@ -609,7 +609,7 @@ A reader drops keys it doesn't know on a prop or a ring, so a later version can 
 #### Writing from OpenMarch
 
 - Every Outline type is written as points, as OpenMarch draws it: a circle as its ring of points, an arc as its points (closed, filled to its chord), a freehand line open or closed as drawn. A ring that comes down to 2 points is written open.
-- A prop drawn as a 3D model is written as its outline from above, at the size OpenMarch draws it: a built-in model at its real size, an imported one at its single scale. The box is the outline's own extent: divide each point by that width and depth, and write that width and depth as `size`. A model is never stretched, so its `size` changes only when OpenMarch scales it.
+- A prop drawn as a 3D model is written as its outline from above, at the size OpenMarch draws it: a built-in model at its real size, an imported one at its single scale. OpenMarch places and turns a model about its own origin, which often isn't the middle of its outline (a podium tower's outline sits 0.4 m behind it). So the box is **centred on the model's origin**, and is twice the farthest outline point on each axis: with `halfX` the largest `|x|` and `halfY` the largest `|y|` of the outline, divide each point by `2·halfX` and `2·halfY`, and write those as `size`. A prop's coordinate is then the model's origin, and its rings turn about it as in OpenMarch. A model's `size` is that drawing box, not a measurement: it can be larger than the model. A model is never stretched, so its `size` changes only when OpenMarch scales it.
 - `easeTicks` is the turning or resizing time itself. OpenMarch stores a transition that counts the cue's own count too, so it is (transition − 1) × 480.
 - An ease never starts before the key before it (TR-3). Where OpenMarch starts a change before the last one has landed, write the keys so each ease fits, from the in-between value OpenMarch shows.
 - OpenMarch's own points have y down the screen, and a model's z points toward the audience: convert both to `.om`'s y up the field, as for the field.
@@ -628,7 +628,7 @@ What a reader draws at a moment (`tick`, 480 per beat from the start of the show
 
 1. **The field**, from `metadata.performanceArea`.
 2. **Each prop** whose `visible` is true at the tick, under the performers, in the order of `items`: its center from `props.coordinates` (a straight line between the sets around the tick, or its exact path where `createExactPathReader` gives one), its size and facing from `propStateAt`, then its rings filled and outlined as in [The footprint](#the-footprint).
-3. **Each performer** whose `visible` is true at the tick: its spot from `coordinates` (a straight line between sets, or its exact path), its facing from `facingAt`, and its look from `performerAppearance`.
+3. **Each performer** whose `visible` is true at the tick: its spot from `coordinates` (a straight line between sets, or its exact path), its facing from `facingAt`, and its look from `performerAppearance` (whose `visible` doesn't hide anyone).
 
 Everything above is the format's to say. What a reader chooses: how a performer's dot and facing look, line widths, labels and colors other than `fillRgba`, whether it shows a step track's change while it eases, and what it tells the user about parts it skipped. A reader should tell the user when it skips a part (`skipped` gives each prop's id and label), so a missing prop doesn't go unexplained.
 
@@ -651,16 +651,31 @@ if (read.success) {
 }
 ```
 
-- **Where.** A performer or prop follows its exact path where there is one, and otherwise walks a straight line from set to set at a steady speed in ticks, so a tempo change in the middle of a move doesn't change its step size. Pages are taken in `startBeatIndex` order. The walk into a set runs from its page's start to where the next page starts; the last page's walk lasts its `duration`, timed by `tempoSections` (a tempo-0 first beat may be listed or left out). Before the second page everyone stands on the first set, and after the last walk on the last set. A page with no coordinate for a performer keeps the spot before it.
-- **Facing and visible.** From the tracks, with their defaults. A performer with no `visible` entry uses the older `performerAppearance` visibility for the page. `rotation_degrees` is ignored.
+- **Where.** A performer or prop follows its exact path where there is one, and otherwise walks a straight line from set to set. Pages are taken in `startBeatIndex` order. The walk into a set runs from its page's start to where the next page starts; the last page's walk lasts its `duration`, timed by `tempoSections` (a tempo-0 first beat may be listed or left out). Before the second page everyone stands on the first set, and after the last walk on the last set.
+- **Straight-line speed depends on the file's `omSchemaVersion`**, so a show saved before `0.4.0` looks exactly as it always has on a phone:
+  - **`0.4.0` and later:** a steady speed in ticks, as OpenMarch plays it, so a tempo change in the middle of a move doesn't change the step size (`straightLineAt`).
+  - **Before `0.4.0`, or no version:** a steady speed in playback time, as phones drew these files: the walk's share of its seconds, timed by `tempoSections` (`straightLineByTimeAt`). Inside a move with a tempo change, the slower counts cover more ground.
+  - `straightLinesInTicks(show.omSchemaVersion)` says which. The two agree in a move with one tempo. (A file with no `omSchemaVersion` reads as the current version, the schema's default, so pass the version from the raw file if you care about files that leave it out.)
+- **The last page's walk** lasts its `duration` in every version. Nothing in a file says in how many counts OpenMarch walks into the last set: OpenMarch writes the last page's `duration` to the end of the music, while its last move is usually shorter (8 counts, say, with 40 counts of music left). Its exact paths end where its last move does, so every mover OpenMarch writes a path for arrives on time; a performer without a path on the last page (a reader skipped it) walks until the music ends. [`examples/fallbacks.om`](examples/fallbacks.om) has both.
+- **When coordinates are missing** (reader fallbacks; validation doesn't catch these): a page with no coordinate for a performer or prop keeps the spot of the page before it; before its first coordinate it stands on that first one; with none at all, it stands at `(0, 0)`. Of two coordinates for one page, the first is used. Coordinates, exact paths and tracks are matched to a performer by `String(id)`.
+- **Facing and visible.** From the tracks, with their defaults. Only a `visible` track hides a performer; the older `performerAppearance` `visible` doesn't. `rotation_degrees` is ignored.
 - **Hidden** performers and props are included with `visible: false` and placed as usual, so a reader can skip them or draw them faint.
 - **Prop rings** come placed on the field: each point scaled by the width and depth, turned by the facing and moved to the center, as OpenMarch draws it. `fill` is `fillRgba`, or `DEFAULT_PROP_FILL`.
 
 **Axes.** Everything is in steps on the axes of `coordinates`: x from the center of the field, positive toward the audience's right (side 2); y from the y-origin, positive toward the back. That is y up, as on a drill chart with the audience at the bottom. A screen or SVG has y down, so negate y when drawing. Facing is in degrees: 0 toward the audience, 90 toward side 2, turning anticlockwise seen from above. A prop's own point `[x, y]` (as it faces front: x toward the audience's right, y toward the back) with width `w`, depth `d` and facing `f` lands at `center + (x·w·cos f − y·d·sin f, x·w·sin f + y·d·cos f)`. On a y-down screen that is the same point with y negated, a clockwise turn by `f`, which is how OpenMarch draws it.
 
-**For a UI thread.** The maths is in small pure functions that take numbers and flat arrays, with no Zod and no closures, so an app can copy them into a worklet: `straightLineAt`, `linearTrackAt`, `steppedTrackAt`, `placePropPoint`, `pageIndexAt`, `walkShare`, `easeShareAt`, and for timing `beatStartsMs`, `beatTimeAtTick`, `tickAtBeatTime` and `lastPageEndTick`. Exact paths have their own player (`createExactPathReader`).
+**For a UI thread.** The maths is in small pure functions that take numbers and flat arrays, with no Zod and no closures, so an app can copy them into a worklet: `straightLineAt` and `straightLineByTimeAt` (pick one per show with `straightLinesInTicks`), `linearTrackAt`, `steppedTrackAt`, `placePropPoint`, `pageIndexAt`, `walkShare`, `timeWalkShare`, `easeShareAt`, and for timing `beatStartsMs`, `beatTimeAtTick`, `tickAtBeatTime` and `lastPageEndTick`. Exact paths have their own player (`createExactPathReader`).
 
-**Expected results.** [`fixtures/show-state/`](fixtures/show-state/) has one file per example show (`examples/<name>.om` gives `fixtures/show-state/<name>.json`), shipped in the package (`@openmarch/schema/fixtures/show-state/props.json`). Each holds `source` (the example), `moments` (each `tick` and `why` it was picked: the start, each page start, mid-move, inside an ease, before a track's first key, on a key, along an exact path, after the last page) and `states` (`showStateAt` at each, in the same order). A reader in any language can play the example and compare, within 1e-9. The files come from `bun run generate-fixtures`. The tests check `showStateAt` against them and against values worked out by hand, so a wrong change can't regenerate its way through.
+**Expected results.** [`fixtures/show-state/`](fixtures/show-state/) has one file per example show (`examples/<name>.om` gives `fixtures/show-state/<name>.json`), shipped in the package (`@openmarch/schema/fixtures/show-state/props.json`). Each holds `source` (the example), `straightLines` (`"ticks"` or `"time"`: which straight-line rule the show's version picks), `moments` (each `tick` and `why` it was picked: the start, each page start, mid-move, inside an ease, before a track's first key, on a key, along an exact path, after the last page) and `states` (`showStateAt` at each, in the same order). A reader in any language can play the example and compare: within 1e-9 for straight lines, tracks and props, and within 0.01 step for a position on a curved exact path, where a reader may measure a cubic's length its own way (a table, say) as long as it stays within that. The files come from `bun run generate-fixtures`. The tests check `showStateAt` against them and against values worked out by hand, so a wrong change can't regenerate its way through.
+
+The examples cover an older file (`straight-lines.om`, 0.2.0: playback-time straight lines, an appearance that doesn't hide), exact paths (`exact-paths.om`), props and tracks (`props.om`), the reader fallbacks (`fallbacks.om`), and a trimmed show exported by OpenMarch (`openmarch-export.om`); see [`examples/README.md`](examples/README.md).
+
+**Importing them.** Every example also ships as `examples/<name>.om.json`, the same bytes under a name that Node, Jest, Metro and other bundlers load as JSON. A `.om` file is not JavaScript, so `require('@openmarch/schema/examples/props.om')` fails in a bundler: import the `.om.json` copy, or read the `.om` with `fs` where there is a file system.
+
+```typescript
+import fixture from '@openmarch/schema/fixtures/show-state/props.json';
+import show from '@openmarch/schema/examples/props.om.json';
+```
 
 ### Performance Area
 
@@ -770,8 +785,8 @@ if (!result.success) {
 
 A reader and a writer treat a broken file differently.
 
-- **Readers skip what's broken in the parts added in `0.4.0`.** A prop, a prop's `facing` or `visible` track or color, a prop's coordinate or exact path, or a performer's entry in a track (`facing`, `visible`) that breaks a rule is skipped, and the rest of the show is read. A skipped track means its default (front, shown), and a skipped color the default gray. A prop that loses a page's coordinate is skipped, and a skipped prop's coordinates and paths go with it. A prop whose exact path is skipped walks straight between those sets; of two paths that overlap in time, the later is skipped. Of two entries with one id, the first is kept. Anything else that breaks a rule (performers, pages, coordinates, the top-level `exactPaths`) still refuses the whole show, as before `0.4.0`.
-- **Writers check strictly.** `validateOpenMarchData` and `safeValidateOpenMarchData` refuse anything that breaks a rule, so a writer catches its own mistake before the file leaves it.
+- **Readers skip what's broken in the optional parts added since `0.3.0`.** A prop, a prop's `facing` or `visible` track or color, a prop's coordinate or exact path, a performer's entry in a track (`facing`, `visible`), or a performer's exact paths that break a rule are skipped, and the rest of the show is read. A skipped track means its default (front, shown), and a skipped color the default gray. A prop that loses a page's coordinate is skipped, and a skipped prop's coordinates and paths go with it. A prop whose exact path is skipped walks straight between those sets; of two paths that overlap in time, the later is skipped. When one of a performer's top-level exact paths breaks a rule (overlapping another of theirs included), **all** of that performer's paths are skipped, so they walk straight lines rather than standing still through the move that broke; each skipped entry is listed. Of two entries with one id, the first is kept. Anything else that breaks a rule (performers, pages, coordinates, tempo) still refuses the whole show, as before.
+- **Writers check strictly.** `validateOpenMarchData` and `safeValidateOpenMarchData` refuse anything that breaks a stated rule (EP, PR, TR), so a writer catches its own mistake before the file leaves it. The only references they check across fields are inside `props` (PR-3, PR-4). They don't check that a coordinate, exact path or track entry names a performer or page, that every performer has a coordinate on every page, or that performer and page ids are unique: a reader's fallbacks cover those ([Drawing a show](#one-moment-worked-out-showstateat)), and a file that relies on them still passes.
 
 ```typescript
 import { readOpenMarchShow, safeValidateOpenMarchData } from '@openmarch/schema';
@@ -789,7 +804,9 @@ const check = safeValidateOpenMarchData(show);
 
 `parseOpenMarchSchema`, `safeParseOpenMarchSchema` and `fromOpenMarchSchemaFile` read as a reader, skipping the same parts without listing them.
 
-**In another language**, with `schema.json`: a prop, a prop coordinate and each performer track entry are named in `$defs` (`Prop`, `PropCoordinate`, `FacingEntry`, `VisibleEntry`). Check each one against its definition and drop those that fail, then check the rest of the show against the whole schema. The rules JSON Schema can't express (ticks that increase, eases that fit, unique ids, references, every page) are the reader's to check, as `readOpenMarchShow` does.
+Each skipped part has `path` (where it was), `message` (why, with the rule's id), and `id`: the prop's id under `props`, otherwise the performer's (`marcherId`).
+
+**In another language**, with `schema.json`: a prop, a prop coordinate and each performer track entry are named in `$defs` (`Prop`, `PropCoordinate`, `FacingEntry`, `VisibleEntry`), and an exact path entry is `#/properties/exactPaths/items`. Check each one against its definition and drop those that fail (for an exact path, every path of that performer), then check the rest of the show against the whole schema. The rules JSON Schema can't express (ticks that increase, eases that fit, paths that don't overlap, unique ids, references, every page) are the reader's to check, as `readOpenMarchShow` does.
 
 ### Validating Show Data
 
@@ -848,7 +865,9 @@ if (isValidOpenMarchTempoData(data)) {
 
 Generated JSON Schemas are available at `schema.json` (full show), `schema-tempo.json` (tempo-only) and `schema-playback.json` (`.ompb`) for use with other languages and tools. `schema-playback.json` describes the shape only: the checker's rules need this package.
 
-`schema.json` and `schema-tempo.json` allow fields they don't know at the top level (and, for tempo, in `metadata`), as this package's reader does, so files from a newer version still validate. Fields inside known objects stay strict, except under `props` and `facing`: there, keys the schema doesn't know are allowed and a key with a default may be left out, so a later version can add to them. The cost is that a misspelled optional key there is not caught and its default applies.
+They are JSON Schema 2020-12 and compile with a validator's default settings, Ajv's strict mode included (`new Ajv2020().compile(schema)`).
+
+`schema.json` and `schema-tempo.json` allow fields they don't know at the top level (and, for tempo, in `metadata`), as this package's reader does, so files from a newer version still validate. Fields inside known objects stay strict, except under `props` and the performer tracks (`facing`, `visible`): there, keys the schema doesn't know are allowed and a key with a default may be left out, so a later version can add to them. The cost is that a misspelled optional key there is not caught and its default applies.
 
 ## Development
 
@@ -858,5 +877,9 @@ bun test             # Run tests
 bun run build        # Build to dist/
 bun run generate-schema  # Regenerate schema.json, schema-tempo.json and schema-playback.json
 bun run generate-examples  # Regenerate the example .ompb files in examples/
-bun run generate-fixtures  # Regenerate fixtures/show-state/ (what showStateAt gives for each example)
+bun run generate-fixtures  # Regenerate fixtures/show-state/ (what showStateAt gives for each example) and the examples' .om.json copies
 ```
+
+**Publishing a pre-release** (a version such as `0.6.0-next.1`): `npm publish --tag next`. Without `--tag`, npm points `latest` at the pre-release, and every plain `npm install @openmarch/schema` gets the draft. Publish the release itself (`0.6.0`) without a tag.
+
+`SCHEMA_VERSION` (the file format, written as `omSchemaVersion`, now `0.4.0`) and the package version (`0.6.0`) are separate numbers: the format changes only when files change.

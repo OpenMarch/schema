@@ -1,14 +1,22 @@
 # Example files
 
-Every `.om` here has its expected moments in [`fixtures/show-state/`](../fixtures/show-state/) (see the main README's [Drawing a show](../README.md#drawing-a-show)).
+Every `.om` here has its expected moments in [`fixtures/show-state/`](../fixtures/show-state/) (see the main README's [Drawing a show](../README.md#drawing-a-show)), and a JSON copy, `<name>.om.json` (the same bytes), that bundlers such as Metro and Jest can import.
 
 ## An older `.om`
 
-`straight-lines.om` is a show as schema `0.2.0` wrote it, before exact paths, props and tracks: three marchers over four sets, straight lines only. Like OpenMarch's own export, its `tempoSections` leave out the tempo-0 first beat. The walk into set 3 changes tempo half way (4 counts at 120, then 4 at 60), the last set's walk lasts its `duration` (4 counts at 60) while the music runs 4 counts longer, marcher 1 has the older `rotation_degrees` on set 3, and `performerAppearance` hides marcher 2 on page 4. The tests check that today's reader still reads it and places everyone.
+`straight-lines.om` is a show as schema `0.2.0` wrote it, before exact paths, props and tracks: three marchers over four sets, straight lines only. Like OpenMarch's own export, its `tempoSections` leave out the tempo-0 first beat. The walk into set 3 changes tempo half way (4 counts at 120, then 4 at 60); being older than `0.4.0`, its straight lines go at a steady speed in playback time, so half the counts is a third of the way. The last set's walk lasts its `duration` (4 counts at 60) while the music runs 4 counts longer, marcher 1 has the older `rotation_degrees` on set 3, and `performerAppearance` says marcher 2 is hidden on page 4, which readers don't use for hiding (marcher 2 is drawn). The tests check that today's reader still reads it and places everyone.
 
 ## Exact paths in `.om`
 
 `exact-paths.om` is a `.om` show with `exactPaths`: three marchers over three sets. Marcher 1 walks a half circle into set 2, then holds for 2 counts and walks a corner into set 3 (one path, with a hold inside it). Marcher 2 walks a cubic curve into set 2, then stands on set 2 for 4 counts, which no path covers, and walks an arc into set 3 over the last 4. Marcher 3 has no exact paths, so a reader draws straight lines. The tests check that it validates and that each path starts and ends on the marcher's sets.
+
+## What a reader does when a file leaves things out
+
+`fallbacks.om` (schema `0.4.0`) has the cases a reader fills in itself, in the shape OpenMarch writes (no tempo-0 first beat, exact paths). The walk into set 3 has the same tempo change as `straight-lines.om`, but this file is `0.4.0`, so straight lines go at a steady speed in ticks: half the counts is half the way. Marcher 3 has no coordinate on set 3 (it keeps set 2's spot), marcher 4 none on set 1 (it stands on its first one), and marcher 5 none at all (it stands at `(0, 0)`). `performerAppearance` says marcher 2 is hidden on set 3; it is drawn. The last page's `duration` runs 8 counts to the end of the music, as OpenMarch writes it, while the last move takes 4: marcher 2 has an exact path that ends after 4 counts, and marcher 1, with no path, walks all 8.
+
+## An export from OpenMarch
+
+`openmarch-export.om` is a show exported by OpenMarch's desktop app (the draft branch that exports props, Facing and Visible, 2026-12-09), trimmed to 7 of its 76 performers. It has the parts as OpenMarch writes them: a `schema` key, integer-like ids that aren't in order, exact paths for every move (two arcs among straight legs), facing on four performers (one a bass drum from tick 0), a performer hidden for part of the show, four props (a growing tarp and a platform that walk arcs, a backdrop hidden until set 3, and a marimba drawn from its model, labelled `PROP1` to `EQUIP1`), and a last page whose `duration` runs to the end of the music while its exact paths end 8 counts in. A later export may label props by their names and give uncolored props a color.
 
 ## Props in `.om`
 
