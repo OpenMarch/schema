@@ -49,15 +49,29 @@ describe("committed JSON Schemas", () => {
 	});
 });
 
-/**
- * A validator that knows the track annotations `x-interpolation` and
- * `x-default` (JSON Schema allows them; Ajv's strict mode asks to be told)
- */
-const newAjv = () =>
-	new Ajv2020({ allErrors: true }).addVocabulary([
-		"x-interpolation",
-		"x-default",
-	]);
+/** A validator with Ajv's default settings (strict mode on), as most users make one */
+const newAjv = () => new Ajv2020({ allErrors: true });
+
+describe("Ajv's default settings", () => {
+	test("compile every committed JSON Schema, without a warning", () => {
+		const warnings: unknown[] = [];
+		const logger = {
+			log: () => {},
+			warn: (...args: unknown[]) => warnings.push(args),
+			error: (...args: unknown[]) => warnings.push(args),
+		};
+		for (const name of [
+			"schema.json",
+			"schema-tempo.json",
+			"schema-playback.json",
+		])
+			expect(
+				() => new Ajv2020({ logger }).compile(committed(name)),
+				name,
+			).not.toThrow();
+		expect(warnings).toEqual([]);
+	});
+});
 
 describe("validating files with the committed JSON Schemas", () => {
 	const ajv = newAjv();
@@ -174,17 +188,17 @@ describe("validating files with the committed JSON Schemas", () => {
 		expect(coordinate?.(props.props.coordinates[0])).toBe(true);
 	});
 
-	test("each track says how it interpolates and its default", () => {
+	test("each track says how it interpolates and its default, in its description", () => {
 		const defs = committed("schema.json").$defs;
-		const facingKeys = defs.FacingEntry.properties.keys;
-		expect(facingKeys["x-interpolation"]).toBe("linear");
-		expect(facingKeys["x-default"]).toBe(0);
-		const visibleKeys = defs.VisibleEntry.properties.keys;
-		expect(visibleKeys["x-interpolation"]).toBe("step");
-		expect(visibleKeys["x-default"]).toBe(true);
-		const size = defs.Prop.properties.size;
-		expect(size["x-interpolation"]).toBe("linear");
-		expect(size).not.toHaveProperty("x-default");
+		const facingKeys = defs.FacingEntry.properties.keys.description;
+		expect(facingKeys).toContain("Interpolation: linear");
+		expect(facingKeys).toContain("Before the first key: 0,");
+		const visibleKeys = defs.VisibleEntry.properties.keys.description;
+		expect(visibleKeys).toContain("Interpolation: step");
+		expect(visibleKeys).toContain("Before the first key: true,");
+		const size = defs.Prop.properties.size.description;
+		expect(size).toContain("Interpolation: linear");
+		expect(size).toContain("Before the first key: the first key's value.");
 	});
 
 	test("a tempo file with an old performanceArea, and one without, are valid", () => {

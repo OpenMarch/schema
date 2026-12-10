@@ -898,6 +898,7 @@
 						"then": {
 							"properties": {
 								"points": {
+									"type": "array",
 									"minItems": 3
 								}
 							}
@@ -936,8 +937,7 @@
 						"required": ["tick", "widthSteps", "depthSteps"]
 					},
 					"minItems": 1,
-					"description": "The prop's width and depth over time. Before the first key: the first key's value. Interpolation: linear (see the README's Tracks section)",
-					"x-interpolation": "linear"
+					"description": "The prop's width and depth over time. Before the first key: the first key's value. Interpolation: linear (see the README's Tracks section)"
 				},
 				"facing": {
 					"type": "array",
@@ -963,9 +963,7 @@
 						"required": ["tick", "degrees"]
 					},
 					"minItems": 1,
-					"description": "Where the prop's front points over time, as a performer's facing: it turns the whole footprint about its center. Left out: front (0). Before the first key: 0, easing into the first key. Interpolation: linear (see the README's Tracks section)",
-					"x-interpolation": "linear",
-					"x-default": 0
+					"description": "Where the prop's front points over time, as a performer's facing: it turns the whole footprint about its center. Left out: front (0). Before the first key: 0, easing into the first key. Interpolation: linear (see the README's Tracks section)"
 				},
 				"visible": {
 					"type": "array",
@@ -991,9 +989,7 @@
 						"required": ["tick", "visible"]
 					},
 					"minItems": 1,
-					"description": "Whether the prop is drawn over time. Left out: shown. Before the first key: true, easing into the first key. Interpolation: step (see the README's Tracks section)",
-					"x-interpolation": "step",
-					"x-default": true
+					"description": "Whether the prop is drawn over time. Left out: shown. Before the first key: true, easing into the first key. Interpolation: step (see the README's Tracks section)"
 				}
 			},
 			"required": ["id", "label", "rings", "size"]
@@ -1048,9 +1044,7 @@
 						"required": ["tick", "degrees"]
 					},
 					"minItems": 1,
-					"description": "Where this performer faces over time. Before the first key: 0, easing into the first key. Interpolation: linear (see the README's Tracks section)",
-					"x-interpolation": "linear",
-					"x-default": 0
+					"description": "Where this performer faces over time. Before the first key: 0, easing into the first key. Interpolation: linear (see the README's Tracks section)"
 				}
 			},
 			"required": ["marcherId", "keys"]
@@ -1086,9 +1080,7 @@
 						"required": ["tick", "visible"]
 					},
 					"minItems": 1,
-					"description": "Whether this performer is drawn over time. Before the first key: true, easing into the first key. Interpolation: step (see the README's Tracks section)",
-					"x-interpolation": "step",
-					"x-default": true
+					"description": "Whether this performer is drawn over time. Before the first key: true, easing into the first key. Interpolation: step (see the README's Tracks section)"
 				}
 			},
 			"required": ["marcherId", "keys"]

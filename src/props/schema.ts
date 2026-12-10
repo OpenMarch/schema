@@ -43,7 +43,7 @@ export const PropRingSchema = z
 		// a closed ring needs 3 points (closed is true when left out)
 		if: { properties: { closed: { const: true } } },
 		// biome-ignore lint/suspicious/noThenProperty: JSON Schema's if/then keyword, not a promise
-		then: { properties: { points: { minItems: 3 } } },
+		then: { properties: { points: { type: "array", minItems: 3 } } },
 	});
 
 export const PropSizeKeySchema = trackKeySchema({

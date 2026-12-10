@@ -56,8 +56,10 @@ export type TrackDefault = number | boolean;
 
 /**
  * One track: keys in tick order, checked by TR-1 to TR-3. Its interpolation
- * and default go into the JSON Schema as `x-interpolation` and `x-default`,
- * so a reader in another language can read them.
+ * and default go into the JSON Schema's `description`, in fixed words
+ * ("Before the first key: 0, …", "Interpolation: linear"), so a reader in
+ * another language can read them. (Not as `x-` keywords: Ajv's default strict
+ * mode refuses a schema with keywords it doesn't know.)
  */
 export function trackSchema<K extends z.ZodType<TimedKey, unknown>>(
 	key: K,
@@ -74,8 +76,6 @@ export function trackSchema<K extends z.ZodType<TimedKey, unknown>>(
 		.meta({
 			minItems: 1,
 			description: `${description} ${before} Interpolation: ${interpolation} (see the README's Tracks section)`,
-			"x-interpolation": interpolation,
-			...(defaultValue === undefined ? {} : { "x-default": defaultValue }),
 		})
 		.superRefine((keys, ctx) => addProblems(ctx, checkTrack(keys)));
 }
