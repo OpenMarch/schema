@@ -2069,7 +2069,7 @@
 		"items": [
 			{
 				"id": "77",
-				"label": "PROP1",
+				"label": "Tarp",
 				"fillRgba": "rgba(40, 90, 160, 0.6)",
 				"rings": [
 					{
@@ -2118,7 +2118,7 @@
 			},
 			{
 				"id": "78",
-				"label": "PROP2",
+				"label": "Platform",
 				"fillRgba": "rgba(200, 120, 30, 0.48)",
 				"rings": [
 					{
@@ -2342,7 +2342,8 @@
 			},
 			{
 				"id": "79",
-				"label": "PROP3",
+				"label": "Backdrop",
+				"fillRgba": "rgba(0, 0, 0, 0.25)",
 				"rings": [
 					{
 						"points": [
@@ -2473,7 +2474,8 @@
 			},
 			{
 				"id": "80",
-				"label": "EQUIP1",
+				"label": "Marimba",
+				"fillRgba": "rgba(0, 0, 0, 0.12)",
 				"rings": [
 					{
 						"points": [

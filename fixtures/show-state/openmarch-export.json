@@ -484,7 +484,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -35.55555555555556,
@@ -518,7 +518,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 0,
@@ -728,8 +728,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -846,8 +846,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -1016,7 +1016,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -35.55555555555556,
@@ -1050,7 +1050,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 0,
@@ -1260,8 +1260,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -1378,8 +1378,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -1548,7 +1548,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -32.35927701103158,
@@ -1582,7 +1582,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 0.015301418280386869,
@@ -1792,8 +1792,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -1910,8 +1910,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -2080,7 +2080,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -31.12012117086452,
@@ -2114,7 +2114,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 0.09641003964974794,
@@ -2324,8 +2324,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -2442,8 +2442,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -2612,7 +2612,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -30.330064793888,
@@ -2646,7 +2646,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 0.16210892638923918,
@@ -2856,8 +2856,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -2974,8 +2974,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -3144,7 +3144,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -28.075794287508597,
@@ -3178,7 +3178,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 0.39775523288065334,
@@ -3388,8 +3388,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -3506,8 +3506,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -3676,7 +3676,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -27.780812465002526,
@@ -3710,7 +3710,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 0.4331999944771299,
@@ -3920,8 +3920,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -4038,8 +4038,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -4208,7 +4208,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -26.880879763495418,
@@ -4242,7 +4242,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 0.5472169166247459,
@@ -4452,8 +4452,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -4570,8 +4570,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -4740,7 +4740,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -24.391108207489424,
@@ -4774,7 +4774,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 0.9049624387099345,
@@ -4984,8 +4984,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -5102,8 +5102,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -5272,7 +5272,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -24.0727719187961,
@@ -5306,7 +5306,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 0.9548762893258257,
@@ -5516,8 +5516,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -5634,8 +5634,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -5804,7 +5804,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -23.11111111111111,
@@ -5838,7 +5838,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 1.111111111111111,
@@ -6048,8 +6048,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -6166,8 +6166,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -6336,7 +6336,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -19.222449078583384,
@@ -6370,7 +6370,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 1.8236220307767526,
@@ -6580,8 +6580,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -6698,8 +6698,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -6868,7 +6868,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -17.935797809478323,
@@ -6902,7 +6902,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 2.0877546458856986,
@@ -7112,8 +7112,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -7230,8 +7230,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -7400,7 +7400,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -17.298605251321398,
@@ -7434,7 +7434,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 2.2239533046554154,
@@ -7644,8 +7644,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -7762,8 +7762,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -7932,7 +7932,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -15.422944943889402,
@@ -7966,7 +7966,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 2.646628901389006,
@@ -8176,8 +8176,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -8294,8 +8294,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -8464,7 +8464,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -11.1072877344116,
@@ -8498,7 +8498,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 3.7633171243092556,
@@ -8708,8 +8708,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -8826,8 +8826,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -8996,7 +8996,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -10.331541760624829,
@@ -9030,7 +9030,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 3.9909567205810625,
@@ -9240,8 +9240,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": false,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -9358,8 +9358,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -9528,7 +9528,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -9562,7 +9562,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -9772,8 +9772,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -9890,8 +9890,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -10060,7 +10060,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -10094,7 +10094,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -10304,8 +10304,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -10422,8 +10422,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -10592,7 +10592,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -10626,7 +10626,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -10836,8 +10836,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -10954,8 +10954,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -11124,7 +11124,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -11158,7 +11158,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -11368,8 +11368,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -11486,8 +11486,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -11656,7 +11656,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -11690,7 +11690,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -11900,8 +11900,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -12018,8 +12018,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -12188,7 +12188,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -12222,7 +12222,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -12432,8 +12432,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -12550,8 +12550,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -12720,7 +12720,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -12754,7 +12754,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -12964,8 +12964,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -13082,8 +13082,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -13252,7 +13252,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -13286,7 +13286,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -13496,8 +13496,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -13614,8 +13614,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -13784,7 +13784,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -13818,7 +13818,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -14028,8 +14028,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -14146,8 +14146,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -14316,7 +14316,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -14350,7 +14350,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -14560,8 +14560,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -14678,8 +14678,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -14848,7 +14848,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -14882,7 +14882,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -15092,8 +15092,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -15210,8 +15210,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -15380,7 +15380,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -15414,7 +15414,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -15624,8 +15624,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -15742,8 +15742,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -15912,7 +15912,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -15946,7 +15946,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -16156,8 +16156,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -16274,8 +16274,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -16444,7 +16444,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -16478,7 +16478,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -16688,8 +16688,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -16806,8 +16806,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -16976,7 +16976,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -17010,7 +17010,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -17220,8 +17220,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -17338,8 +17338,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -17508,7 +17508,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -17542,7 +17542,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -17752,8 +17752,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -17870,8 +17870,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -18040,7 +18040,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -18074,7 +18074,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -18284,8 +18284,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -18402,8 +18402,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -18572,7 +18572,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -18606,7 +18606,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -18816,8 +18816,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -18934,8 +18934,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -19104,7 +19104,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -19138,7 +19138,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -19348,8 +19348,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -19466,8 +19466,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -19636,7 +19636,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -19670,7 +19670,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -19880,8 +19880,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -19998,8 +19998,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -20168,7 +20168,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -20202,7 +20202,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -20412,8 +20412,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -20530,8 +20530,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -20700,7 +20700,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -20734,7 +20734,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -20944,8 +20944,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -21062,8 +21062,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -21232,7 +21232,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -21266,7 +21266,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -21476,8 +21476,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -21594,8 +21594,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -21764,7 +21764,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -21798,7 +21798,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -22008,8 +22008,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -22126,8 +22126,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -22296,7 +22296,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -22330,7 +22330,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -22540,8 +22540,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -22658,8 +22658,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -22828,7 +22828,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -22862,7 +22862,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -23072,8 +23072,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -23190,8 +23190,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -23360,7 +23360,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -23394,7 +23394,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -23604,8 +23604,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -23722,8 +23722,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -23892,7 +23892,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -23926,7 +23926,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -24136,8 +24136,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -24254,8 +24254,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -24424,7 +24424,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -24458,7 +24458,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -24668,8 +24668,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -24786,8 +24786,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
@@ -24956,7 +24956,7 @@
 			"props": [
 				{
 					"id": "77",
-					"label": "PROP1",
+					"label": "Tarp",
 					"fill": "rgba(40, 90, 160, 0.6)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
@@ -24990,7 +24990,7 @@
 				},
 				{
 					"id": "78",
-					"label": "PROP2",
+					"label": "Platform",
 					"fill": "rgba(200, 120, 30, 0.48)",
 					"visible": true,
 					"xSteps": 4.444444444444445,
@@ -25200,8 +25200,8 @@
 				},
 				{
 					"id": "79",
-					"label": "PROP3",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Backdrop",
+					"fill": "rgba(0, 0, 0, 0.25)",
 					"visible": true,
 					"xSteps": -17.77777777777778,
 					"ySteps": 74.66333333333333,
@@ -25318,8 +25318,8 @@
 				},
 				{
 					"id": "80",
-					"label": "EQUIP1",
-					"fill": "rgba(128,128,128,0.6)",
+					"label": "Marimba",
+					"fill": "rgba(0, 0, 0, 0.12)",
 					"visible": true,
 					"xSteps": -8.88888888888889,
 					"ySteps": 39.10777777777778,
