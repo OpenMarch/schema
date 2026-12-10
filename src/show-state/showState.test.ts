@@ -279,6 +279,8 @@ describe("showStateAt, checked by hand", () => {
 		expect(at(9120, 2).xSteps).toBeCloseTo(19, 12);
 		expect(at(9120, 2).ySteps).toBeCloseTo(43, 12);
 		// page 4 starts on tick 8160 (10 s), but the walk into set 3 runs to 10.5 s
+		// (a phone stepped here with Next page jumps to 10.5 s and shows set 3;
+		// the rule follows the music clock, a limit the README states)
 		expect(at(8160, 1).ySteps).toBeCloseTo(32, 12);
 		expect(at(8160, 2)).toMatchObject({ xSteps: 16, ySteps: 40 });
 		// ...and OTM moves on to the next walk 1 ms early, standing on set 3

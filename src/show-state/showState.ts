@@ -364,12 +364,15 @@ export function createShowStateReader(
  *   the first set, and after the last walk on the last set.
  * - **Straight-line speed, by `omSchemaVersion`:** from 0.4.0 a steady speed
  *   in ticks (per count), as OpenMarch plays it; before 0.4.0 (or with no
- *   version in the file, `options.fileSchemaVersion`) exactly as phones draw
- *   those files (`straightLineByTimeAt`): the tick on the music clock, and the
- *   walks timed by the pages' `duration`s at a steady speed in playback time,
- *   so a show saved before 0.4.0 looks as it always has. The two differ
- *   inside a move with a tempo change, and where the durations don't add up
- *   to the tempo.
+ *   version in the file, `options.fileSchemaVersion`) by the phones' own
+ *   timing for those files (`straightLineByTimeAt`): the tick on the music
+ *   clock, and the walks timed by the pages' `duration`s at a steady speed in
+ *   playback time. The two differ inside a move with a tempo change, and
+ *   where the durations don't add up to the tempo. When the durations add up
+ *   (as OpenMarch writes them), a show saved before 0.4.0 looks as it always
+ *   has on a phone. When they don't (hand-made files), a phone can differ at
+ *   a page's first count reached with Next page, and exact paths and tracks
+ *   are read here at the tick, where a phone reads them on its page clock.
  * - **Facing and visible:** the `facing` and `visible` tracks, with their
  *   defaults (front, shown). Only a `visible` track hides a performer: the
  *   older per-page `performerAppearance` visibility is not used for hiding.

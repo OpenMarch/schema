@@ -135,7 +135,8 @@ export function pageAtTimeMs(pageMs: ArrayLike<number>, ms: number): number {
 /**
  * Where a performer or prop is at `tick` when it walks straight lines between
  * sets in a file older than 0.4.0 (see `straightLinesInTicks`), written to
- * `out[0]` (x) and `out[1]` (y), exactly as phones (OTM) draw these files:
+ * `out[0]` (x) and `out[1]` (y), by the phones' (OTM's) own timing for these
+ * files:
  *
  * - The tick is put on the music clock, `beatTimeAtTick(beatMs, tick)` with
  *   `beatMs` from `beatStartsMs(tempoSections)`: where OTM stands when stepped
@@ -148,6 +149,11 @@ export function pageAtTimeMs(pageMs: ArrayLike<number>, ms: number): number {
  *   ground. When they don't, the walks follow the durations: a performer may
  *   still be walking into a set after the tick of its page has passed.
  * - After the last walk, on the last set.
+ *
+ * With durations that add up to the tempo this is what a phone draws at every
+ * tick. With durations that don't, a phone stepped to a page's first count
+ * with Next page jumps to that page's start on the durations' clock and
+ * stands on the set before, while this follows the music clock there.
  *
  * `xs` and `ys` hold its spot on each set in page order, from index `from`.
  */
