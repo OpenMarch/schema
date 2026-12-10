@@ -1,8 +1,11 @@
-// Reading a show leniently: a prop, a track or a performer's track entry that
-// breaks a rule is skipped, and the rest of the show is read. Only the parts
-// added in 0.4.0 (`props` and the performer tracks) are skipped this way;
-// everything else, `exactPaths` included, still refuses the whole show when it
-// breaks a rule, as before.
+// Reading a show leniently: a prop, a track, a performer's track entry or a
+// performer's exact paths that break a rule are skipped, and the rest of the
+// show is read. Only the optional parts added since 0.3.0 (`exactPaths`,
+// `props` and the performer tracks) are skipped this way; everything else
+// still refuses the whole show when it breaks a rule, as before. (A reader
+// that doesn't know `exactPaths`, such as the phone app before 0.5.0, drops
+// the field and opens the show, so refusing it would lock out a file an older
+// reader opens.)
 //
 // Writers check their output strictly instead (`validateOpenMarchData`), so a
 // writer's mistake is still caught before the file leaves it.
@@ -249,6 +252,79 @@ function skipBrokenPropPaths(
 	return paths.filter((_, i) => keep.has(i));
 }
 
+/**
+ * The show's own exact paths: when one of a performer's paths breaks a rule
+ * (its own rules, EP-P1, EP-P2, or EP-P3 against another of theirs), every
+ * path of that performer is skipped, so they walk straight lines between
+ * sets rather than standing still through the move that broke (EP-R2). Each
+ * skipped entry is listed.
+ */
+function skipBrokenPerformerPaths(
+	paths: unknown,
+	skipped: SkippedPart[],
+): unknown[] | undefined {
+	if (!Array.isArray(paths)) {
+		skipped.push({
+			path: ["exactPaths"],
+			message: "exactPaths must be a list",
+		});
+		return undefined;
+	}
+	const marcherOf = (raw: unknown) =>
+		isObject(raw) && typeof raw.marcherId === "string"
+			? raw.marcherId
+			: undefined;
+	/** Performers with a path that breaks a rule */
+	const broken = new Set<string>();
+	/** Why each entry is skipped, by index, for those that broke a rule themselves */
+	const reasons = new Map<number, string>();
+	type Ok = { index: number; marcherId: string; start: number; end: number };
+	const ok: Ok[] = [];
+	paths.forEach((raw, i) => {
+		const entry = ExactPathEntrySchema.safeParse(raw);
+		// EP-P1 and EP-P2 are list rules; check the entry as a list of one
+		const alone = entry.success ? ExactPathListSchema.safeParse([raw]) : entry;
+		if (!alone.success) {
+			reasons.set(i, why(alone.error));
+			const id = marcherOf(raw);
+			if (id !== undefined) broken.add(id);
+			return;
+		}
+		if (!entry.success) return;
+		const { marcherId, startTick, endTick } = entry.data;
+		ok.push({ index: i, marcherId, start: startTick, end: endTick });
+	});
+	// EP-P3: one performer's paths in start order, each against the furthest end so far
+	const furthest = new Map<string, number>();
+	for (const path of [...ok].sort(
+		(a, b) => a.start - b.start || a.index - b.index,
+	)) {
+		const end = furthest.get(path.marcherId) ?? Number.NEGATIVE_INFINITY;
+		if (path.start < end) {
+			reasons.set(
+				path.index,
+				`EP-P3: marcher ${path.marcherId}'s exact path overlaps another of theirs in time`,
+			);
+			broken.add(path.marcherId);
+		}
+		if (path.end > end) furthest.set(path.marcherId, path.end);
+	}
+	return paths.filter((raw, i) => {
+		const id = marcherOf(raw);
+		const reason = reasons.get(i);
+		if (reason === undefined && (id === undefined || !broken.has(id)))
+			return true;
+		skipped.push({
+			path: ["exactPaths", i],
+			message:
+				reason ??
+				`skipped with marcher ${id}'s exact path that breaks a rule: they walk straight lines`,
+			...(id !== undefined && { id }),
+		});
+		return false;
+	});
+}
+
 function skipBrokenPerformerTrack(
 	name: string,
 	list: unknown,
@@ -284,9 +360,10 @@ function skipBrokenPerformerTrack(
 }
 
 /**
- * Drops the parts of a show added in 0.4.0 that break a rule (a prop, a
- * prop's track, a prop's coordinate or exact paths, a performer's track
- * entry), and lists them. Everything else is left for validation.
+ * Drops the optional parts of a show that break a rule (a prop, a prop's
+ * track, a prop's coordinate or exact paths, a performer's track entry, a
+ * performer's exact paths), and lists them. Everything else is left for
+ * validation.
  */
 export function skipBrokenParts(input: unknown): {
 	data: unknown;
@@ -307,6 +384,11 @@ export function skipBrokenParts(input: unknown): {
 		if (props === undefined) delete data.props;
 		else data.props = props;
 	}
+	if ("exactPaths" in data) {
+		const paths = skipBrokenPerformerPaths(data.exactPaths, skipped);
+		if (paths === undefined) delete data.exactPaths;
+		else data.exactPaths = paths;
+	}
 	for (const name of Object.keys(PERFORMER_TRACKS)) {
 		if (!(name in data)) continue;
 		const list = skipBrokenPerformerTrack(name, data[name], skipped);
@@ -317,9 +399,10 @@ export function skipBrokenParts(input: unknown): {
 }
 
 /**
- * Reads a show as a reader should: a prop, track or performer track entry
- * that breaks a rule is skipped and listed in `skipped`, and the rest of the
- * show is read. Anything else that breaks a rule fails the read, as before.
+ * Reads a show as a reader should: a prop, track, performer track entry or
+ * performer's exact paths that break a rule are skipped and listed in
+ * `skipped`, and the rest of the show is read. Anything else that breaks a
+ * rule fails the read, as before.
  */
 export function readOpenMarchShow(input: unknown): ReadResult {
 	const { data, skipped } = skipBrokenParts(input);

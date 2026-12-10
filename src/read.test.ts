@@ -1,7 +1,7 @@
 /**
  * Reading a show leniently: a broken prop, prop track, prop coordinate, prop
- * exact path or performer track entry is skipped and listed, and the rest of
- * the show is read. Everything else still refuses the show, and writers still
+ * exact path, performer track entry or performer's exact paths is skipped and
+ * listed, and the rest of the show is read. Everything else still refuses the show, and writers still
  * check strictly.
  */
 import { describe, expect, it } from "bun:test";
@@ -319,18 +319,79 @@ describe("performer visibility", () => {
 	});
 });
 
-describe("what still refuses the whole show", () => {
-	it("a broken top-level exact path", () => {
-		const exact = JSON.parse(
+describe("a performer's exact paths", () => {
+	const exactPaths = () =>
+		JSON.parse(
 			readFileSync(
 				new URL("../examples/exact-paths.om", import.meta.url),
 				"utf8",
 			),
 		);
-		exact.exactPaths[0].endTick = 1;
-		expect(readOpenMarchShow(exact).success).toBe(false);
+	const ids = (show: { exactPaths?: { marcherId: string }[] }) =>
+		show.exactPaths?.map((e) => e.marcherId);
+
+	it("one that breaks a rule skips every path of that performer, and the show is read", () => {
+		const raw = exactPaths();
+		const before = ids(raw);
+		expect(before?.filter((id: string) => id === "1")).toHaveLength(2);
+		raw.exactPaths[0].endTick = 1; // EP-P2, marcher 1's first path
+		const result = read(raw);
+		// marcher 1 walks straight lines; marcher 2 keeps both paths
+		expect(ids(result.data)).toEqual(
+			before?.filter((id: string) => id !== "1"),
+		);
+		expect(result.skipped).toHaveLength(2);
+		expect(result.skipped[0]).toMatchObject({
+			path: ["exactPaths", 0],
+			id: "1",
+		});
+		expect(result.skipped[0]?.message).toContain("EP-P2");
+		expect(result.skipped[1]?.id).toBe("1");
+		// strict validation still refuses it, so a writer catches its mistake
+		expect(safeValidateOpenMarchData(raw).success).toBe(false);
+		// and the readers that don't list what they skip read it too
+		expect(ids(parseOpenMarchSchema(JSON.stringify(raw)))).toEqual(
+			ids(result.data),
+		);
 	});
 
+	it("two of one performer's paths that overlap in time skip that performer's paths", () => {
+		const raw = exactPaths();
+		const second = raw.exactPaths.find(
+			(e: { marcherId: string }) => e.marcherId === "2",
+		);
+		raw.exactPaths.push({
+			...structuredClone(second),
+			startTick: second.startTick + 480,
+			endTick: second.endTick + 480,
+		});
+		const result = read(raw);
+		expect(ids(result.data)).not.toContain("2");
+		expect(result.skipped.some((p) => p.message.includes("EP-P3"))).toBe(true);
+		expect(result.skipped.every((p) => p.id === "2")).toBe(true);
+	});
+
+	it("an unknown shape kind or a path that isn't an object is skipped", () => {
+		const raw = exactPaths();
+		raw.exactPaths[0].path.shapes[0].kind = "spline";
+		raw.exactPaths.push(7);
+		const result = read(raw);
+		expect(ids(result.data)).not.toContain("1");
+		expect(result.skipped.at(-1)).toMatchObject({ path: ["exactPaths", 4] });
+	});
+
+	it("a field that isn't a list is dropped", () => {
+		const raw = exactPaths();
+		raw.exactPaths = { not: "a list" };
+		const result = read(raw);
+		expect(result.data.exactPaths).toBeUndefined();
+		expect(result.skipped).toEqual([
+			{ path: ["exactPaths"], message: "exactPaths must be a list" },
+		]);
+	});
+});
+
+describe("what still refuses the whole show", () => {
 	it("a broken performer", () => {
 		const show = changed((s) => {
 			s.performers[0].label = 5;
