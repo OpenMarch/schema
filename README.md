@@ -463,7 +463,7 @@ const { value, next, progress } = steppedAt(keys, tick, (k) => k.visible, true);
 Three rules keep older readers right:
 
 - **A new field on a key never changes what the existing fields mean.** A reader that drops it must still get the right answer. So a momentary cue (a toss that comes back) is written as two keys, the change and the return, never as one key with a length.
-- **A writer works values out before writing them.** OpenMarch's "direction of travel" or "toward a point" facings are written as the degrees they come to, sampled as keys. A default that depends on the section (a bass drum facing side 2, a section's equipment) is written as a key at tick 0 for each performer. OpenMarch writes a section's facing default only in a show where at least one Facing cue turns a performer (a Facing cue that turns only props doesn't count), so a show without such a cue has no `facing` and reads as before `0.4.0`.
+- **A writer works values out before writing them.** OpenMarch's "direction of travel" or "toward a point" facings are written as the degrees they come to, sampled as keys. A default that depends on the section (a bass drum facing side 2, a section's equipment) is written as a key at tick 0 for each performer. OpenMarch writes it like any other facing, whether or not the show has Facing cues.
 - **A value that needs more than a name to draw** (a look's colors, an equipment picture) goes in a table the keys point to, added with the cue type.
 
 ### Facing
