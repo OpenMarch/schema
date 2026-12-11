@@ -371,6 +371,33 @@ describe("showStateAt, checked by hand", () => {
 		);
 	});
 
+	test("with counts, an exact path that runs past the last walk holds at its end", () => {
+		const { show, fileSchemaVersion } = readExampleFile("last-move.om");
+		const read = { fileSchemaVersion };
+		// performer 2's path into set 3 now runs 8 counts longer, to beat 25
+		const longer = {
+			...show,
+			exactPaths: show.exactPaths?.map((entry) => ({
+				...entry,
+				endTick: entry.endTick + 8 * 480,
+				path: {
+					...entry.path,
+					keys: entry.path.keys.map((k, i) =>
+						i === entry.path.keys.length - 1
+							? { ...k, tick: k.tick + 8 * 480 }
+							: k,
+					),
+				},
+			})),
+		};
+		const atEnd = performer(showStateAt(longer, 8160, read), 2);
+		for (const tick of [9120, 12000, 40000])
+			expect(performer(showStateAt(longer, tick, read), 2)).toMatchObject({
+				xSteps: atEnd.xSteps,
+				ySteps: atEnd.ySteps,
+			});
+	});
+
 	test("counts don't change an older file's walks, which phones time by durations", () => {
 		const show = readExample("straight-lines.om");
 		const withCounts = {

@@ -273,14 +273,26 @@ export function createShowStateReader(
 	const inTicks = straightLinesInTicks(
 		options ? options.fileSchemaVersion : show.omSchemaVersion,
 	);
+	// With the last page's counts (0.4.0 and later), the show's moves end with
+	// the last walk: everyone holds on the last set after it, an exact path
+	// that runs on included
+	const lastPage = pages[pages.length - 1];
+	const holdFromTick =
+		inTicks && lastPage?.counts !== undefined
+			? pageEndTicks[pageEndTicks.length - 1]
+			: undefined;
 	const at: number[] = [0, 0];
 	/** Where a performer or prop is: its exact path, or a straight line */
 	const spotAt = (
 		paths: ExactPathReader,
 		id: string,
 		spots: { xs: number[]; ys: number[] },
-		tick: number,
+		atTick: number,
 	): [number, number] => {
+		const tick =
+			holdFromTick !== undefined && atTick > holdFromTick
+				? holdFromTick
+				: atTick;
 		const exact = paths.positionAt(id, tick);
 		if (exact) return [exact[0], exact[1]];
 		if (inTicks)
@@ -365,9 +377,11 @@ export function createShowStateReader(
  *   `createExactPathReader` gives one, and otherwise walks a straight line
  *   from set to set. Page `p` (pages sorted by `startBeatIndex`) is the walk
  *   into set `p`: from the set before at the page's start to set `p` where
- *   the next page starts. The last page's walk lasts its `duration`, timed by
- *   `tempoSections`, in every version. Before the second page it stands on
- *   the first set, and after the last walk on the last set.
+ *   the next page starts. The last page's walk lasts its `counts` (files from
+ *   0.4.0 that carry them), and otherwise its `duration`, timed by
+ *   `tempoSections`. Before the second page it stands on the first set, and
+ *   after the last walk on the last set; with `counts`, an exact path that
+ *   runs past the last walk holds there too.
  * - **Straight-line speed, by `omSchemaVersion`:** from 0.4.0 a steady speed
  *   in ticks (per count), as OpenMarch plays it; before 0.4.0 (or with no
  *   version in the file, `options.fileSchemaVersion`) by the phones' own
