@@ -333,10 +333,10 @@ export const DEFAULT_BEAT_MS = 500;
 /**
  * When each beat starts, in ms from the first counted beat, as playback
  * times them: entry `b` is beat `b`'s start, and the last entry is the end of
- * the last beat. Beat 0 is the first set and has no length. Some files list
- * it as a tempo-0 beat (as the README asks), others leave it out (OpenMarch's
- * own `.om` export), so only beats with a positive tempo are timed, and they
- * are beats 1, 2, …. Build this once per show.
+ * the last beat. Beat 0 is the first set and has no length. Older files list
+ * it as a tempo-0 beat; OpenMarch's `.om` export leaves it out, as the README
+ * now asks. Only beats with a positive tempo are timed, and they are beats
+ * 1, 2, …. Build this once per show.
  */
 export function beatStartsMs(
 	tempoSections: readonly { tempo: number; numberOfBeats: number }[],

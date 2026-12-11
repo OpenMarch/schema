@@ -60,21 +60,15 @@ Validating `.ompb` data also runs the checker, which enforces the rules a shape 
 The `tempoSections` array contains a list of objects with a `tempo` and `numberOfBeats`.
 This is the core of the tempo data that everything else is based on.
 
-> **NOTE** - There is/should _always_ be a tempo section with a tempo of `0` and 1 beat at the start.
-> This is because the first page always has no duration.
+> **NOTE** - Start `tempoSections` with the first counted beat (beat 1). The first page sits on beat 0, which has no duration, so it needs no tempo section. This is what OpenMarch writes.
 >
-> OpenMarch doesn't write this tempo-0 section: its `.om` export starts with the first counted beat. Phones (OTM) up to at least 0.1.6 can't step through counts in a file that has one, because every count after it lands at an infinite time. Readers here accept both, and `showStateAt` gives the same result either way.
+> Older files, and an earlier version of this README, begin with a section of tempo `0` and 1 beat standing for that first page. Readers must still accept it, and this package's readers and `showStateAt` give the same result either way. Don't write it: phones (OTM) up to at least 0.1.6 can't step through counts in a file that has one, because every count after it lands at an infinite time.
 
 This is a simple example of tempo groups:
 
 ```json
 {
   "tempoSections": [
-    // First Page
-    {
-      "tempo": 0,
-      "numberOfBeats": 1
-    },
     // 8 bars of 120 BPM, assuming 4/4
     {
       "tempo": 120,
@@ -95,10 +89,6 @@ During a tempo change, like an accelerando or ritardando, the tempo typically sh
 ```json
 {
   "tempoSections": [
-    {
-      "tempo": 0,
-      "numberOfBeats": 1
-    },
     {
       "tempo": 120,
       "numberOfBeats": 21
@@ -130,10 +120,6 @@ It's up to the developer how much control they want to give the user, but from O
 ```json
 {
   "tempoSections": [
-    {
-      "tempo": 0,
-      "numberOfBeats": 1
-    },
     {
       "tempo": 120,
       "numberOfBeats": 20
@@ -226,11 +212,6 @@ Say we have 4 measures of 4/4 at 120 BPM, then 4 bars of 7/8 (2+2+3) where the q
 ```json
 {
   "tempoSections": [
-    // Starting empty beat
-    {
-      tempo: 0,
-      numberOfBeats: 1
-    },
     // 4 bars of 4/4
     // -- m1-m4
     {
