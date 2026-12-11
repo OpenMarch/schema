@@ -1,7 +1,5 @@
-import {
-	OpenMarchSchema as OpenMarchSchemaZod,
-	OpenMarchTempoDataSchema as OpenMarchTempoDataSchemaZod,
-} from "../schema";
+import { readShow } from "../read";
+import { OpenMarchTempoDataSchema as OpenMarchTempoDataSchemaZod } from "../schema";
 import type { OpenMarchShowData, OpenMarchTempoData, Page } from "../types";
 
 /** Gzip magic bytes (1f 8b) at the start of a file indicate gzip compression. */
@@ -96,7 +94,10 @@ export const fromOpenMarchSchemaFile = async (
 		json = new TextDecoder().decode(data);
 	}
 	const parsed = JSON.parse(json) as unknown;
-	return OpenMarchSchemaZod.parse(parsed);
+	// a reader: broken props and tracks are skipped (see readOpenMarchShow)
+	const result = readShow(parsed);
+	if (!result.success) throw result.error;
+	return result.data;
 };
 
 /**

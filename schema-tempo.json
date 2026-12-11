@@ -3,7 +3,7 @@
 	"type": "object",
 	"properties": {
 		"omSchemaVersion": {
-			"default": "0.3.0",
+			"default": "0.4.0",
 			"type": "string"
 		},
 		"metadata": {
@@ -49,6 +49,11 @@
 					},
 					"startBeatIndex": {
 						"type": "number"
+					},
+					"counts": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
 					},
 					"isSubset": {
 						"type": "boolean"

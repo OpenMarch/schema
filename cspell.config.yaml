@@ -5,5 +5,6 @@ words:
   - rgba
   - openmarch
   - retime
+  - worklet
 ignorePaths:
   - node_modules

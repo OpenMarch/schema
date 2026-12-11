@@ -49,8 +49,32 @@ describe("committed JSON Schemas", () => {
 	});
 });
 
+/** A validator with Ajv's default settings (strict mode on), as most users make one */
+const newAjv = () => new Ajv2020({ allErrors: true });
+
+describe("Ajv's default settings", () => {
+	test("compile every committed JSON Schema, without a warning", () => {
+		const warnings: unknown[] = [];
+		const logger = {
+			log: () => {},
+			warn: (...args: unknown[]) => warnings.push(args),
+			error: (...args: unknown[]) => warnings.push(args),
+		};
+		for (const name of [
+			"schema.json",
+			"schema-tempo.json",
+			"schema-playback.json",
+		])
+			expect(
+				() => new Ajv2020({ logger }).compile(committed(name)),
+				name,
+			).not.toThrow();
+		expect(warnings).toEqual([]);
+	});
+});
+
 describe("validating files with the committed JSON Schemas", () => {
-	const ajv = new Ajv2020({ allErrors: true });
+	const ajv = newAjv();
 	const show = ajv.compile(committed("schema.json"));
 	const tempo = ajv.compile(committed("schema-tempo.json"));
 	const example = JSON.parse(
@@ -93,6 +117,88 @@ describe("validating files with the committed JSON Schemas", () => {
 			...example.coordinates.slice(1),
 		];
 		expect(show({ ...example, coordinates })).toBe(false);
+	});
+
+	const props = JSON.parse(
+		readFileSync(new URL("../examples/props.om", import.meta.url), "utf8"),
+	);
+
+	test("a show with props and facing is valid, with its defaults left out", () => {
+		expect(props.props.items[0].size[0].easeTicks).toBeUndefined();
+		expect(props.props.items[1].underPerformers).toBeUndefined();
+		expect(props.props.items[0].rings[0].closed).toBeUndefined();
+		expect(props.facing[0].keys[0].easeTicks).toBeUndefined();
+		expect(ok(show, props)).toBe(true);
+		// and as this package writes it back, with the defaults filled in
+		const written = JSON.parse(toOpenMarchJson(OpenMarchSchema.parse(props)));
+		expect(ok(show, written)).toBe(true);
+	});
+
+	test("keys a later version adds to a prop, a ring or a key are allowed", () => {
+		const later = structuredClone(props);
+		later.props.items[0].heightSteps = 2;
+		later.props.items[0].rings[0].curve = "later";
+		later.props.items[0].size[0].liftSteps = 1;
+		later.facing[0].keys[0].tilt = 5;
+		expect(ok(show, later)).toBe(true);
+	});
+
+	test("props still need what has no default, and exact paths stay strict", () => {
+		const noSize = structuredClone(props);
+		delete noSize.props.items[0].size;
+		expect(show(noSize)).toBe(false);
+		const noDegrees = structuredClone(props);
+		delete noDegrees.facing[0].keys[0].degrees;
+		expect(show(noDegrees)).toBe(false);
+		const emptyTrack = structuredClone(props);
+		emptyTrack.props.items[0].visible = [];
+		expect(show(emptyTrack)).toBe(false);
+		const path = structuredClone(props);
+		path.props.exactPaths[0].path.typo = true;
+		expect(show(path)).toBe(false);
+	});
+
+	test("schema.json refuses a closed ring of 2 points and a point outside the box", () => {
+		const twoPoints = structuredClone(props);
+		twoPoints.props.items[0].rings[0].points = [
+			[0, 0],
+			[0.5, 0.5],
+		];
+		expect(show(twoPoints)).toBe(false);
+		const open = structuredClone(twoPoints);
+		open.props.items[0].rings[0].closed = false;
+		expect(ok(show, open)).toBe(true);
+		const outside = structuredClone(props);
+		outside.props.items[0].rings[0].points[0] = [0.6, 0];
+		expect(show(outside)).toBe(false);
+	});
+
+	test("a reader in another language can check one prop or track entry at a time", () => {
+		const ajv2 = newAjv();
+		ajv2.addSchema(committed("schema.json"), "om");
+		const prop = ajv2.getSchema("om#/$defs/Prop");
+		const facingEntry = ajv2.getSchema("om#/$defs/FacingEntry");
+		const visibleEntry = ajv2.getSchema("om#/$defs/VisibleEntry");
+		const coordinate = ajv2.getSchema("om#/$defs/PropCoordinate");
+		expect(prop && facingEntry && visibleEntry && coordinate).toBeTruthy();
+		expect(prop?.(props.props.items[1])).toBe(true);
+		expect(prop?.({ ...props.props.items[1], rings: "nope" })).toBe(false);
+		expect(facingEntry?.(props.facing[0])).toBe(true);
+		expect(visibleEntry?.(props.visible[0])).toBe(true);
+		expect(coordinate?.(props.props.coordinates[0])).toBe(true);
+	});
+
+	test("each track says how it interpolates and its default, in its description", () => {
+		const defs = committed("schema.json").$defs;
+		const facingKeys = defs.FacingEntry.properties.keys.description;
+		expect(facingKeys).toContain("Interpolation: linear");
+		expect(facingKeys).toContain("Before the first key: 0,");
+		const visibleKeys = defs.VisibleEntry.properties.keys.description;
+		expect(visibleKeys).toContain("Interpolation: step");
+		expect(visibleKeys).toContain("Before the first key: true,");
+		const size = defs.Prop.properties.size.description;
+		expect(size).toContain("Interpolation: linear");
+		expect(size).toContain("Before the first key: the first key's value.");
 	});
 
 	test("a tempo file with an old performanceArea, and one without, are valid", () => {

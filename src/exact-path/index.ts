@@ -31,12 +31,14 @@ export {
 	type ExactPathShow,
 } from "./reader";
 export {
+	checkExactPathPlacement,
 	ExactArcSchema,
 	ExactCubicSchema,
 	ExactKeySchema,
 	type ExactPathEntry,
 	ExactPathEntrySchema,
 	ExactPathListSchema,
+	type ExactPathPlacementProblem,
 	type ExactPathPlacementRule,
 	ExactPathSchema,
 	ExactPointsSchema,

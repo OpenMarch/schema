@@ -1,12 +1,15 @@
 import { z } from "zod";
 import { ExactPathListSchema } from "./exact-path/schema";
+import { PropsSchema } from "./props/schema";
+import { RgbaSchema } from "./rgba";
+import { PERFORMER_TRACKS } from "./tracks/registry";
 
 // ============================================================================
 // VERSION
 // ============================================================================
 
 /** Current schema version */
-export const SCHEMA_VERSION = "0.3.0" as const;
+export const SCHEMA_VERSION = "0.4.0" as const;
 
 // ============================================================================
 // CHECKPOINT
@@ -139,6 +142,15 @@ export const PageSchema = z.object({
 	/** Beat index where this set starts */
 	startBeatIndex: z.number(),
 
+	/**
+	 * Counts in the walk into this page's set (optional, added in 0.4.0). The
+	 * first page has 0, and every page but the last has the beats until the
+	 * next page starts. Readers use only the last page's: its walk lasts this
+	 * many counts and then holds, where `duration` runs to the end of the
+	 * music. A reader skips one that isn't a whole number.
+	 */
+	counts: z.number().int().nonnegative().optional(),
+
 	/** True if this is a subset page */
 	isSubset: z.boolean().optional(),
 
@@ -184,7 +196,7 @@ export const CoordinateSchema = z.object({
 	/** Y coordinate in steps from front sideline (0 = front, positive = toward back) */
 	ySteps: z.number(),
 
-	/** Rotation in degrees (0 = facing top of field) */
+	/** Rotation in degrees (0 = facing top of field). Older, per page and not written by OpenMarch; a reader that knows `facing` ignores it */
 	rotation_degrees: z.number().optional(),
 });
 
@@ -192,12 +204,6 @@ export const CoordinateSchema = z.object({
 // PERFORMER APPEARANCE
 // ============================================================================
 
-const RgbaSchema = z
-	.string()
-	.regex(/^rgba\(\d{1,3},\d{1,3},\d{1,3},(?:0(?:\.\d+)?|1(?:\.0+)?)\)$/, {
-		message:
-			"Must be a valid rgba color string - e.g. 'rgba(255,255,255,0.98)' (alpha 0–1)",
-	});
 export const PerformerAppearanceSchema = z.object({
 	fillRgba: RgbaSchema,
 	strokeRgba: RgbaSchema,
@@ -252,6 +258,21 @@ export const PerformerAppearanceShowDataSchema = z.object({
 	sections: z.array(SectionPerformerAppearanceSchema).optional(),
 });
 
+/** Every performer track in `PERFORMER_TRACKS`, as an optional field. */
+function performerTrackFields() {
+	type Fields = {
+		[K in keyof typeof PERFORMER_TRACKS]: z.ZodOptional<
+			(typeof PERFORMER_TRACKS)[K]
+		>;
+	};
+	return Object.fromEntries(
+		Object.entries(PERFORMER_TRACKS).map(([name, track]) => [
+			name,
+			track.optional(),
+		]),
+	) as Fields;
+}
+
 // ============================================================================
 // MAIN SCHEMA
 // ============================================================================
@@ -303,6 +324,29 @@ export const OpenMarchSchema = z.object({
 	 * EP-P1 to EP-P3 apply; see the README.
 	 */
 	exactPaths: ExactPathListSchema.optional(),
+
+	/**
+	 * Props and placed equipment (since schema 0.4.0): tarps, platforms,
+	 * backdrops, and instruments that stand on the field. Optional. Readers
+	 * that don't know this field drop it and show the performers as before.
+	 *
+	 * A prop is kept apart from `performers`, `coordinates` and `exactPaths`,
+	 * so an older reader never draws one as a marcher. It moves the same way:
+	 * `props.coordinates` gives its center on each page and `props.exactPaths`
+	 * its real walk. Its size, facing and visibility are tracks on the prop.
+	 * Rules PR-1 to PR-4 and TR-1 to TR-3 apply; see the README.
+	 */
+	props: PropsSchema.optional(),
+
+	/**
+	 * Performer tracks (since schema 0.4.0), each an optional top-level field
+	 * named in `PERFORMER_TRACKS` (`src/tracks/registry.ts`): today `facing` and
+	 * `visible`.
+	 * Each is keyed by tick, not by page, so a change can start and land on any
+	 * count. Readers drop the ones they don't know. Rules TR-1 to TR-4 apply;
+	 * see the README's Tracks section.
+	 */
+	...performerTrackFields(),
 });
 
 // ============================================================================

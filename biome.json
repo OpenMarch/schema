@@ -7,7 +7,7 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**", "!examples"]
+		"includes": ["**", "!examples", "!fixtures"]
 	},
 	"formatter": {
 		"enabled": true,

@@ -1,0 +1,2926 @@
+{
+	"schema": "https://openmarch.com/schema/0.1.0",
+	"omSchemaVersion": "0.4.0",
+	"metadata": {
+		"createdAtUtc": "1970-01-01T00:00:00.000Z",
+		"audioOffsetSeconds": 0,
+		"performanceArea": {
+			"yOrigin": "front",
+			"inchesPerStep": 22.5,
+			"xCheckpoints": [
+				{
+					"name": "0 yard line",
+					"terseName": "0",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": -80
+				},
+				{
+					"name": "5 yard line",
+					"terseName": "5",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": -72
+				},
+				{
+					"name": "10 yard line",
+					"terseName": "10",
+					"useAsReference": true,
+					"fieldLabel": "10",
+					"visible": true,
+					"stepsFromCenter": -64
+				},
+				{
+					"name": "15 yard line",
+					"terseName": "15",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": -56
+				},
+				{
+					"name": "20 yard line",
+					"terseName": "20",
+					"useAsReference": true,
+					"fieldLabel": "20",
+					"visible": true,
+					"stepsFromCenter": -48
+				},
+				{
+					"name": "25 yard line",
+					"terseName": "25",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": -40
+				},
+				{
+					"name": "30 yard line",
+					"terseName": "30",
+					"useAsReference": true,
+					"fieldLabel": "30",
+					"visible": true,
+					"stepsFromCenter": -32
+				},
+				{
+					"name": "35 yard line",
+					"terseName": "35",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": -24
+				},
+				{
+					"name": "40 yard line",
+					"terseName": "40",
+					"useAsReference": true,
+					"fieldLabel": "40",
+					"visible": true,
+					"stepsFromCenter": -16
+				},
+				{
+					"name": "45 yard line",
+					"terseName": "45",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": -8
+				},
+				{
+					"name": "50 yard line",
+					"terseName": "50",
+					"useAsReference": true,
+					"fieldLabel": "50",
+					"visible": true,
+					"stepsFromCenter": 0
+				},
+				{
+					"name": "45 yard line",
+					"terseName": "45",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": 8
+				},
+				{
+					"name": "40 yard line",
+					"terseName": "40",
+					"useAsReference": true,
+					"fieldLabel": "40",
+					"visible": true,
+					"stepsFromCenter": 16
+				},
+				{
+					"name": "35 yard line",
+					"terseName": "35",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": 24
+				},
+				{
+					"name": "30 yard line",
+					"terseName": "30",
+					"useAsReference": true,
+					"fieldLabel": "30",
+					"visible": true,
+					"stepsFromCenter": 32
+				},
+				{
+					"name": "25 yard line",
+					"terseName": "25",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": 40
+				},
+				{
+					"name": "20 yard line",
+					"terseName": "20",
+					"useAsReference": true,
+					"fieldLabel": "20",
+					"visible": true,
+					"stepsFromCenter": 48
+				},
+				{
+					"name": "15 yard line",
+					"terseName": "15",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": 56
+				},
+				{
+					"name": "10 yard line",
+					"terseName": "10",
+					"useAsReference": true,
+					"fieldLabel": "10",
+					"visible": true,
+					"stepsFromCenter": 64
+				},
+				{
+					"name": "5 yard line",
+					"terseName": "5",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": 72
+				},
+				{
+					"name": "0 yard line",
+					"terseName": "0",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromCenter": 80
+				}
+			],
+			"yCheckpoints": [
+				{
+					"name": "front sideline",
+					"terseName": "FSL",
+					"useAsReference": true,
+					"visible": false,
+					"stepsFromYOrigin": 0
+				},
+				{
+					"name": "HS front hash",
+					"terseName": "FH",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromYOrigin": 28
+				},
+				{
+					"name": "HS back hash",
+					"terseName": "BH",
+					"useAsReference": true,
+					"visible": true,
+					"stepsFromYOrigin": 56
+				},
+				{
+					"name": "grid back sideline",
+					"terseName": "grid:BSL",
+					"useAsReference": true,
+					"visible": false,
+					"stepsFromYOrigin": 85
+				},
+				{
+					"name": "real back sideline",
+					"terseName": "real:BSL",
+					"useAsReference": false,
+					"visible": false,
+					"stepsFromYOrigin": 85.33
+				}
+			],
+			"widthFeet": 300,
+			"heightFeet": 159.99375,
+			"useHashes": true
+		},
+		"info": {
+			"title": "OpenMarch export example (trimmed)"
+		}
+	},
+	"performers": [
+		{
+			"id": 41,
+			"label": "B1",
+			"section": "Baritone"
+		},
+		{
+			"id": 1,
+			"label": "T1",
+			"section": "Trumpet"
+		},
+		{
+			"id": 2,
+			"label": "T2",
+			"section": "Trumpet"
+		},
+		{
+			"id": 3,
+			"label": "T3",
+			"section": "Trumpet"
+		},
+		{
+			"id": 4,
+			"label": "T4",
+			"section": "Trumpet"
+		},
+		{
+			"id": 5,
+			"label": "T5",
+			"section": "Trumpet"
+		},
+		{
+			"id": 6,
+			"label": "T6",
+			"section": "Bass Drum"
+		}
+	],
+	"performerAppearance": {
+		"defaultAppearance": {
+			"fillRgba": "rgba(255,0,0,1)",
+			"strokeRgba": "rgba(0,0,0,0)",
+			"strokeWidth": 1,
+			"visible": true,
+			"textVisible": true,
+			"shape": "circle"
+		},
+		"performers": [],
+		"sections": []
+	},
+	"pages": [
+		{
+			"id": "0",
+			"duration": 0,
+			"startBeatIndex": 0,
+			"name": "0"
+		},
+		{
+			"id": "1",
+			"duration": 4,
+			"startBeatIndex": 1,
+			"name": "1"
+		},
+		{
+			"id": "2",
+			"duration": 4,
+			"startBeatIndex": 9,
+			"name": "2"
+		},
+		{
+			"id": "3",
+			"duration": 4,
+			"startBeatIndex": 17,
+			"name": "3"
+		},
+		{
+			"id": "4",
+			"duration": 4,
+			"startBeatIndex": 25,
+			"name": "4"
+		},
+		{
+			"id": "5",
+			"duration": 4,
+			"startBeatIndex": 33,
+			"name": "5"
+		},
+		{
+			"id": "6",
+			"duration": 28,
+			"startBeatIndex": 41,
+			"name": "6"
+		}
+	],
+	"tempoSections": [
+		{
+			"tempo": 120,
+			"numberOfBeats": 96
+		}
+	],
+	"coordinates": [
+		{
+			"marcherId": "1",
+			"pageId": "0",
+			"xSteps": -72.77270718549124,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "2",
+			"pageId": "0",
+			"xSteps": -67.64469410009181,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "3",
+			"pageId": "0",
+			"xSteps": -62.51668101469237,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "4",
+			"pageId": "0",
+			"xSteps": -57.388667929292914,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "5",
+			"pageId": "0",
+			"xSteps": -52.260654843893455,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "6",
+			"pageId": "0",
+			"xSteps": -47.13264175849401,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "41",
+			"pageId": "0",
+			"xSteps": -72.57042244629834,
+			"ySteps": 43.69851192668771
+		},
+		{
+			"marcherId": "1",
+			"pageId": "1",
+			"xSteps": -64.77270718549124,
+			"ySteps": 21.39159607438016
+		},
+		{
+			"marcherId": "2",
+			"pageId": "1",
+			"xSteps": -62.90480200172269,
+			"ySteps": 56.88554579465497
+		},
+		{
+			"marcherId": "3",
+			"pageId": "1",
+			"xSteps": -57.77678891632324,
+			"ySteps": 56.88554579465497
+		},
+		{
+			"marcherId": "4",
+			"pageId": "1",
+			"xSteps": -52.64877583092379,
+			"ySteps": 56.88554579465497
+		},
+		{
+			"marcherId": "5",
+			"pageId": "1",
+			"xSteps": -47.52076274552433,
+			"ySteps": 56.88554579465497
+		},
+		{
+			"marcherId": "6",
+			"pageId": "1",
+			"xSteps": -42.39274966012489,
+			"ySteps": 56.88554579465497
+		},
+		{
+			"marcherId": "41",
+			"pageId": "1",
+			"xSteps": -67.83053034792921,
+			"ySteps": 75.19246164696251
+		},
+		{
+			"marcherId": "1",
+			"pageId": "2",
+			"xSteps": -56.77270718549124,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "2",
+			"pageId": "2",
+			"xSteps": -72.48991713398024,
+			"ySteps": 15.174495329006717
+		},
+		{
+			"marcherId": "3",
+			"pageId": "2",
+			"xSteps": -67.36190404858078,
+			"ySteps": 15.174495329006717
+		},
+		{
+			"marcherId": "4",
+			"pageId": "2",
+			"xSteps": -62.23389096318135,
+			"ySteps": 15.174495329006717
+		},
+		{
+			"marcherId": "5",
+			"pageId": "2",
+			"xSteps": -57.10587787778188,
+			"ySteps": 15.174495329006717
+		},
+		{
+			"marcherId": "6",
+			"pageId": "2",
+			"xSteps": -51.97786479238245,
+			"ySteps": 15.174495329006717
+		},
+		{
+			"marcherId": "41",
+			"pageId": "2",
+			"xSteps": -77.41564548018677,
+			"ySteps": 33.481411181314265
+		},
+		{
+			"marcherId": "1",
+			"pageId": "3",
+			"xSteps": -72.03539063685605,
+			"ySteps": 53.09363211595968
+		},
+		{
+			"marcherId": "2",
+			"pageId": "3",
+			"xSteps": -66.90737755145662,
+			"ySteps": 53.09363211595968
+		},
+		{
+			"marcherId": "3",
+			"pageId": "3",
+			"xSteps": -61.77936446605717,
+			"ySteps": 53.09363211595968
+		},
+		{
+			"marcherId": "4",
+			"pageId": "3",
+			"xSteps": -56.65135138065773,
+			"ySteps": 53.09363211595968
+		},
+		{
+			"marcherId": "5",
+			"pageId": "3",
+			"xSteps": -51.523338295258256,
+			"ySteps": 53.09363211595968
+		},
+		{
+			"marcherId": "6",
+			"pageId": "3",
+			"xSteps": -46.39532520985882,
+			"ySteps": 53.09363211595968
+		},
+		{
+			"marcherId": "41",
+			"pageId": "3",
+			"xSteps": -71.83310589766315,
+			"ySteps": 71.40054796826722
+		},
+		{
+			"marcherId": "1",
+			"pageId": "4",
+			"xSteps": -81.93649857567154,
+			"ySteps": 52.88297024492105
+		},
+		{
+			"marcherId": "2",
+			"pageId": "4",
+			"xSteps": -76.8084854902721,
+			"ySteps": 52.88297024492105
+		},
+		{
+			"marcherId": "3",
+			"pageId": "4",
+			"xSteps": -71.68047240487266,
+			"ySteps": 52.88297024492105
+		},
+		{
+			"marcherId": "4",
+			"pageId": "4",
+			"xSteps": -66.55245931947321,
+			"ySteps": 52.88297024492105
+		},
+		{
+			"marcherId": "5",
+			"pageId": "4",
+			"xSteps": -61.42444623407375,
+			"ySteps": 52.88297024492105
+		},
+		{
+			"marcherId": "6",
+			"pageId": "4",
+			"xSteps": -56.29643314867432,
+			"ySteps": 52.88297024492105
+		},
+		{
+			"marcherId": "41",
+			"pageId": "4",
+			"xSteps": -81.73421383647863,
+			"ySteps": 71.1898860972286
+		},
+		{
+			"marcherId": "1",
+			"pageId": "5",
+			"xSteps": -63.50358485979163,
+			"ySteps": 11.8039053923887
+		},
+		{
+			"marcherId": "2",
+			"pageId": "5",
+			"xSteps": -58.3755717743922,
+			"ySteps": 11.8039053923887
+		},
+		{
+			"marcherId": "3",
+			"pageId": "5",
+			"xSteps": -53.24755868899275,
+			"ySteps": 11.8039053923887
+		},
+		{
+			"marcherId": "4",
+			"pageId": "5",
+			"xSteps": -48.1195456035933,
+			"ySteps": 11.8039053923887
+		},
+		{
+			"marcherId": "5",
+			"pageId": "5",
+			"xSteps": -42.991532518193836,
+			"ySteps": 11.8039053923887
+		},
+		{
+			"marcherId": "6",
+			"pageId": "5",
+			"xSteps": -37.863519432794405,
+			"ySteps": 11.8039053923887
+		},
+		{
+			"marcherId": "41",
+			"pageId": "5",
+			"xSteps": -63.301300120598725,
+			"ySteps": 30.11082124469624
+		},
+		{
+			"marcherId": "1",
+			"pageId": "6",
+			"xSteps": -72.77270718549124,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "2",
+			"pageId": "6",
+			"xSteps": -67.64469410009181,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "3",
+			"pageId": "6",
+			"xSteps": -62.51668101469237,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "4",
+			"pageId": "6",
+			"xSteps": -57.388667929292914,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "5",
+			"pageId": "6",
+			"xSteps": -52.260654843893455,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "6",
+			"pageId": "6",
+			"xSteps": -47.13264175849401,
+			"ySteps": 25.39159607438016
+		},
+		{
+			"marcherId": "41",
+			"pageId": "6",
+			"xSteps": -72.57042244629834,
+			"ySteps": 43.69851192668771
+		}
+	],
+	"measures": [
+		{
+			"startBeatIndex": 1,
+			"name": "Measure 1"
+		},
+		{
+			"startBeatIndex": 5,
+			"name": "Measure 2"
+		},
+		{
+			"startBeatIndex": 9,
+			"name": "Measure 3"
+		},
+		{
+			"startBeatIndex": 13,
+			"name": "Measure 4"
+		},
+		{
+			"startBeatIndex": 17,
+			"name": "Measure 5"
+		},
+		{
+			"startBeatIndex": 21,
+			"name": "Measure 6"
+		},
+		{
+			"startBeatIndex": 25,
+			"name": "Measure 7"
+		},
+		{
+			"startBeatIndex": 29,
+			"name": "Measure 8"
+		},
+		{
+			"startBeatIndex": 33,
+			"name": "Measure 9"
+		},
+		{
+			"startBeatIndex": 37,
+			"name": "Measure 10"
+		},
+		{
+			"startBeatIndex": 41,
+			"name": "Measure 11"
+		},
+		{
+			"startBeatIndex": 45,
+			"name": "Measure 12"
+		},
+		{
+			"startBeatIndex": 49,
+			"name": "Measure 13"
+		},
+		{
+			"startBeatIndex": 53,
+			"name": "Measure 14"
+		},
+		{
+			"startBeatIndex": 57,
+			"name": "Measure 15"
+		},
+		{
+			"startBeatIndex": 61,
+			"name": "Measure 16"
+		},
+		{
+			"startBeatIndex": 65,
+			"name": "Measure 17"
+		},
+		{
+			"startBeatIndex": 69,
+			"name": "Measure 18"
+		},
+		{
+			"startBeatIndex": 73,
+			"name": "Measure 19"
+		},
+		{
+			"startBeatIndex": 77,
+			"name": "Measure 20"
+		},
+		{
+			"startBeatIndex": 81,
+			"name": "Measure 21"
+		},
+		{
+			"startBeatIndex": 85,
+			"name": "Measure 22"
+		},
+		{
+			"startBeatIndex": 89,
+			"name": "Measure 23"
+		},
+		{
+			"startBeatIndex": 93,
+			"name": "Measure 24"
+		}
+	],
+	"exactPaths": [
+		{
+			"marcherId": "41",
+			"startTick": 480,
+			"endTick": 4320,
+			"path": {
+				"v": 1,
+				"from": [
+					-72.57042244629834,
+					43.69851192668771
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-67.83053034792921,
+								75.19246164696251
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "41",
+			"startTick": 4320,
+			"endTick": 8160,
+			"path": {
+				"v": 1,
+				"from": [
+					-67.83053034792921,
+					75.19246164696251
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-77.41564548018677,
+								33.481411181314265
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "41",
+			"startTick": 8160,
+			"endTick": 12000,
+			"path": {
+				"v": 1,
+				"from": [
+					-77.41564548018677,
+					33.481411181314265
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-71.83310589766315,
+								71.40054796826722
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "41",
+			"startTick": 12000,
+			"endTick": 15840,
+			"path": {
+				"v": 1,
+				"from": [
+					-71.83310589766315,
+					71.40054796826722
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-81.73421383647863,
+								71.1898860972286
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "41",
+			"startTick": 15840,
+			"endTick": 19680,
+			"path": {
+				"v": 1,
+				"from": [
+					-81.73421383647863,
+					71.1898860972286
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-63.301300120598725,
+								30.11082124469624
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "41",
+			"startTick": 19680,
+			"endTick": 23520,
+			"path": {
+				"v": 1,
+				"from": [
+					-63.301300120598725,
+					30.11082124469624
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-72.57042244629834,
+								43.69851192668771
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "1",
+			"startTick": 480,
+			"endTick": 8160,
+			"path": {
+				"v": 1,
+				"from": [
+					-72.77270718549124,
+					25.39159607438016
+				],
+				"shapes": [
+					{
+						"kind": "arc",
+						"to": [
+							-64.77270718549124,
+							21.39159607438016
+						],
+						"bend": -0.11803398874989485
+					},
+					{
+						"kind": "arc",
+						"to": [
+							-56.77270718549124,
+							25.39159607438016
+						],
+						"bend": -0.11803398874989485
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 7680,
+						"u": 2
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "1",
+			"startTick": 8160,
+			"endTick": 12000,
+			"path": {
+				"v": 1,
+				"from": [
+					-56.77270718549124,
+					25.39159607438016
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-72.03539063685605,
+								53.09363211595968
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "1",
+			"startTick": 12000,
+			"endTick": 15840,
+			"path": {
+				"v": 1,
+				"from": [
+					-72.03539063685605,
+					53.09363211595968
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-81.93649857567154,
+								52.88297024492105
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "1",
+			"startTick": 15840,
+			"endTick": 19680,
+			"path": {
+				"v": 1,
+				"from": [
+					-81.93649857567154,
+					52.88297024492105
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-63.50358485979163,
+								11.8039053923887
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "1",
+			"startTick": 19680,
+			"endTick": 23520,
+			"path": {
+				"v": 1,
+				"from": [
+					-63.50358485979163,
+					11.8039053923887
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-72.77270718549124,
+								25.39159607438016
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "2",
+			"startTick": 480,
+			"endTick": 4320,
+			"path": {
+				"v": 1,
+				"from": [
+					-67.64469410009181,
+					25.39159607438016
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-62.90480200172269,
+								56.88554579465497
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "2",
+			"startTick": 4320,
+			"endTick": 8160,
+			"path": {
+				"v": 1,
+				"from": [
+					-62.90480200172269,
+					56.88554579465497
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-72.48991713398024,
+								15.174495329006717
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "2",
+			"startTick": 8160,
+			"endTick": 12000,
+			"path": {
+				"v": 1,
+				"from": [
+					-72.48991713398024,
+					15.174495329006717
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-66.90737755145662,
+								53.09363211595968
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "2",
+			"startTick": 12000,
+			"endTick": 15840,
+			"path": {
+				"v": 1,
+				"from": [
+					-66.90737755145662,
+					53.09363211595968
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-76.8084854902721,
+								52.88297024492105
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "2",
+			"startTick": 15840,
+			"endTick": 19680,
+			"path": {
+				"v": 1,
+				"from": [
+					-76.8084854902721,
+					52.88297024492105
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-58.3755717743922,
+								11.8039053923887
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "2",
+			"startTick": 19680,
+			"endTick": 23520,
+			"path": {
+				"v": 1,
+				"from": [
+					-58.3755717743922,
+					11.8039053923887
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-67.64469410009181,
+								25.39159607438016
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "3",
+			"startTick": 480,
+			"endTick": 4320,
+			"path": {
+				"v": 1,
+				"from": [
+					-62.51668101469237,
+					25.39159607438016
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-57.77678891632324,
+								56.88554579465497
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "3",
+			"startTick": 4320,
+			"endTick": 8160,
+			"path": {
+				"v": 1,
+				"from": [
+					-57.77678891632324,
+					56.88554579465497
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-67.36190404858078,
+								15.174495329006717
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "3",
+			"startTick": 8160,
+			"endTick": 12000,
+			"path": {
+				"v": 1,
+				"from": [
+					-67.36190404858078,
+					15.174495329006717
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-61.77936446605717,
+								53.09363211595968
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "3",
+			"startTick": 12000,
+			"endTick": 15840,
+			"path": {
+				"v": 1,
+				"from": [
+					-61.77936446605717,
+					53.09363211595968
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-71.68047240487266,
+								52.88297024492105
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "3",
+			"startTick": 15840,
+			"endTick": 19680,
+			"path": {
+				"v": 1,
+				"from": [
+					-71.68047240487266,
+					52.88297024492105
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-53.24755868899275,
+								11.8039053923887
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "3",
+			"startTick": 19680,
+			"endTick": 23520,
+			"path": {
+				"v": 1,
+				"from": [
+					-53.24755868899275,
+					11.8039053923887
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-62.51668101469237,
+								25.39159607438016
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "4",
+			"startTick": 480,
+			"endTick": 4320,
+			"path": {
+				"v": 1,
+				"from": [
+					-57.388667929292914,
+					25.39159607438016
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-52.64877583092379,
+								56.88554579465497
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "4",
+			"startTick": 4320,
+			"endTick": 8160,
+			"path": {
+				"v": 1,
+				"from": [
+					-52.64877583092379,
+					56.88554579465497
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-62.23389096318135,
+								15.174495329006717
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "4",
+			"startTick": 8160,
+			"endTick": 12000,
+			"path": {
+				"v": 1,
+				"from": [
+					-62.23389096318135,
+					15.174495329006717
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-56.65135138065773,
+								53.09363211595968
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "4",
+			"startTick": 12000,
+			"endTick": 15840,
+			"path": {
+				"v": 1,
+				"from": [
+					-56.65135138065773,
+					53.09363211595968
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-66.55245931947321,
+								52.88297024492105
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "4",
+			"startTick": 15840,
+			"endTick": 19680,
+			"path": {
+				"v": 1,
+				"from": [
+					-66.55245931947321,
+					52.88297024492105
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-48.1195456035933,
+								11.8039053923887
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "4",
+			"startTick": 19680,
+			"endTick": 23520,
+			"path": {
+				"v": 1,
+				"from": [
+					-48.1195456035933,
+					11.8039053923887
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-57.388667929292914,
+								25.39159607438016
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "5",
+			"startTick": 480,
+			"endTick": 4320,
+			"path": {
+				"v": 1,
+				"from": [
+					-52.260654843893455,
+					25.39159607438016
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-47.52076274552433,
+								56.88554579465497
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "5",
+			"startTick": 4320,
+			"endTick": 8160,
+			"path": {
+				"v": 1,
+				"from": [
+					-47.52076274552433,
+					56.88554579465497
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-57.10587787778188,
+								15.174495329006717
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "5",
+			"startTick": 8160,
+			"endTick": 12000,
+			"path": {
+				"v": 1,
+				"from": [
+					-57.10587787778188,
+					15.174495329006717
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-51.523338295258256,
+								53.09363211595968
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "5",
+			"startTick": 12000,
+			"endTick": 15840,
+			"path": {
+				"v": 1,
+				"from": [
+					-51.523338295258256,
+					53.09363211595968
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-61.42444623407375,
+								52.88297024492105
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "5",
+			"startTick": 15840,
+			"endTick": 19680,
+			"path": {
+				"v": 1,
+				"from": [
+					-61.42444623407375,
+					52.88297024492105
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-42.991532518193836,
+								11.8039053923887
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "5",
+			"startTick": 19680,
+			"endTick": 23520,
+			"path": {
+				"v": 1,
+				"from": [
+					-42.991532518193836,
+					11.8039053923887
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-52.260654843893455,
+								25.39159607438016
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "6",
+			"startTick": 480,
+			"endTick": 4320,
+			"path": {
+				"v": 1,
+				"from": [
+					-47.13264175849401,
+					25.39159607438016
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-42.39274966012489,
+								56.88554579465497
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "6",
+			"startTick": 4320,
+			"endTick": 8160,
+			"path": {
+				"v": 1,
+				"from": [
+					-42.39274966012489,
+					56.88554579465497
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-51.97786479238245,
+								15.174495329006717
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "6",
+			"startTick": 8160,
+			"endTick": 12000,
+			"path": {
+				"v": 1,
+				"from": [
+					-51.97786479238245,
+					15.174495329006717
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-46.39532520985882,
+								53.09363211595968
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "6",
+			"startTick": 12000,
+			"endTick": 15840,
+			"path": {
+				"v": 1,
+				"from": [
+					-46.39532520985882,
+					53.09363211595968
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-56.29643314867432,
+								52.88297024492105
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "6",
+			"startTick": 15840,
+			"endTick": 19680,
+			"path": {
+				"v": 1,
+				"from": [
+					-56.29643314867432,
+					52.88297024492105
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-37.863519432794405,
+								11.8039053923887
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		},
+		{
+			"marcherId": "6",
+			"startTick": 19680,
+			"endTick": 23520,
+			"path": {
+				"v": 1,
+				"from": [
+					-37.863519432794405,
+					11.8039053923887
+				],
+				"shapes": [
+					{
+						"kind": "points",
+						"points": [
+							[
+								-47.13264175849401,
+								25.39159607438016
+							]
+						]
+					}
+				],
+				"keys": [
+					{
+						"tick": 0,
+						"u": 0
+					},
+					{
+						"tick": 3840,
+						"u": 1
+					}
+				]
+			}
+		}
+	],
+	"props": {
+		"items": [
+			{
+				"id": "77",
+				"label": "Tarp",
+				"fillRgba": "rgba(40, 90, 160, 0.6)",
+				"rings": [
+					{
+						"points": [
+							[
+								-0.5,
+								0.5
+							],
+							[
+								0.5,
+								0.5
+							],
+							[
+								0.5,
+								-0.5
+							],
+							[
+								-0.5,
+								-0.5
+							]
+						],
+						"closed": true
+					}
+				],
+				"size": [
+					{
+						"tick": 0,
+						"easeTicks": 0,
+						"widthSteps": 17.497812773403325,
+						"depthSteps": 8.748906386701663
+					},
+					{
+						"tick": 12000,
+						"easeTicks": 1920,
+						"widthSteps": 17.497812773403325,
+						"depthSteps": 17.497812773403325
+					}
+				],
+				"facing": [
+					{
+						"tick": 5760,
+						"easeTicks": 1440,
+						"degrees": 90
+					}
+				]
+			},
+			{
+				"id": "78",
+				"label": "Platform",
+				"fillRgba": "rgba(200, 120, 30, 0.48)",
+				"rings": [
+					{
+						"points": [
+							[
+								0.5,
+								0
+							],
+							[
+								0.4957224306869052,
+								-0.06526309611002579
+							],
+							[
+								0.48296291314453416,
+								-0.12940952255126037
+							],
+							[
+								0.46193976625564337,
+								-0.1913417161825449
+							],
+							[
+								0.43301270189221935,
+								-0.24999999999999997
+							],
+							[
+								0.3966766701456176,
+								-0.30438071450436033
+							],
+							[
+								0.3535533905932738,
+								-0.35355339059327373
+							],
+							[
+								0.30438071450436033,
+								-0.3966766701456176
+							],
+							[
+								0.25000000000000006,
+								-0.4330127018922193
+							],
+							[
+								0.19134171618254492,
+								-0.46193976625564337
+							],
+							[
+								0.12940952255126037,
+								-0.48296291314453416
+							],
+							[
+								0.06526309611002586,
+								-0.4957224306869052
+							],
+							[
+								3.061616997868383e-17,
+								-0.5
+							],
+							[
+								-0.06526309611002569,
+								-0.49572243068690525
+							],
+							[
+								-0.12940952255126043,
+								-0.48296291314453416
+							],
+							[
+								-0.19134171618254486,
+								-0.46193976625564337
+							],
+							[
+								-0.2499999999999999,
+								-0.43301270189221935
+							],
+							[
+								-0.30438071450436033,
+								-0.3966766701456176
+							],
+							[
+								-0.35355339059327373,
+								-0.3535533905932738
+							],
+							[
+								-0.3966766701456175,
+								-0.30438071450436044
+							],
+							[
+								-0.43301270189221935,
+								-0.24999999999999997
+							],
+							[
+								-0.46193976625564337,
+								-0.19134171618254495
+							],
+							[
+								-0.4829629131445341,
+								-0.1294095225512605
+							],
+							[
+								-0.4957224306869052,
+								-0.06526309611002579
+							],
+							[
+								-0.5,
+								-6.123233995736766e-17
+							],
+							[
+								-0.4957224306869052,
+								0.06526309611002588
+							],
+							[
+								-0.4829629131445342,
+								0.12940952255126018
+							],
+							[
+								-0.4619397662556434,
+								0.19134171618254484
+							],
+							[
+								-0.4330127018922193,
+								0.25000000000000006
+							],
+							[
+								-0.3966766701456177,
+								0.30438071450436016
+							],
+							[
+								-0.35355339059327384,
+								0.35355339059327373
+							],
+							[
+								-0.30438071450436044,
+								0.39667667014561747
+							],
+							[
+								-0.2500000000000002,
+								0.43301270189221924
+							],
+							[
+								-0.19134171618254517,
+								0.46193976625564326
+							],
+							[
+								-0.12940952255126031,
+								0.48296291314453416
+							],
+							[
+								-0.06526309611002581,
+								0.4957224306869052
+							],
+							[
+								-9.184850993605148e-17,
+								0.5
+							],
+							[
+								0.06526309611002563,
+								0.49572243068690525
+							],
+							[
+								0.12940952255126015,
+								0.4829629131445342
+							],
+							[
+								0.191341716182545,
+								0.4619397662556433
+							],
+							[
+								0.25000000000000006,
+								0.4330127018922193
+							],
+							[
+								0.3043807145043603,
+								0.3966766701456176
+							],
+							[
+								0.3535533905932737,
+								0.35355339059327384
+							],
+							[
+								0.39667667014561747,
+								0.30438071450436044
+							],
+							[
+								0.4330127018922192,
+								0.2500000000000002
+							],
+							[
+								0.46193976625564326,
+								0.1913417161825452
+							],
+							[
+								0.48296291314453416,
+								0.12940952255126034
+							],
+							[
+								0.4957224306869052,
+								0.06526309611002584
+							]
+						],
+						"closed": true
+					}
+				],
+				"size": [
+					{
+						"tick": 0,
+						"easeTicks": 0,
+						"widthSteps": 5.2493438320209975,
+						"depthSteps": 5.2493438320209975
+					}
+				],
+				"facing": [
+					{
+						"tick": 9600,
+						"easeTicks": 960,
+						"degrees": 45
+					},
+					{
+						"tick": 10560,
+						"easeTicks": 960,
+						"degrees": 0
+					}
+				]
+			},
+			{
+				"id": "79",
+				"label": "Backdrop",
+				"fillRgba": "rgba(0, 0, 0, 0.25)",
+				"rings": [
+					{
+						"points": [
+							[
+								-0.5,
+								-0.5
+							],
+							[
+								-0.45833333333333337,
+								-0.42013888888888895
+							],
+							[
+								-0.41666666666666663,
+								-0.34722222222222215
+							],
+							[
+								-0.375,
+								-0.28125
+							],
+							[
+								-0.33333333333333337,
+								-0.22222222222222227
+							],
+							[
+								-0.29166666666666663,
+								-0.17013888888888887
+							],
+							[
+								-0.25,
+								-0.125
+							],
+							[
+								-0.2083333333333333,
+								-0.08680555555555555
+							],
+							[
+								-0.1666666666666667,
+								-0.05555555555555558
+							],
+							[
+								-0.125,
+								-0.03125
+							],
+							[
+								-0.08333333333333327,
+								-0.013888888888888881
+							],
+							[
+								-0.04166666666666671,
+								-0.00347222222222221
+							],
+							[
+								0,
+								0
+							],
+							[
+								0.04166666666666663,
+								-0.00347222222222221
+							],
+							[
+								0.08333333333333338,
+								-0.013888888888888923
+							],
+							[
+								0.125,
+								-0.03125
+							],
+							[
+								0.16666666666666663,
+								-0.055555555555555525
+							],
+							[
+								0.20833333333333337,
+								-0.08680555555555558
+							],
+							[
+								0.25,
+								-0.125
+							],
+							[
+								0.29166666666666663,
+								-0.17013888888888884
+							],
+							[
+								0.33333333333333337,
+								-0.22222222222222227
+							],
+							[
+								0.375,
+								-0.28125
+							],
+							[
+								0.41666666666666663,
+								-0.34722222222222215
+							],
+							[
+								0.45833333333333337,
+								-0.42013888888888895
+							],
+							[
+								0.5,
+								-0.5
+							]
+						],
+						"closed": true
+					}
+				],
+				"size": [
+					{
+						"tick": 0,
+						"easeTicks": 0,
+						"widthSteps": 13.99825021872266,
+						"depthSteps": 3.499562554680665
+					}
+				],
+				"visible": [
+					{
+						"tick": 0,
+						"easeTicks": 0,
+						"visible": false
+					},
+					{
+						"tick": 8160,
+						"easeTicks": 0,
+						"visible": true
+					}
+				]
+			},
+			{
+				"id": "80",
+				"label": "Marimba",
+				"fillRgba": "rgba(0, 0, 0, 0.12)",
+				"rings": [
+					{
+						"points": [
+							[
+								0.47831230283911674,
+								0.49751655629139074
+							],
+							[
+								0.5,
+								0.49751655629139074
+							],
+							[
+								0.5,
+								-0.5
+							],
+							[
+								0.47831230283911674,
+								-0.5
+							],
+							[
+								0.47436908517350157,
+								-0.47102649006622516
+							],
+							[
+								0.3955047318611987,
+								-0.4586092715231788
+							],
+							[
+								0.005126182965299685,
+								-0.326158940397351
+							],
+							[
+								-0.3300473186119874,
+								-0.22682119205298013
+							],
+							[
+								-0.3832807570977918,
+								-0.2144039735099338
+							],
+							[
+								-0.4187697160883281,
+								-0.2144039735099338
+							],
+							[
+								-0.42074132492113564,
+								-0.222682119205298
+							],
+							[
+								-0.4759463722397476,
+								-0.2144039735099338
+							],
+							[
+								-0.47791798107255523,
+								-0.22682119205298013
+							],
+							[
+								-0.4996056782334385,
+								-0.22682119205298013
+							],
+							[
+								-0.4996056782334385,
+								0.22847682119205298
+							],
+							[
+								-0.47791798107255523,
+								0.22847682119205298
+							],
+							[
+								-0.4759463722397476,
+								0.21605960264900662
+							],
+							[
+								-0.4384858044164038,
+								0.21605960264900662
+							],
+							[
+								-0.4365141955835962,
+								0.22433774834437087
+							],
+							[
+								-0.37342271293375395,
+								0.21605960264900662
+							],
+							[
+								-0.3103312302839117,
+								0.2326158940397351
+							],
+							[
+								0.062302839116719244,
+								0.3443708609271523
+							],
+							[
+								0.38761829652996843,
+								0.45612582781456956
+							],
+							[
+								0.47634069400630913,
+								0.472682119205298
+							]
+						],
+						"closed": true
+					}
+				],
+				"size": [
+					{
+						"tick": 0,
+						"easeTicks": 0,
+						"widthSteps": 4.437445319335083,
+						"depthSteps": 2.1137357830271215
+					}
+				],
+				"facing": [
+					{
+						"tick": 0,
+						"easeTicks": 0,
+						"degrees": -20
+					},
+					{
+						"tick": 14400,
+						"easeTicks": 960,
+						"degrees": -60
+					}
+				]
+			}
+		],
+		"coordinates": [
+			{
+				"propId": "77",
+				"pageId": "0",
+				"xSteps": -35.55555555555556,
+				"ySteps": 58.66333333333333
+			},
+			{
+				"propId": "78",
+				"pageId": "0",
+				"xSteps": 0,
+				"ySteps": 63.10777777777778
+			},
+			{
+				"propId": "79",
+				"pageId": "0",
+				"xSteps": -17.77777777777778,
+				"ySteps": 74.66333333333333
+			},
+			{
+				"propId": "80",
+				"pageId": "0",
+				"xSteps": -8.88888888888889,
+				"ySteps": 39.10777777777778
+			},
+			{
+				"propId": "77",
+				"pageId": "1",
+				"xSteps": -23.11111111111111,
+				"ySteps": 50.218888888888884
+			},
+			{
+				"propId": "78",
+				"pageId": "1",
+				"xSteps": 1.1111111111111112,
+				"ySteps": 59.77444444444444
+			},
+			{
+				"propId": "79",
+				"pageId": "1",
+				"xSteps": -17.77777777777778,
+				"ySteps": 74.66333333333333
+			},
+			{
+				"propId": "80",
+				"pageId": "1",
+				"xSteps": -8.88888888888889,
+				"ySteps": 39.10777777777778
+			},
+			{
+				"propId": "77",
+				"pageId": "2",
+				"xSteps": -8.88888888888889,
+				"ySteps": 55.10777777777778
+			},
+			{
+				"propId": "78",
+				"pageId": "2",
+				"xSteps": 4.444444444444445,
+				"ySteps": 58.66333333333333
+			},
+			{
+				"propId": "79",
+				"pageId": "2",
+				"xSteps": -17.77777777777778,
+				"ySteps": 74.66333333333333
+			},
+			{
+				"propId": "80",
+				"pageId": "2",
+				"xSteps": -8.88888888888889,
+				"ySteps": 39.10777777777778
+			},
+			{
+				"propId": "77",
+				"pageId": "3",
+				"xSteps": -8.88888888888889,
+				"ySteps": 55.10777777777778
+			},
+			{
+				"propId": "78",
+				"pageId": "3",
+				"xSteps": 4.444444444444445,
+				"ySteps": 58.66333333333333
+			},
+			{
+				"propId": "79",
+				"pageId": "3",
+				"xSteps": -17.77777777777778,
+				"ySteps": 74.66333333333333
+			},
+			{
+				"propId": "80",
+				"pageId": "3",
+				"xSteps": -8.88888888888889,
+				"ySteps": 39.10777777777778
+			},
+			{
+				"propId": "77",
+				"pageId": "4",
+				"xSteps": -8.88888888888889,
+				"ySteps": 55.10777777777778
+			},
+			{
+				"propId": "78",
+				"pageId": "4",
+				"xSteps": 4.444444444444445,
+				"ySteps": 58.66333333333333
+			},
+			{
+				"propId": "79",
+				"pageId": "4",
+				"xSteps": -17.77777777777778,
+				"ySteps": 74.66333333333333
+			},
+			{
+				"propId": "80",
+				"pageId": "4",
+				"xSteps": -8.88888888888889,
+				"ySteps": 39.10777777777778
+			},
+			{
+				"propId": "77",
+				"pageId": "5",
+				"xSteps": -8.88888888888889,
+				"ySteps": 55.10777777777778
+			},
+			{
+				"propId": "78",
+				"pageId": "5",
+				"xSteps": 4.444444444444445,
+				"ySteps": 58.66333333333333
+			},
+			{
+				"propId": "79",
+				"pageId": "5",
+				"xSteps": -17.77777777777778,
+				"ySteps": 74.66333333333333
+			},
+			{
+				"propId": "80",
+				"pageId": "5",
+				"xSteps": -8.88888888888889,
+				"ySteps": 39.10777777777778
+			},
+			{
+				"propId": "77",
+				"pageId": "6",
+				"xSteps": -8.88888888888889,
+				"ySteps": 55.10777777777778
+			},
+			{
+				"propId": "78",
+				"pageId": "6",
+				"xSteps": 4.444444444444445,
+				"ySteps": 58.66333333333333
+			},
+			{
+				"propId": "79",
+				"pageId": "6",
+				"xSteps": -17.77777777777778,
+				"ySteps": 74.66333333333333
+			},
+			{
+				"propId": "80",
+				"pageId": "6",
+				"xSteps": -8.88888888888889,
+				"ySteps": 39.10777777777778
+			}
+		],
+		"exactPaths": [
+			{
+				"marcherId": "77",
+				"startTick": 480,
+				"endTick": 8160,
+				"path": {
+					"v": 1,
+					"from": [
+						-35.55555555555556,
+						58.66333333333333
+					],
+					"shapes": [
+						{
+							"kind": "arc",
+							"to": [
+								-23.11111111111111,
+								50.218888888888884
+							],
+							"bend": -0.11803398874989485
+						},
+						{
+							"kind": "arc",
+							"to": [
+								-8.88888888888889,
+								55.10777777777778
+							],
+							"bend": -0.11803398874989485
+						}
+					],
+					"keys": [
+						{
+							"tick": 0,
+							"u": 0
+						},
+						{
+							"tick": 7680,
+							"u": 2
+						}
+					]
+				}
+			},
+			{
+				"marcherId": "78",
+				"startTick": 480,
+				"endTick": 8160,
+				"path": {
+					"v": 1,
+					"from": [
+						0,
+						63.10777777777778
+					],
+					"shapes": [
+						{
+							"kind": "arc",
+							"to": [
+								1.1111111111111112,
+								59.77444444444444
+							],
+							"bend": -0.11803398874989485
+						},
+						{
+							"kind": "arc",
+							"to": [
+								4.444444444444445,
+								58.66333333333333
+							],
+							"bend": -0.11803398874989485
+						}
+					],
+					"keys": [
+						{
+							"tick": 0,
+							"u": 0
+						},
+						{
+							"tick": 7680,
+							"u": 2
+						}
+					]
+				}
+			}
+		]
+	},
+	"facing": [
+		{
+			"marcherId": "2",
+			"keys": [
+				{
+					"tick": 4320,
+					"easeTicks": 960,
+					"degrees": 180
+				},
+				{
+					"tick": 14400,
+					"easeTicks": 3360,
+					"degrees": 135
+				}
+			]
+		},
+		{
+			"marcherId": "3",
+			"keys": [
+				{
+					"tick": 2400,
+					"easeTicks": 0,
+					"degrees": 45
+				}
+			]
+		},
+		{
+			"marcherId": "4",
+			"keys": [
+				{
+					"tick": 14400,
+					"easeTicks": 3360,
+					"degrees": -45
+				}
+			]
+		},
+		{
+			"marcherId": "6",
+			"keys": [
+				{
+					"tick": 0,
+					"easeTicks": 0,
+					"degrees": 90
+				},
+				{
+					"tick": 19200,
+					"easeTicks": 480,
+					"degrees": 0
+				}
+			]
+		}
+	],
+	"visible": [
+		{
+			"marcherId": "5",
+			"keys": [
+				{
+					"tick": 7680,
+					"easeTicks": 0,
+					"visible": false
+				},
+				{
+					"tick": 15840,
+					"easeTicks": 0,
+					"visible": true
+				}
+			]
+		}
+	]
+}

@@ -1,6 +1,7 @@
 // Schema exports
 
 export * from "./exact-path";
+export * from "./facing";
 // JSON Schema exports
 export {
 	getJsonSchema,
@@ -12,6 +13,14 @@ export {
 } from "./json-schema";
 export * from "./lib";
 export * from "./playback";
+export * from "./props";
+export {
+	fileSchemaVersionOf,
+	type ReadResult,
+	readOpenMarchShow,
+	type SkippedPart,
+	skipBrokenParts,
+} from "./read";
 export {
 	CheckpointSchema,
 	CoordinateSchema,
@@ -27,6 +36,9 @@ export {
 	XCheckpointSchema,
 	YCheckpointSchema,
 } from "./schema";
+export { checkShow } from "./show-checks";
+export * from "./show-state";
+export * from "./tracks";
 // Type exports
 export type {
 	Checkpoint,
@@ -57,3 +69,4 @@ export {
 	validateOpenMarchData,
 	validateOpenMarchTempoData,
 } from "./validate";
+export * from "./visible";

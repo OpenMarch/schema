@@ -13,6 +13,8 @@
         "ajv": "8.17.1",
         "cspell": "^9.4.0",
         "lefthook": "^2.0.13",
+        "schema-042": "npm:@openmarch/schema@0.4.2",
+        "schema-050": "npm:@openmarch/schema@0.5.0",
       },
       "peerDependencies": {
         "typescript": "^5",
@@ -277,6 +279,10 @@
     "require-from-string": ["require-from-string@2.0.2", "", {}, "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw=="],
 
     "resolve-from": ["resolve-from@5.0.0", "", {}, "sha512-qYg9KP24dD5qka9J47d0aVky0N+b4fTU89LN9iDnjB5waksiC49rvMB0PrUJQGoTmH50XPiqOvAjDfaijGxYZw=="],
+
+    "schema-042": ["@openmarch/schema@0.4.2", "", { "dependencies": { "zod": "^4.3.5" }, "peerDependencies": { "typescript": "^5" } }, "sha512-VEb5avWFEF8wzpMINjeNOUctLBOnG4VJIo1I1/7jPS/g4EXM3ZKUoGXATyD4Z3DARv0hzsHFmEu0p7qlfDz8qQ=="],
+
+    "schema-050": ["@openmarch/schema@0.5.0", "", { "dependencies": { "zod": "^4.3.5" }, "peerDependencies": { "typescript": "^5" } }, "sha512-INObEig9VLJ1biOLvwYIcfNjqKAsRKiy9EbRMq/QAhryeX0e7/WBU4AOq5a7rA5Z0wVTKsboJzMKA+dmpv6uOw=="],
 
     "semver": ["semver@7.7.3", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-SdsKMrI9TdgjdweUSR9MweHA4EJ8YxHn8DFaDisvhVlUOe4BF1tLD7GAj0lIqWVl+dPb/rExr0Btby5loQm20Q=="],
 
