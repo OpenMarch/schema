@@ -31,6 +31,14 @@ const PERFORMER_SIDE = [
 /** Parts an old reader doesn't know and leaves out */
 const NEW_PARTS = ["props", "facing", "visible"] as const;
 
+/** A page's `counts`, which an old reader doesn't know and leaves out */
+const withoutCounts = (show: Record<string, unknown>) => ({
+	...show,
+	pages: (show.pages as Record<string, unknown>[]).map(
+		({ counts: _, ...page }) => page,
+	),
+});
+
 const readers = [
 	{ name: "0.4.2", reader: schema042, knowsExactPaths: false },
 	{ name: "0.5.0", reader: schema050, knowsExactPaths: true },
@@ -51,7 +59,10 @@ for (const { name, reader, knowsExactPaths } of readers) {
 					string,
 					unknown
 				>;
-				const current = parseOpenMarchSchema(text) as Record<string, unknown>;
+				const read = parseOpenMarchSchema(text) as Record<string, unknown>;
+				const current = withoutCounts(read);
+				for (const page of old.pages as Record<string, unknown>[])
+					expect(page.counts).toBeUndefined();
 
 				for (const key of PERFORMER_SIDE) {
 					expect({ [key]: old[key] }).toEqual({ [key]: current[key] });

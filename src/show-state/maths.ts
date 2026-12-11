@@ -393,21 +393,24 @@ export function tickAtBeatTime(beatMs: ArrayLike<number>, ms: number): number {
 }
 
 /**
- * Where the last page's walk ends, in ticks: its `duration` (seconds) of
- * playback after its start, beat by beat. Every other page's walk ends where
- * the next page starts. A last page with no duration ends where it starts.
+ * Where the last page's walk ends, in ticks. With the last page's `counts`
+ * (files from 0.4.0 that carry it, as OpenMarch writes them) it is that many
+ * counts after its start. Without it, its `duration` (seconds) of playback
+ * after its start, beat by beat. Every other page's walk ends where the next
+ * page starts. A last page with no counts and no duration ends where it starts.
  *
- * The same in every file version: nothing in a file says in how many counts
- * OpenMarch walks the last set. OpenMarch writes the last page's `duration`
- * to the end of the music, so a mover on the last page without an exact path
- * walks until the music ends, while its exact paths end where OpenMarch's
- * last move does.
+ * Without `counts`, nothing in a file says in how many counts OpenMarch walks
+ * the last set: OpenMarch writes the last page's `duration` to the end of the
+ * music, so a mover on the last page without an exact path walks until the
+ * music ends, while its exact paths end where OpenMarch's last move does.
  */
 export function lastPageEndTick(
 	beatMs: ArrayLike<number>,
 	startTick: number,
 	durationSeconds: number,
+	counts?: number,
 ): number {
+	if (counts !== undefined && counts >= 0) return startTick + counts * 480;
 	if (!(durationSeconds > 0)) return startTick;
 	const end = tickAtBeatTime(
 		beatMs,

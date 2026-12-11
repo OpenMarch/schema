@@ -93,7 +93,7 @@ export function tellingMoments(
 		const next = pages[i + 1];
 		const end = next
 			? next.startBeatIndex * TICKS_PER_BEAT
-			: lastPageEndTick(beatMs, start, page.duration);
+			: lastPageEndTick(beatMs, start, page.duration, page.counts);
 		add(start, `page ${page.name} starts`);
 		// the first page is the first set: nothing walks into it
 		if (i > 0 && end > start)

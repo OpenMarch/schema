@@ -340,6 +340,52 @@ describe("showStateAt, checked by hand", () => {
 		});
 	});
 
+	test("with the last page's counts, the last walk lasts them and then holds", () => {
+		// last-move.om: set 3 starts on beat 9 with 8 counts, while its duration
+		// runs 32 counts to the end of the music
+		const { show, fileSchemaVersion } = readExampleFile("last-move.om");
+		const read = { fileSchemaVersion };
+		// half way: 4 of 8 counts, beat 13 (tick 6240)
+		expect(performer(showStateAt(show, 6240, read), 1)).toMatchObject({
+			xSteps: 8,
+			ySteps: 28,
+		});
+		// arrives on count 8 (beat 17, tick 8160) and holds to the end
+		for (const tick of [8160, 12000, 19680, 40000])
+			expect(performer(showStateAt(show, tick, read), 1)).toMatchObject({
+				xSteps: 8,
+				ySteps: 36,
+			});
+		// a prop's straight line too
+		expect(showStateAt(show, 6240, read).props[0]).toMatchObject({
+			xSteps: 0,
+			ySteps: 24,
+		});
+		// the same show without counts walks until the music ends
+		const without = {
+			...show,
+			pages: show.pages.map(({ counts: _, ...page }) => page),
+		};
+		expect(performer(showStateAt(without, 8160, read), 1).ySteps).toBe(
+			20 + 16 / 4,
+		);
+	});
+
+	test("counts don't change an older file's walks, which phones time by durations", () => {
+		const show = readExample("straight-lines.om");
+		const withCounts = {
+			...show,
+			pages: show.pages.map((page, i, all) =>
+				i === all.length - 1 ? { ...page, counts: 1 } : page,
+			),
+		};
+		const old = { fileSchemaVersion: "0.2.0" };
+		for (const tick of [8640, 9120, 9600, 10080])
+			expect(showStateAt(withCounts, tick, old)).toEqual(
+				showStateAt(show, tick, old),
+			);
+	});
+
 	test("an older file: rotation_degrees is ignored, performerAppearance doesn't hide", () => {
 		const show = readExample("straight-lines.om");
 		// marcher 1 has rotation_degrees 90 on set 3: a reader that knows facing faces front
@@ -637,6 +683,9 @@ describe("timing", () => {
 		// past the music, beats keep the last one's length
 		expect(lastPageEndTick(without, 9 * 480, 2)).toBe(11 * 480);
 		expect(lastPageEndTick(without, 9 * 480, 0)).toBe(9 * 480);
+		// counts win over the duration
+		expect(lastPageEndTick(without, 9 * 480, 2, 8)).toBe(17 * 480);
+		expect(lastPageEndTick(without, 9 * 480, 0, 0)).toBe(9 * 480);
 	});
 });
 

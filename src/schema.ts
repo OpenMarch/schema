@@ -142,6 +142,15 @@ export const PageSchema = z.object({
 	/** Beat index where this set starts */
 	startBeatIndex: z.number(),
 
+	/**
+	 * Counts in the walk into this page's set (optional, added in 0.4.0). The
+	 * first page has 0, and every page but the last has the beats until the
+	 * next page starts. Readers use only the last page's: its walk lasts this
+	 * many counts and then holds, where `duration` runs to the end of the
+	 * music. A reader skips one that isn't a whole number.
+	 */
+	counts: z.number().int().nonnegative().optional(),
+
 	/** True if this is a subset page */
 	isSubset: z.boolean().optional(),
 

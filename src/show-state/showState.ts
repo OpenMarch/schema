@@ -212,11 +212,17 @@ export function createShowStateReader(
 	const pageIds = pages.map((p) => p.id);
 	const pageStartTicks = pages.map((p) => p.startBeatIndex * TICKS_PER_BEAT);
 	const beatMs = beatStartsMs(show.tempoSections);
-	// Each page's walk ends where the next one starts; the last one after its duration
+	// Each page's walk ends where the next one starts; the last one after its
+	// counts, or its duration when it has none
 	const pageEndTicks = pageStartTicks.map((start, i) => {
 		const next = pageStartTicks[i + 1];
 		if (next !== undefined) return next;
-		return lastPageEndTick(beatMs, start, pages[i]?.duration ?? 0);
+		return lastPageEndTick(
+			beatMs,
+			start,
+			pages[i]?.duration ?? 0,
+			pages[i]?.counts,
+		);
 	});
 	// Older files: the walks as phones time them, from the pages' durations
 	const pageMs = pageTimesMs(pages.map((p) => p.duration));

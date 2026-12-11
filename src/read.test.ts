@@ -431,6 +431,34 @@ describe("a performer's exact paths", () => {
 	});
 });
 
+describe("a page's counts", () => {
+	it("a broken one is skipped, keeping the page", () => {
+		const show = changed((s) => {
+			s.pages[1].counts = 8;
+			s.pages[2].counts = -1;
+		});
+		const result = read(show);
+		expect(result.data.pages[1]?.counts).toBe(8);
+		expect(result.data.pages[2]).not.toHaveProperty("counts");
+		expect(result.skipped).toEqual([
+			{ path: ["pages", 2, "counts"], id: "3", message: expect.any(String) },
+		]);
+		// a writer refuses it
+		expect(safeValidateOpenMarchData(show).success).toBe(false);
+	});
+
+	it("one that isn't a whole number is skipped", () => {
+		for (const counts of [2.5, "8", null]) {
+			const show = changed((s) => {
+				s.pages[2].counts = counts;
+			});
+			const result = read(show);
+			expect(result.data.pages[2]).not.toHaveProperty("counts");
+			expect(result.skipped).toHaveLength(1);
+		}
+	});
+});
+
 describe("what still refuses the whole show", () => {
 	it("a broken performer", () => {
 		const show = changed((s) => {

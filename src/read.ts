@@ -1,7 +1,7 @@
-// Reading a show leniently: a prop, a track, a performer's track entry or a
-// performer's exact paths that break a rule are skipped, and the rest of the
-// show is read. Only the optional parts added since 0.3.0 (`exactPaths`,
-// `props` and the performer tracks) are skipped this way; everything else
+// Reading a show leniently: a prop, a track, a performer's track entry, a
+// performer's exact paths or a page's `counts` that break a rule are skipped,
+// and the rest of the show is read. Only the optional parts added since 0.3.0
+// (`exactPaths`, `props`, the performer tracks and `counts`) are skipped this way; everything else
 // still refuses the whole show when it breaks a rule, as before. (A reader
 // that doesn't know `exactPaths`, such as the phone app before 0.5.0, drops
 // the field and opens the show, so refusing it would lock out a file an older
@@ -19,7 +19,7 @@ import {
 import { checkProp } from "./props/props";
 import { PropCoordinateSchema, PropSchema } from "./props/schema";
 import { PropColorSchema } from "./rgba";
-import { OpenMarchSchema } from "./schema";
+import { OpenMarchSchema, PageSchema } from "./schema";
 import { safeParseShow } from "./show-checks";
 import { PERFORMER_TRACKS } from "./tracks/registry";
 import type { OpenMarchShowData } from "./types";
@@ -33,8 +33,8 @@ export interface SkippedPart {
 	/**
 	 * Whose part it was, where the part names one as a string: the prop's id
 	 * for a part under `props` (a prop, its track or color, coordinate or exact
-	 * path), otherwise the performer's `marcherId` (an exact path or a track
-	 * entry). Left out for a part that names no one, such as a list that isn't
+	 * path), the page's id for a page's `counts`, otherwise the performer's
+	 * `marcherId` (an exact path or a track entry). Left out for a part that names no one, such as a list that isn't
 	 * a list or an entry that isn't an object.
 	 */
 	id?: string;
@@ -448,6 +448,26 @@ function skipBrokenPerformerTrack(
 }
 
 /**
+ * A page's `counts` that isn't a whole number is dropped, keeping the page:
+ * its walk is then timed as in a file without counts.
+ */
+function skipBrokenCounts(pages: unknown[], skipped: SkippedPart[]): unknown[] {
+	const counts = PageSchema.shape.counts;
+	return pages.map((page, i) => {
+		if (!isObject(page) || !("counts" in page)) return page;
+		const ok = counts.safeParse(page.counts);
+		if (ok.success) return page;
+		skipped.push({
+			path: ["pages", i, "counts"],
+			message: why(ok.error),
+			...idFrom(page, "id"),
+		});
+		const { counts: _, ...rest } = page;
+		return rest;
+	});
+}
+
+/**
  * `skipBrokenParts`, plus the kept top-level exact paths already parsed, so
  * reading the show doesn't parse them again (`exactPaths` is the parsed list
  * when the file has a list; `data.exactPaths` is still the raw one).
@@ -461,6 +481,8 @@ function skipBroken(input: unknown): {
 	if (!isObject(input)) return { data: input, skipped };
 	const data: Json = { ...input };
 	let exactPaths: ExactPathEntry[] | undefined;
+	if (Array.isArray(data.pages))
+		data.pages = skipBrokenCounts(data.pages, skipped);
 	if ("props" in data) {
 		const pageIds = Array.isArray(data.pages)
 			? new Set(
@@ -493,7 +515,7 @@ function skipBroken(input: unknown): {
 /**
  * Drops the optional parts of a show that break a rule (a prop, a prop's
  * track, a prop's coordinate or exact paths, a performer's track entry, a
- * performer's exact paths), and lists them. Everything else is left for
+ * performer's exact paths, a page's `counts`), and lists them. Everything else is left for
  * validation.
  */
 export function skipBrokenParts(input: unknown): {
